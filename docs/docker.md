@@ -11,6 +11,7 @@
 | `redis` | کش مشترک (بدون ذخیره روی دیسک) | `192m` |
 | `stt` | تبدیل ویس به متن، با `--profile voice` | `STT_MEM=2560m` |
 | `nginx` | فقط با `--profile proxy`، وقتی سرور nginx دیگری ندارد | `128m` |
+| `edge` | فقط با `--profile edge`، وقتی TLS روی سرور دیگری (لبه) تمام می‌شود و درخواست‌ها از شبکه‌ی داخلی می‌رسند | `128m` |
 
 همه‌ی حدها در `.env` قابل تغییرند. سایت فقط روی `127.0.0.1:8001` در دسترس است و nginx جلوی آن قرار می‌گیرد.
 
@@ -32,6 +33,7 @@ docker compose run --rm web load_iran_locations      # یک بار، پیش از
 
 - **سرور nginx دارد** (مثلاً برای سایت‌های دیگر): `docker/nginx/crm-host.conf` را در `/etc/nginx/sites-available/crm` بگذارید، در `sites-enabled` لینک کنید، `nginx -t && systemctl reload nginx` و بعد `certbot --nginx -d crm.vumelk.ir`.
 - **سرور nginx ندارد:** `docker compose --profile proxy up -d`. گواهی را با `certbot certonly --webroot -w /srv/vumelk-crm/data/acme -d crm.vumelk.ir` بگیرید و `fullchain.pem` و `privkey.pem` را در `data/certs/` بگذارید.
+- **سرور پشت یک سرور لبه است** (TLS و دامنه روی سرور دیگری): در `.env` بگذارید `COMPOSE_PROFILES=edge`، `EDGE_BIND=<IP داخلی این سرور>:8088` و `PROXY_HOPS=2`، سپس `docker compose up -d`. روی سرور لبه برای crm.vumelk.ir یک server block با گواهی بسازید که به `http://<IP داخلی>:8088` پروکسی کند و `Host`، `X-Forwarded-Proto https` و `X-Forwarded-For` را بفرستد (`client_max_body_size 25m` و `proxy_read_timeout 300s`). پورت 8088 را فقط برای IP سرور لبه باز بگذارید.
 
 در هر دو حالت `/_private/` داخلی است و مدارک ملک فقط بعد از بررسی دسترسی در Django فرستاده می‌شوند.
 

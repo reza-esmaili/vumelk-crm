@@ -3415,6 +3415,9 @@ class SecurityTests(CRMTestCase):
         rf = RequestFactory()
         self.assertEqual(client_ip(rf.get("/", REMOTE_ADDR="127.0.0.1", HTTP_X_FORWARDED_FOR="6.6.6.6, 5.5.5.5")), "5.5.5.5")
         self.assertEqual(client_ip(rf.get("/", REMOTE_ADDR="9.9.9.9", HTTP_X_FORWARDED_FOR="6.6.6.6")), "9.9.9.9")
+        with override_settings(PROXY_HOPS=2):
+            behind_edge = rf.get("/", REMOTE_ADDR="172.18.0.5", HTTP_X_FORWARDED_FOR="6.6.6.6, 5.5.5.5, 192.168.50.1")
+            self.assertEqual(client_ip(behind_edge), "5.5.5.5")
 
     def test_admin_password_guessing_is_cut_off(self):
         from django.contrib.auth import get_user_model

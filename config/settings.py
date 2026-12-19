@@ -161,6 +161,9 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
 X_FRAME_OPTIONS = "DENY"
 # Address of the Django admin; a less obvious one keeps password guessing bots away.
 ADMIN_PATH = env("DJANGO_ADMIN_PATH", "admin/").strip("/") + "/"
+# Reverse proxies in front of gunicorn that append to X-Forwarded-For:
+# 1 = our nginx only, 2 = an edge server in front of our nginx.
+PROXY_HOPS = int(env("PROXY_HOPS", "1"))
 
 # Encrypts third-party credentials stored in the database (apps/integrations/vault.py).
 # Comma-separated for rotation: the first key encrypts, all of them decrypt.
