@@ -1,0 +1,15 @@
+{% comment %} Details of a calendar event, shown as a card on hover (calendar page script). {% endcomment %}
+<span class="ev-tip-src" hidden>
+  <span class="evt-h"><span class="tile tone t-{{ e.tone }} evt-ic">{% icon e.icon 18 %}</span>
+    <span class="evt-ttl"><b>{{ e.label }}</b>{% if e.subtitle %}<span>{{ e.subtitle }}</span>{% endif %}</span>
+    <span class="badge plain t-{{ e.status_tone }}">{{ e.status }}</span></span>
+  <span class="evt-rows">
+    <span class="evt-r">{% icon 'cal' 15 %}<span>{{ e.date }}</span></span>
+    <span class="evt-r">{% icon 'clock' 15 %}<span>{{ e.time }} تا {{ e.end_time }} <i>· {{ e.a.duration|fa }} دقیقه</i></span></span>
+    {% if e.who %}<span class="evt-r">{% icon 'user' 15 %}<span>{{ e.who }}</span></span>{% endif %}
+    {% if e.ref %}<span class="evt-r">{% icon e.ref_icon 15 %}<span>{{ e.ref }}</span></span>{% endif %}
+    {% if show_agent %}<span class="evt-r">{% icon 'users' 15 %}<span>مسئول: {{ e.a.agent.name }}</span></span>{% endif %}
+  </span>
+  {% if e.a.note %}<span class="evt-note">{{ e.a.note|truncatechars:160 }}</span>{% endif %}
+  <span class="evt-f">{% if tip_hint %}{{ tip_hint }}{% else %}{% if e.href %}کلیک: باز کردن {% if e.a.case_id %}پرونده{% else %}فایل{% endif %} · {% endif %}بکشید تا زمانش عوض شود{% endif %}</span>
+</span>

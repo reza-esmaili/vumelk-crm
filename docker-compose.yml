@@ -1,0 +1,125 @@
+# CRM ویوملک on one server. Settings: .env (see .env.docker.example); data: ${DATA_DIR}.
+#   docker compose up -d --build                   site, queue worker, scheduled jobs, database, cache
+#   docker compose --profile voice up -d           plus the speech-to-text service
+#   docker compose --profile proxy up -d           plus nginx on 80/443 (only if nothing else owns them)
+name: vumelk-crm
+
+x-app: &app
+  build:
+    context: .
+    args:
+      BASE_IMAGE: ${BASE_IMAGE:-python:3.12-slim}
+      PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+  image: vumelk-crm:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://crm:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/vumelk_crm
+    REDIS_URL: redis://redis:6379/1
+    DJANGO_PRIVATE_INTERNAL_URL: /_private/
+    STT_URL: ${STT_URL-http://stt:8008}
+  volumes:
+    - ${DATA_DIR:-./data}/media:/data/media
+    - ${DATA_DIR:-./data}/private:/data/private
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  logging: &logs
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  web:
+    <<: *app
+    command: ["web"]
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8001}:8001"
+    mem_limit: ${WEB_MEM:-1536m}
+    cpus: ${WEB_CPUS:-2}
+    healthcheck:
+      test: ["CMD", "python", "/app/docker/health.py"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    depends_on:
+      web: {condition: service_healthy}
+    mem_limit: ${WORKER_MEM:-384m}
+    cpus: ${WORKER_CPUS:-0.5}
+
+  cron:
+    <<: *app
+    command: ["cron"]
+    depends_on:
+      web: {condition: service_healthy}
+    mem_limit: ${CRON_MEM:-384m}
+    cpus: ${CRON_CPUS:-0.5}
+
+  db:
+    image: ${PG_IMAGE:-postgres:16-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vumelk_crm
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    command: ["postgres", "-c", "shared_buffers=${PG_SHARED_BUFFERS:-256MB}", "-c", "max_connections=60"]
+    volumes:
+      - ${DATA_DIR:-./data}/postgres:/var/lib/postgresql/data
+    mem_limit: ${DB_MEM:-1g}
+    cpus: ${DB_CPUS:-1}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm -d vumelk_crm"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: *logs
+
+  redis:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "${REDIS_MAXMEM:-128mb}", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: ${REDIS_MEM:-192m}
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping || valkey-cli ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging: *logs
+
+  stt:
+    profiles: ["voice"]
+    build:
+      context: ./stt
+      args:
+        HF_ENDPOINT: ${HF_ENDPOINT:-https://huggingface.co}
+    image: vumelk-crm-stt:latest
+    restart: unless-stopped
+    environment:
+      STT_TOKEN: ${STT_TOKEN:-}
+      STT_DEVICE: cpu
+      STT_COMPUTE: int8
+      STT_THREADS: ${STT_THREADS:-2}
+      STT_CONCURRENCY: "1"
+    mem_limit: ${STT_MEM:-2560m}
+    cpus: ${STT_CPUS:-2}
+    logging: *logs
+
+  nginx:
+    profiles: ["proxy"]
+    image: ${NGINX_IMAGE:-nginx:1.27-alpine}
+    restart: unless-stopped
+    depends_on: [web]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./docker/nginx/crm.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${DATA_DIR:-./data}/media:/srv/crm/media:ro
+      - ${DATA_DIR:-./data}/private:/srv/crm/private:ro
+      - ${DATA_DIR:-./data}/certs:/etc/nginx/certs:ro
+      - ${DATA_DIR:-./data}/acme:/var/www/acme:ro
+    mem_limit: 128m
+    logging: *logs

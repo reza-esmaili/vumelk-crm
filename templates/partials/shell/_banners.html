@@ -1,0 +1,6 @@
+{# Status banners above the page content: offline, install, update, sync errors. #}
+<div id="net-banner" class="banner err" hidden>{% icon 'alert' %}<span class="grow">آفلاین هستید · تغییرات تا وصل شدن دوباره ارسال نمی‌شوند.</span></div>
+<div id="pwa-banner" class="banner info" hidden>{% icon 'download' %}<span class="grow" data-pwa-text>CRM ویوملک را روی گوشی نصب کنید تا سریع‌تر باز شود.</span><button class="btn btn-primary btn-sm" data-pwa-install hidden>نصب</button><button class="btn btn-ghost btn-sm" data-pwa-close>بعداً</button></div>
+<div id="sw-banner" class="banner info" hidden>{% icon 'refresh' %}<span class="grow">نسخه جدید آماده است.</span><button class="btn btn-primary btn-sm" data-sw-reload>به‌روزرسانی</button></div>
+{% if sync_err %}<div class="banner err" role="status">{% icon 'alert' %}<span class="grow" style="min-width:200px">همگام‌سازی با ویوملک برای برخی فایل‌ها ناموفق است. تغییرات شما در CRM ذخیره شده و پس از «تلاش دوباره» ارسال می‌شود.</span><a class="btn btn-secondary btn-sm" href="/files/?ad=all&sync=err">{% icon 'refresh' %} بررسی</a></div>{% endif %}
+{% include "billing/_banner.html" %}

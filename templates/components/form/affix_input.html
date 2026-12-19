@@ -1,0 +1,5 @@
+{# Text input with a unit on the left (متر، تومان). words / per: targets for the live amount in words and the price per meter. #}
+<div class="field{% if error %} has-err{% endif %}"><label for="{{ id }}">{{ label }}{% if required %} *{% endif %}{% if private %} {% include "components/visibility_hint.html" with kind="private" text="خصوصی" only %}{% endif %}</label>
+  <div class="input-affix"><input id="{{ id }}" class="input" name="{{ name }}" value="{{ value|default_if_none:'' }}" inputmode="numeric"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if words %} data-words="#{{ id }}-w"{% endif %}{% if per %} data-per="#{{ id }}-m"{% endif %}><span>{{ unit }}</span></div>
+  {% if words %}<span class="help" id="{{ id }}-w"></span>{% endif %}{% if per %}<span class="help" id="{{ id }}-m" data-size="{{ per }}"></span>{% endif %}
+  {% if error %}<span class="err">{{ error }}</span>{% endif %}</div>

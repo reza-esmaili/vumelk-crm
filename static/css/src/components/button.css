@@ -1,0 +1,139 @@
+/* Button component. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--color-text);
+  white-space: nowrap;
+  transition: background .15s,box-shadow .15s,border-color .15s,color .15s;
+}
+
+.btn:disabled,
+.btn[aria-disabled=true] {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+  border-color: var(--color-accent);
+}
+
+.btn-primary:hover {
+  background: var(--color-accent-600);
+  border-color: var(--color-accent-600);
+  color: #fff;
+}
+
+.btn-primary:active {
+  background: var(--color-accent-700);
+}
+
+.btn-secondary {
+  background: #fff;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn-secondary:hover {
+  background: var(--color-accent-100);
+  color: var(--color-accent-700);
+}
+
+.btn-soft {
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+}
+
+.btn-soft:hover {
+  background: var(--color-neutral-200);
+}
+
+.btn-ghost {
+  color: var(--color-accent);
+  padding-inline: 10px;
+}
+
+.btn-ghost:hover {
+  background: var(--color-accent-100);
+}
+
+.btn-danger {
+  color: var(--red);
+}
+
+.btn-danger:hover {
+  background: var(--red-bg);
+}
+
+.btn-danger.solid {
+  background: var(--red-bg);
+}
+
+.btn-icon {
+  width: 40px;
+  padding: 0;
+}
+
+.btn-icon.btn-ghost {
+  color: var(--color-neutral-800);
+}
+
+.btn-icon.btn-ghost:hover {
+  background: var(--color-neutral-100);
+}
+
+.btn-sm {
+  min-height: 32px;
+  font-size: 13px;
+  padding: 0 12px;
+  gap: 6px;
+}
+
+.btn-sm.btn-icon {
+  width: 32px;
+  padding: 0;
+}
+
+.btn-lg {
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 24px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+@media (max-width:767px) {
+  .btn {
+    min-height: 44px;
+  }
+  .btn-icon {
+    width: 44px;
+  }
+}
+
+@media (pointer:coarse) {
+  .btn,
+  .btn-sm {
+    min-height: 44px;
+  }
+  .btn-icon {
+    width: 44px;
+  }
+}

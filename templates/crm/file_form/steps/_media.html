@@ -1,0 +1,27 @@
+<section class="card pf-pane" data-pane="4" data-photo-gallery>
+  {% include "components/form/step_header.html" with title="تصاویر و مدارک" step=5 only %}
+  <input type="hidden" name="cover" value="{{ d.cover }}" data-gallery-cover-input>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="تصویر شاخص" hint="در فهرست فایل‌ها، کارت آگهی و صفحه اول آگهی ویوملک نمایش داده می‌شود" vis="public" only %}
+    {% include "components/photo_gallery/cover.html" with input_id="photos" only %}
+  </div>
+  <div class="pf-sec">
+    <div class="pf-sec-h"><div><h3>گالری تصاویر</h3><span data-gallery-count>ستاره هر تصویر آن را شاخص می‌کند</span></div>{% include "components/visibility_hint.html" with kind="public" text="مشترک با آگهی" only %}</div>
+    {% if ad_photos %}<div class="note-box small">عکس‌های آگهی منبع · هر کدام را نمی‌خواهید بردارید. قبل از استفاده از مالک اجازه بگیرید.</div>{% endif %}
+    <div class="gal" data-gallery>
+      {% if ad_photos %}<div class="gal-set" data-gallery-set="ad">{% for x in ad_photos %}{% with n=forloop.counter|fa %}{% include "components/photo_gallery/tile.html" with src=x.url cover="ad:"|add:x.url box_name="ad_photo" box_value=x.url box_checked=x.on off=x.on|yesno:",1" box_label="نگه داشتن عکس "|add:n remote=True only %}{% endwith %}{% endfor %}</div>{% endif %}
+      {% if p and p.photos.exists %}<div class="gal-set" data-gallery-set="old">{% for ph in p.photos.all %}{% with n=forloop.counter|fa key=ph.pk|stringformat:"s" %}{% include "components/photo_gallery/tile.html" with src=ph.image.url cover="old:"|add:key box_name="del_photo" box_value=ph.pk box_label="حذف عکس "|add:n only %}{% endwith %}{% endfor %}</div>{% endif %}
+      <div class="gal-set" data-gallery-new></div>
+      <label class="gal-add" for="photos">{% icon 'plus' 20 %}<b>افزودن تصویر</b><span>JPG یا PNG · چند تصویر با هم</span></label>
+    </div>
+    <template data-gallery-tile>{% include "components/photo_gallery/tile.html" with src="" only %}</template>
+    <input type="file" name="photos" accept="image/*" multiple id="photos" class="sr" data-gallery-input>
+    <div class="gal-legend"><span>{% icon 'star' 14 %} انتخاب به‌عنوان شاخص</span><span>{% icon 'trash' 14 %} حذف</span><span>عکس نباید شماره تماس یا واترمارک داشته باشد.</span></div>
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="مدارک ملک" hint="سند، قولنامه و… — هرگز در آگهی نمایش داده نمی‌شوند" vis="private" only %}
+    <label class="doc-drop" for="docs">{% icon 'download' 18 %}<span id="docs-label">افزودن مدرک · PDF یا تصویر</span></label>
+    <input type="file" name="docs" multiple id="docs" class="sr" data-file-label="#docs-label">
+    {% if p %}<span class="help">{{ p.documents.count|fa }} مدرک ثبت‌شده · مدیریت در تب «مدارک» صفحه فایل</span>{% endif %}
+  </div>
+</section>

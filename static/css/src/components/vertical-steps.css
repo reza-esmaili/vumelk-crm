@@ -1,0 +1,139 @@
+/* Vertical steps component. */
+
+.vsteps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.vsteps button {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  cursor: pointer;
+  text-align: right;
+  color: var(--color-text);
+}
+
+.vsteps button:hover {
+  background: var(--color-neutral-100);
+}
+
+.vsteps button:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 23px;
+  top: 44px;
+  bottom: -6px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--color-neutral-200);
+}
+
+.vsteps .n {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff;
+  border: 1.5px solid var(--color-neutral-300);
+  color: var(--color-neutral-700);
+}
+
+.vsteps .n .ic {
+  display: none;
+}
+
+.vsteps .t {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vsteps .t b {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-neutral-700);
+}
+
+.vsteps .t span {
+  font-size: 12px;
+  color: var(--color-neutral-600);
+}
+
+.vsteps button.done .n {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.vsteps button.done .n .no {
+  display: none;
+}
+
+.vsteps button.done .n .ic {
+  display: block;
+}
+
+.vsteps button.done .t b {
+  color: var(--color-text);
+}
+
+.vsteps button.done:not(:last-child)::after {
+  background: var(--color-accent);
+}
+
+.vsteps button.on {
+  background: var(--color-accent-100);
+}
+
+.vsteps button.on .n {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.vsteps button.on .t b {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.vsteps button.bad .n {
+  border-color: var(--red-solid);
+  color: var(--red);
+}
+
+.vsteps button.bad .t b {
+  color: var(--red);
+}
+
+@media (max-width:1199px) {
+  .vsteps {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+  }
+  .vsteps button {
+    flex: none;
+    align-items: center;
+    padding: 8px 10px;
+  }
+  .vsteps button::after {
+    display: none;
+  }
+  .vsteps .t span {
+    display: none;
+  }
+}

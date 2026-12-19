@@ -1,0 +1,68 @@
+/* Design tokens — colors, radii, shadows, sizes. Mirrors the Figma collection «VUMELK CRM / Tokens» (Taraz design system). */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: local("Vazirmatn");
+}
+
+:root {
+  --color-bg: #f7f7f8;
+  --surface: #fff;
+  --color-text: #16181b;
+  --color-divider: #eaeaea;
+  --color-neutral-100: #f7f7f8;
+  --color-neutral-200: #e9e9ea;
+  --color-neutral-300: #dbdbdb;
+  --color-neutral-400: #c4c4c7;
+  --color-neutral-500: #a0a0a3;
+  --color-neutral-600: #85858a;
+  --color-neutral-700: #6b7280;
+  --color-neutral-800: #4b4f57;
+  --color-neutral-900: #16181b;
+  --color-accent: #00985b;
+  --color-accent-100: #eef8f3;
+  --color-accent-200: #d6f0e4;
+  --color-accent-300: #a8dec4;
+  --color-accent-400: #5fc197;
+  --color-accent-500: #00985b;
+  --color-accent-600: #008a52;
+  --color-accent-700: #007a49;
+  --color-accent-800: #00613a;
+  --color-accent-900: #00492c;
+  --orange: #ff8b37;
+  --orange-bg: #fff3ea;
+  --orange-fg: #d96a17;
+  --red: #c8323a;
+  --red-bg: #fdeded;
+  --red-solid: #e5484d;
+  --amber: #b26f00;
+  --amber-bg: #fef6e4;
+  --amber-solid: #e59a0b;
+  --info: #2457c5;
+  --info-bg: #ebf1fe;
+  --info-solid: #2f6fed;
+  --shadow-sm: 0 1px 3px rgb(22 24 27/.06);
+  --shadow-md: 0 4px 16px rgb(22 24 27/.08);
+  --shadow-lg: 0 12px 32px rgb(22 24 27/.14);
+  --font: "IRANSansX","Vazirmatn",Tahoma,system-ui,sans-serif;
+  --r: 16px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --side: 264px;
+  --hdr: 80px;
+  --pad: 24px;
+}
+
+@media (max-width:1199px) {
+  :root {
+    --side: 88px;
+    --pad: 18px;
+  }
+}
+
+@media (max-width:767px) {
+  :root {
+    --pad: 14px;
+    --hdr: 64px;
+  }
+}

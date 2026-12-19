@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}آگهی دیوار و شیپور · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" id="prospects-main" data-swap data-swap-part>
+  <div class="page-h"><div class="ttl"><h1>آگهی دیوار و شیپور</h1><span class="sub">آگهی‌هایی که مالکان خودشان گذاشته‌اند. لینک را بچسبانید، با مالک تماس بگیرید و نتیجه را ثبت کنید؛ اگر مایل بود، از همین‌جا فایل بسازید.</span></div>
+    <button class="btn btn-primary" data-open="#dlg-prospect">{% icon 'plus' %} افزودن آگهی</button></div>
+
+  <div class="grid-auto" style="--min:180px;--gap:10px">
+    {% for label, value, ic, tone in kpis %}{% if value|stringformat:"s" == value %}{% include "components/stat_card.html" with label=label value=value icon=ic tone=tone only %}{% else %}{% include "components/stat_card.html" with label=label value=value|fa icon=ic tone=tone only %}{% endif %}{% endfor %}
+  </div>
+
+  <section class="card" style="overflow:visible">
+    <form class="row wrap gap8" style="padding:10px 12px;border-bottom:1px solid var(--color-divider)" method="get">
+      <input type="hidden" name="f" value="{{ flt }}">
+      <div class="seg" role="tablist">{% for k, l, n in filters %}<a role="tab" href="{% qs f=k %}" class="{% if k == flt %}on{% endif %}" aria-selected="{% if k == flt %}true{% else %}false{% endif %}">{{ l }}<span class="n">{{ n|fa }}</span></a>{% endfor %}</div>
+      <span class="grow"></span>
+      <input class="input" name="q" value="{{ q }}" placeholder="عنوان، شماره یا لینک" aria-label="جستجو" style="width:220px;max-width:100%;height:38px">
+      {% if perm.prospects == "all" %}<select class="input" name="agent" data-autosubmit aria-label="مشاور" style="width:auto;height:38px;font-size:12.5px"><option value="all">همه مشاوران</option>{% for a in agents %}<option value="{{ a.pk }}"{% if agent == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>{% endif %}
+    </form>
+    <div class="rows pr-rows">
+      <div class="rh"><span>آگهی</span><span>منبع</span><span>شماره مالک</span><span>وضعیت</span><span>مشاور</span><span class="ld-h-act">اقدام‌ها</span></div>
+      {% for p in items %}
+      <div class="r">
+        <div class="pr-ad">
+          {% if p.data.images %}<img class="pr-thumb" src="{{ p.data.images.0 }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}<span class="pr-thumb pr-noimg">{% icon 'image' 20 %}</span>{% endif %}
+          <div class="pr-txt">
+            {% if p.url %}<a class="pr-title" href="{{ p.url }}" target="_blank" rel="noopener noreferrer" title="{{ p.title }}">{{ p.title|default:"بدون عنوان" }}</a>{% else %}<b class="pr-title" title="{{ p.title }}">{{ p.title|default:"بدون عنوان" }}</b>{% endif %}
+            <span class="pr-facts">{% if p.data.size %}<span>{{ p.data.size|fa }} متر</span>{% endif %}{% if p.data.rooms is not None and p.data.rooms != "" %}<span>{{ p.data.rooms|fa }} خواب</span>{% endif %}{% if p.neighborhood %}<span>{{ p.neighborhood.name }}</span>{% endif %}{% if p.price_text %}<span>{{ p.price_text }}</span>{% endif %}</span>
+            {% if p.note %}<span class="pr-note" title="{{ p.note }}">{{ p.note }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="ld-src"><span class="badge plain t-{% if p.source == 'divar' %}red{% elif p.source == 'sheypoor' %}info{% else %}neutral{% endif %}">{{ p.get_source_display }}</span><span class="xs muted">{{ p.get_deal_display }}</span></div>
+        <div class="pr-mob">{% if p.mobile %}<a class="ltr" href="tel:{{ p.mobile }}">{{ p.mobile|fmob }}</a>{% else %}<span class="xs muted">ثبت نشده</span>{% endif %}</div>
+        <div class="ld-wait"><span class="badge plain t-{{ p.tone }}">{{ p.get_status_display }}</span>
+          <span class="xs muted">{% if p.status == "callback" and p.callback_at %}{% icon 'clock' 12 %} {{ p.callback_at|rel }} {{ p.callback_at|hm }}{% elif p.attempts %}{{ p.attempts|fa }} تماس · {{ p.last_call_at|ago }}{% else %}افزوده {{ p.created_at|ago }}{% endif %}</span></div>
+        <div class="ld-who-to">{{ p.agent.name|default:"—" }}</div>
+        <div class="ld-act">
+          {% if p.mobile %}<a class="btn btn-icon btn-secondary ld-call" href="tel:{{ p.mobile }}" aria-label="تماس با مالک" title="تماس با مالک">{% icon 'phone' %}</a>
+          {% elif p.url %}<a class="btn btn-icon btn-secondary ld-call" href="{{ p.url }}" target="_blank" rel="noopener noreferrer" aria-label="مشاهده آگهی" title="مشاهده آگهی">{% icon 'eye' %}</a>{% endif %}
+          {% if p.property %}<a class="btn btn-secondary ld-main ld-wide ld-done" href="/files/{{ p.property.pk }}/">{% icon 'check' 16 %} فایل <span class="ltr">{{ p.property.code|fa }}</span></a>
+          {% else %}
+            {% if p.status == "interested" and can_convert %}<a class="btn btn-primary ld-main" href="/files/new/?prospect={{ p.pk }}">{% icon 'building' 16 %} ساخت فایل</a>
+            {% elif p.is_open %}<button class="btn btn-primary ld-main" data-open="#dlg-call" data-action="/prospects/{{ p.pk }}/call/" data-t-title="{{ p.title|default:p.mobile }}" data-f-mobile="{{ p.mobile }}">{% icon 'pen' 16 %} نتیجه تماس</button>
+            {% else %}<button class="btn btn-secondary ld-main" data-open="#dlg-call" data-action="/prospects/{{ p.pk }}/call/" data-t-title="{{ p.title|default:p.mobile }}" data-f-mobile="{{ p.mobile }}">{% icon 'repeat' 16 %} تماس دوباره</button>{% endif %}
+            <button class="btn btn-icon btn-ghost ld-more" data-pop="#pmore-{{ p.pk }}" aria-label="اقدام‌های بیشتر" aria-haspopup="menu">⋯</button>
+            <div class="pop" id="pmore-{{ p.pk }}" role="menu" hidden>
+              {% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">{% icon 'eye' %} مشاهده آگهی در {{ p.get_source_display }}</a>{% endif %}
+              <button class="mi" data-open="#dlg-call" data-action="/prospects/{{ p.pk }}/call/" data-t-title="{{ p.title|default:p.mobile }}" data-f-mobile="{{ p.mobile }}">{% icon 'pen' %} ثبت نتیجه تماس</button>
+              {% if can_convert %}<a href="/files/new/?prospect={{ p.pk }}">{% icon 'building' %} ساخت فایل از این آگهی</a>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      {% include "components/empty_state.html" with icon="phone" title="آگهی‌ای در این فهرست نیست" text="لینک آگهی‌هایی را که مالک خودش در دیوار یا شیپور گذاشته اضافه کنید تا تماس‌ها و نتیجه‌شان یک‌جا ثبت شود." action_open="#dlg-prospect" action_label="افزودن آگهی" action_style="primary" action_icon="plus" only %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block modals %}
+<dialog class="dlg" id="dlg-prospect" style="--w:560px" data-noimg="{% filter force_escape %}{% icon 'image' 20 %}{% endfilter %}">
+  <form method="post" action="/prospects/new/" data-pane="add">{% csrf_token %}
+    <div class="dlg-h"><h2>افزودن آگهی<span class="sub">لینک آگهی دیوار یا شیپور را بچسبانید تا اطلاعاتش خودکار برداشته شود. تکراری بودن لینک و شماره در کل آژانس بررسی می‌شود.</span></h2><button class="btn btn-icon btn-ghost" data-close type="button" aria-label="بستن">{% icon 'x' %}</button></div>
+    <ol class="pr-steps"><li class="on"><i>۱</i>اطلاعات آگهی</li><li><i>۲</i>نتیجه تماس</li></ol>
+    <div class="dlg-b">
+      <div class="field"><label for="pr-url">لینک آگهی</label>
+        <div class="row gap8"><input id="pr-url" class="input ltr grow" name="url" placeholder="https://divar.ir/v/…" autofocus><button type="button" class="btn btn-secondary" data-ad-fetch>{% icon 'download' 16 %} دریافت اطلاعات</button></div></div>
+      <input type="hidden" name="data" value="">
+      <div class="note-box small" data-ad-status hidden></div>
+      <div class="pr-preview" data-ad-preview hidden></div>
+      <div class="grid-auto" style="--min:200px">
+        <div class="field"><label for="pr-m">شماره آگهی‌دهنده</label><input id="pr-m" class="input ltr" name="mobile" inputmode="numeric" maxlength="11" placeholder="09…"><span class="help">در صفحه آگهی بدون ورود نمایش داده نمی‌شود؛ می‌توانید در مرحله بعد هم وارد کنید.</span></div>
+        <div class="field"><span class="lbl">معامله</span><div class="chips"><label class="chip"><input type="radio" name="deal" value="sale" checked>فروش</label><label class="chip"><input type="radio" name="deal" value="rent">رهن و اجاره</label></div></div>
+      </div>
+      <div class="field"><label for="pr-t">عنوان آگهی</label><input id="pr-t" class="input" name="title" placeholder="مثلاً ۸۵ متر دو خواب، سعادت‌آباد"></div>
+      <div class="grid-auto" style="--min:200px">
+        <div class="field"><label for="pr-h">محله</label><select id="pr-h" class="input" name="hood"><option value="">نامشخص</option>{% regroup hoods by district as groups %}{% for g in groups %}<optgroup label="{{ g.grouper.name|default:'سایر محله‌ها' }}">{% for h in g.list %}<option value="{{ h.pk }}">{{ h.name }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+        <div class="field"><label for="pr-p">قیمت در آگهی</label><input id="pr-p" class="input" name="price" placeholder="مثلاً ۹ میلیارد"></div>
+      </div>
+      <div class="field"><label for="pr-n">یادداشت</label><textarea id="pr-n" class="input" name="note" rows="2"></textarea></div>
+    </div>
+    <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary" data-add-btn>افزودن و ادامه {% icon 'check' 16 %}</button></div>
+  </form>
+  <form method="post" data-pane="call" data-call-form hidden>{% csrf_token %}
+    <div class="dlg-h"><h2>نتیجه تماس<span class="sub" data-added-title></span></h2><button class="btn btn-icon btn-ghost" data-close type="button" aria-label="بستن">{% icon 'x' %}</button></div>
+    <ol class="pr-steps"><li class="done"><i>{% icon 'check' 12 %}</i>اطلاعات آگهی</li><li class="on"><i>۲</i>نتیجه تماس</li></ol>
+    <div class="dlg-b">
+      <div class="note-box ok small pr-added">{% icon 'check' 16 %}<span>آگهی به صف تماس اضافه شد. اگر همین حالا با مالک تماس گرفتید، نتیجه را ثبت کنید؛ وگرنه «بعداً» را بزنید.</span></div>
+      {% include "crm/_prospect_call.html" with pfx="ad" outcomes=outcomes only %}
+    </div>
+    <div class="dlg-f"><button type="button" class="btn btn-secondary" data-later>بعداً ثبت می‌کنم</button><button class="btn btn-primary">ثبت نتیجه</button></div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlg-call" style="--w:600px"><form method="post" data-call-form>{% csrf_token %}
+  <div class="dlg-h"><h2>نتیجه تماس<span class="sub" data-text="title"></span></h2><button class="btn btn-icon btn-ghost" data-close type="button" aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">{% include "crm/_prospect_call.html" with pfx="cl" outcomes=outcomes only %}</div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">ثبت نتیجه</button></div>
+</form></dialog>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  const dlg=document.getElementById('dlg-prospect');if(!dlg||vm.prospectsWired)return;vm.prospectsWired=true;
+  const f=dlg.querySelector('[data-pane=add]'),cf=dlg.querySelector('[data-pane=call]'),url=f.querySelector('[name=url]');
+  const status=dlg.querySelector('[data-ad-status]'),prev=dlg.querySelector('[data-ad-preview]'),btn=dlg.querySelector('[data-ad-fetch]');
+  const say=(html,tone)=>{status.hidden=!html;status.className='note-box small'+(tone?' '+tone:'');status.innerHTML=html||'';};
+  const money=n=>n?vm.fa(Number(n).toLocaleString('en-US'))+' تومان':'';
+  const refresh=()=>vm.swap(location.href,{push:false});
+  // an ad photo the site no longer serves turns into the empty tile
+  const noImg=im=>{const t=document.createElement('span');t.className='pr-thumb pr-noimg';t.innerHTML=dlg.dataset.noimg;im.replaceWith(t);};
+  const sweep=()=>document.querySelectorAll('img.pr-thumb').forEach(im=>{if(im.complete&&!im.naturalWidth)noImg(im);});
+  document.addEventListener('error',e=>{if(e.target.matches&&e.target.matches('img.pr-thumb'))noImg(e.target);},true);
+  document.addEventListener('vm:swapped',sweep);sweep();
+  let last='',added=false;
+
+  async function load(){
+    const u=url.value.trim();if(!u||u===last)return;last=u;
+    if(!/divar\.ir|sheypoor\.com/.test(u)){say('برای دریافت خودکار، لینک آگهی دیوار یا شیپور را وارد کنید.','warn');return;}
+    btn.disabled=true;say('در حال خواندن آگهی…');prev.hidden=true;f.elements.data.value='';
+    try{
+      const r=await fetch('/prospects/fetch/?url='+encodeURIComponent(u),{credentials:'same-origin'});const js=await r.json();
+      if(!js.ok){say(vm.esc(js.error),'err');last='';return;}
+      const a=js.ad;f.elements.data.value=JSON.stringify(a);
+      if(a.title)f.elements.title.value=a.title;
+      const deal=f.querySelector('[name=deal][value='+(a.deal||'sale')+']');if(deal)deal.checked=true;
+      const hood=f.elements.hood;
+      if(a.hood_id){if(![...hood.options].some(o=>o.value===String(a.hood_id)))hood.add(new Option(a.region,a.hood_id));hood.value=String(a.hood_id)}
+      f.elements.price.value=a.price_text||(a.price?money(a.price):'');
+      const facts=[a.size&&vm.fa(a.size)+' متر',a.rooms!=null&&vm.fa(a.rooms)+' خواب',a.year&&'ساخت '+vm.fa(a.year),a.floor&&'طبقه '+a.floor,
+        a.price?money(a.price):(a.deposit||a.rent?'ودیعه '+money(a.deposit)+' · اجاره '+money(a.rent):a.price_text),
+        [a.province,a.city,a.region].filter((x,i,l)=>x&&l.indexOf(x)===i).join('، ')].filter(Boolean);
+      prev.innerHTML=(a.images&&a.images[0]?'<img src="'+vm.esc(a.images[0])+'" alt="" referrerpolicy="no-referrer">':'')+
+        '<span class="col" style="gap:2px;min-width:0"><b class="small">'+vm.esc(a.title)+'</b><span class="xs muted">'+facts.map(vm.esc).join(' · ')+'</span>'+
+        (a.address?'<span class="xs muted">'+vm.esc(a.address)+'</span>':'')+
+        (a.features&&a.features.length?'<span class="xs">'+a.features.map(vm.esc).join('، ')+'</span>':'')+'</span>';
+      prev.hidden=false;
+      const notes=[js.duplicate&&'<b>'+vm.esc(js.duplicate)+'</b>'].concat((a.notes||[]).map(vm.esc)).filter(Boolean);
+      say(notes.length?notes.join('<br>'):'اطلاعات آگهی برداشته شد. موارد را بررسی و در صورت نیاز اصلاح کنید.',js.duplicate?'err':(notes.length?'warn':'ok'));
+    }catch(e){say('دریافت اطلاعات آگهی ممکن نشد؛ می‌توانید دستی وارد کنید.','err');last='';}
+    finally{btn.disabled=false;}
+  }
+  btn.addEventListener('click',()=>{last='';load();});
+  url.addEventListener('paste',()=>setTimeout(load,50));
+  url.addEventListener('change',load);
+
+  // step 1 → the ad is saved and the same dialog asks for the call result
+  function reset(){
+    f.reset();cf.reset();f.elements.data.value='';last='';added=false;say('');prev.hidden=true;prev.innerHTML='';
+    f.hidden=false;cf.hidden=true;cf.querySelector('[data-callback]').hidden=true;
+  }
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const b=f.querySelector('[data-add-btn]');b.disabled=true;
+    try{
+      const js=await vm.post(f.action,new FormData(f));
+      added=true;cf.action=js.call_url;
+      cf.querySelector('[data-added-title]').textContent=js.title;
+      cf.elements.mobile.value=js.mobile||'';
+      f.hidden=true;cf.hidden=false;
+      refresh();
+    }catch(er){say(vm.esc(er.message),'err');status.scrollIntoView({block:'nearest'});}
+    finally{b.disabled=false;}
+  });
+  cf.querySelector('[data-later]').addEventListener('click',()=>{dlg.close();vm.toast('آگهی در صف تماس ماند');});
+  dlg.addEventListener('close',reset);
+  dlg.addEventListener('vm:open',()=>{if(added)reset();});
+
+  // both call forms post in the background, close, and refresh the list in place
+  document.addEventListener('submit',async e=>{
+    const form=e.target.closest('[data-call-form]');if(!form)return;
+    e.preventDefault();
+    const b=form.querySelector('.dlg-f .btn-primary');b.disabled=true;
+    try{
+      const js=await vm.post(form.action,new FormData(form));
+      form.closest('dialog').close();
+      vm.toast(js.msg,js.file_url?{act:()=>{location.href=js.file_url},label:'ساخت فایل',ms:9000}:{});
+      refresh();
+    }catch(er){vm.toast(er.message,{tone:'err'});}
+    finally{b.disabled=false;}
+  });
+  document.addEventListener('change',e=>{
+    if(!e.target.matches('[data-call-form] [name=status]'))return;
+    const form=e.target.form;form.querySelector('[data-callback]').hidden=e.target.value!=='callback';
+  });
+  document.getElementById('dlg-call').addEventListener('close',e=>{const fm=e.target.querySelector('form');fm.reset();fm.querySelector('[data-callback]').hidden=true;});
+})();
+</script>
+{% endblock %}

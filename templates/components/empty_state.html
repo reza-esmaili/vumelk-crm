@@ -1,0 +1,3 @@
+{# Empty list message. icon (optional), title, text; one optional action: action_url (link) or action_open (dialog id), action_label, action_icon, action_style (primary | secondary). #}
+<div class="empty{% if dashed %} dashed{% endif %}">{% if icon %}<span class="tile xl">{% icon icon 24 %}</span>{% endif %}<b>{{ title }}</b>{% if text %}<span>{{ text }}</span>{% endif %}
+  {% if action_url %}<a class="btn btn-{{ action_style|default:'primary' }}" href="{{ action_url }}">{% if action_icon %}{% icon action_icon %} {% endif %}{{ action_label }}</a>{% elif action_open %}<button class="btn btn-{{ action_style|default:'primary' }}" data-open="{{ action_open }}">{% if action_icon %}{% icon action_icon %} {% endif %}{{ action_label }}</button>{% endif %}</div>

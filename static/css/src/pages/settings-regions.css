@@ -1,0 +1,353 @@
+/* Covered regions (settings). */
+
+.rg-sum {
+  display: flex;
+  gap: 8px;
+}
+
+.rg-sum span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-neutral-100);
+  border: 1px solid var(--color-divider);
+  font-size: 12.5px;
+  color: var(--color-neutral-700);
+}
+
+.rg-sum b {
+  color: var(--color-text);
+  font-size: 14px;
+  margin-left: 2px;
+}
+
+.rg {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* clip instead of hidden, so the save bar can stick to the bottom of the screen */
+.card:has(> #regions-main) {
+  overflow: clip;
+}
+
+/* covered cities, and the picker for another one */
+.rg-side {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 240px;
+  grid-template-rows: auto 1fr;
+  gap: 8px 16px;
+  padding: 14px;
+  border: 1px solid var(--color-divider);
+  border-radius: 12px;
+  background: var(--color-neutral-100);
+}
+
+.rg-side-h {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-neutral-700);
+}
+
+.rg-cities {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+}
+
+.rg-city {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 4px 10px;
+  width: 168px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-divider);
+  background: var(--surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.rg-city:hover {
+  border-color: var(--color-accent-300);
+}
+
+.rg-city.on {
+  border-color: var(--color-accent-500);
+  box-shadow: 0 0 0 3px var(--color-accent-100);
+}
+
+.rg-city-t {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rg-city-t b {
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rg-city-n {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rg-city-n .muted {
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.rg-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--color-neutral-200);
+  overflow: hidden;
+}
+
+.rg-bar i {
+  display: block;
+  min-width: 4px;
+  height: 100%;
+  background: var(--color-accent-500);
+  border-radius: 4px;
+}
+
+.rg-add {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 16px;
+  border-right: 1px solid var(--color-divider);
+}
+
+.rg-add .lbl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rg-add .input {
+  height: 38px;
+  font-size: 13px;
+  background: var(--surface);
+}
+
+.rg-add .btn {
+  height: 38px;
+  min-height: 38px;
+}
+
+.rg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.rg-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rg-head h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.rg-count {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+  font-size: 12.5px;
+}
+
+.rg-count b {
+  font-size: 14px;
+}
+
+.rg-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rg-q {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+
+.rg-q .ic {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-neutral-500);
+  pointer-events: none;
+}
+
+.rg-q .input {
+  height: 40px;
+  padding-right: 36px;
+}
+
+/* one district per row, folded unless something in it is chosen */
+.rg-dists {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-divider);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.rg-dist + .rg-dist {
+  border-top: 1px solid var(--color-divider);
+}
+
+.rg-dist[hidden] {
+  display: none;
+}
+
+.rg-dist-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.rg-dist-h input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--color-accent-600);
+}
+
+.rg-dist-t {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: right;
+  cursor: pointer;
+}
+
+.rg-dist-t b {
+  flex: 1;
+}
+
+.rg-dist-t .ic {
+  color: var(--color-neutral-500);
+  transition: transform .15s;
+}
+
+.rg-dist.open .rg-dist-t .ic {
+  transform: rotate(180deg);
+}
+
+.rg-dist-n {
+  font-size: 12px;
+  color: var(--color-neutral-700);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-neutral-100);
+}
+
+.rg-dist-n.on {
+  color: var(--color-accent-800);
+  background: var(--color-accent-100);
+  font-weight: 600;
+}
+
+.rg-chips {
+  display: none;
+  padding: 2px 14px 14px;
+  gap: 6px;
+}
+
+.rg-dist.open .rg-chips {
+  display: flex;
+}
+
+.rg-chips .chip {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.rg-chips .chip[hidden] {
+  display: none;
+}
+
+.rg-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-divider);
+  background: var(--surface);
+}
+
+.rg-foot [data-rg-dirty] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--amber);
+}
+
+.rg-foot [data-rg-dirty][hidden] {
+  display: none;
+}
+
+@media (max-width:899px) {
+  .rg-side {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .rg-cities {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .rg-city {
+    flex: none;
+  }
+  .rg-add {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 12px 0 0;
+    border-right: 0;
+    border-top: 1px solid var(--color-divider);
+  }
+}
+
+@media (max-width:767px) {
+  .rg-foot {
+    bottom: 64px;
+  }
+  .rg-q {
+    flex-basis: 100%;
+  }
+}

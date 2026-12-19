@@ -1,0 +1,379 @@
+/* Calendar component. */
+
+.cal {
+  display: flex;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  overflow: hidden;
+  padding: 8px;
+}
+
+.cal-hours {
+  flex: none;
+  width: 52px;
+  border-left: 1px solid var(--color-divider);
+}
+
+.cal-hours .hh {
+  height: var(--hh);
+  font-size: 11px;
+  color: var(--color-neutral-600);
+  text-align: center;
+  transform: translateY(-8px);
+}
+
+.cal-days {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--n),minmax(0,1fr));
+  overflow-x: auto;
+}
+
+.cal-dh {
+  position: sticky;
+  top: 0;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--color-divider);
+  border-left: 1px solid var(--color-divider);
+  font-size: 12px;
+  background: var(--surface);
+  z-index: 2;
+}
+
+.cal-dh b {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cal-dh.today {
+  background: var(--color-accent-100);
+  border-radius: var(--r-sm);
+}
+
+.cal-dh.today,
+.cal-dh.today b {
+  color: var(--color-accent);
+}
+
+.cal-dh.fri {
+  color: var(--red);
+}
+
+.cal-col {
+  position: relative;
+  height: calc(var(--hh)*var(--rows,15));
+  border-left: 1px solid var(--color-divider);
+  background-image: linear-gradient(var(--color-divider) 1px,transparent 1px);
+  background-size: 100% var(--hh);
+}
+
+.cal-col.today {
+  background-color: color-mix(in srgb,var(--color-accent) 4%,transparent);
+}
+
+.cal-col.over {
+  background-color: var(--color-accent-100);
+}
+
+.ev {
+  position: absolute;
+  right: calc(var(--col)*100%/var(--ncol) + 3px);
+  width: calc(100%/var(--ncol) - 6px);
+  top: calc(var(--top) + 1px);
+  height: calc(var(--h) - 2px);
+  min-height: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  border-right: 3px solid var(--solid);
+  box-shadow: 0 1px 2px rgb(22 24 27/.06);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow: hidden;
+  cursor: grab;
+  text-decoration: none;
+  z-index: 1;
+  transition: box-shadow .15s, transform .15s;
+}
+
+.ev:hover,
+.ev:focus-visible {
+  color: var(--fg);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+  z-index: 3;
+}
+
+.ev.drag {
+  opacity: .4;
+}
+
+.ev-t {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.ev-t b {
+  flex: none;
+  font-weight: 800;
+  font-size: 11.5px;
+}
+
+.ev-t span {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ev-t .ev-w {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 500;
+  opacity: .85;
+}
+
+.ev > .ev-w {
+  font-size: 11.5px;
+  opacity: .85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev.short {
+  justify-content: center;
+  padding-block: 2px;
+}
+
+.ev.done {
+  opacity: .6;
+}
+
+.ev.done .ev-t span:not(.ev-w) {
+  text-decoration: line-through;
+}
+
+.ev.late {
+  box-shadow: inset 0 0 0 1.5px var(--red-solid);
+}
+
+/* the details card shown on hover */
+.ev-tip {
+  position: fixed;
+  z-index: 60;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.6;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .12s, transform .12s;
+}
+
+.ev-tip.on {
+  opacity: 1;
+  transform: none;
+}
+
+.ev-tip-src {
+  display: none;
+}
+
+.evt-h {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.evt-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.evt-ttl {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.evt-ttl b {
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.evt-ttl span {
+  font-size: 12.5px;
+  color: var(--color-neutral-700);
+}
+
+.evt-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-divider);
+}
+
+.evt-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.evt-r .ic {
+  flex: none;
+  color: var(--color-neutral-500);
+}
+
+.evt-r i {
+  font-style: normal;
+  color: var(--color-neutral-700);
+}
+
+.evt-note {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--color-neutral-100);
+  font-size: 12.5px;
+  color: var(--color-neutral-800);
+  white-space: pre-line;
+}
+
+.evt-f {
+  font-size: 11.5px;
+  color: var(--color-neutral-600);
+}
+
+.now-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--red-solid);
+  z-index: 2;
+}
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  border: 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.month .wd {
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-neutral-700);
+  background: var(--color-neutral-100);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.month .cell {
+  min-height: 104px;
+  padding: 6px;
+  border-left: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.month .cell.out {
+  background: var(--color-neutral-100);
+  color: var(--color-neutral-500);
+}
+
+.month .cell .n {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.month .cell.today .n {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.month .cell.fri .n {
+  color: var(--red);
+}
+
+.month .cell.today.fri .n {
+  color: #fff;
+}
+
+.month .mev {
+  font-size: 11.5px;
+  line-height: 1.6;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border-right: 2px solid var(--solid);
+  background: var(--bg);
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.month .mev b {
+  font-weight: 800;
+}
+
+.month .mev.late {
+  box-shadow: inset 0 0 0 1px var(--red-solid);
+}
+
+.month .mev.done {
+  opacity: .6;
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--color-neutral-700);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

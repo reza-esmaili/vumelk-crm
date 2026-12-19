@@ -1,0 +1,147 @@
+/* Form component. */
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--r-sm);
+  background: #fff;
+  font-size: 14px;
+  transition: border-color .15s,box-shadow .15s;
+  caret-color: var(--color-accent);
+}
+
+.input:hover {
+  border-color: var(--color-neutral-400);
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--color-accent) 15%,transparent);
+}
+
+textarea.input {
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.8;
+  padding-block: 10px;
+}
+
+select.input {
+  padding-left: 36px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23A0A0A3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat left 12px center;
+}
+
+select.input[multiple] {
+  background-image: none;
+  padding-left: 12px;
+}
+
+.input[disabled] {
+  opacity: .5;
+  cursor: not-allowed;
+  background-color: var(--color-neutral-100);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field>label,
+.lbl {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.field .err,
+.err {
+  font-size: 12px;
+  color: var(--red);
+}
+
+.field.has-err .input {
+  border-color: var(--red-solid);
+}
+
+.help {
+  font-size: 12px;
+  color: var(--color-neutral-700);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  min-height: 36px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-accent);
+  border-radius: 5px;
+}
+
+.input-affix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-affix .input {
+  padding-left: 64px;
+}
+
+.input-affix>span {
+  position: absolute;
+  left: 12px;
+  font-size: 13px;
+  color: var(--color-neutral-600);
+  pointer-events: none;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.counter .input {
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.counter .btn {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width:767px) {
+  .input,
+  select.input,
+  textarea.input {
+    font-size: 16px!important;
+  }
+}
+
+@media (pointer:coarse) {
+  .input,
+  select.input,
+  textarea.input {
+    font-size: 16px!important;
+  }
+}

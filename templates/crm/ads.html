@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}آگهی‌های ویوملک · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" id="ads-main" data-swap data-swap-part>
+  <div class="page-h ads-head" style="align-items:center">
+    <div class="ttl grow" style="min-width:0"><h1 style="white-space:nowrap">آگهی‌های ویوملک <span style="font-size:14px;font-weight:400" class="muted">{{ items|length|fa }}</span></h1>
+      <span class="sub">{% if perm.ads == "own" %}آگهی‌هایی که در ویوملک درج کرده‌اید و درخواست‌های بازدید آن‌ها{% else %}آگهی‌های همه مشاوران آژانس در ویوملک و درخواست‌های بازدید آن‌ها{% endif %}</span></div>
+    {% if tab == "ads" %}<div class="seg" role="group" aria-label="نوع نمایش" data-swap-off style="background:#fff;border:1px solid var(--color-neutral-300)">
+      <a href="{% qs view='table' %}" class="{% if view == 'table' %}on{% endif %}">جدول</a><a href="{% qs view='card' %}" class="{% if view == 'card' %}on{% endif %}">کارت</a>
+    </div>{% endif %}
+    <a class="btn btn-ghost" href="/files/">{% icon 'building' %} فایل‌های ملک</a>
+    <a class="btn btn-secondary" href="/panel/" target="_blank" rel="noopener">{% icon 'monitor' %} پنل ویوملک</a>
+  </div>
+
+  <div class="grid-auto ads-kpis" style="--min:200px;--gap:10px">
+    {% for k in kpis %}
+    {% include "components/stat_card.html" with label=k.label value=k.value|fanum icon=k.icon tone=k.tone href=k.href active=k.active alert=k.alert only %}
+    {% endfor %}
+  </div>
+
+  <div class="row wrap gap8" style="align-items:center">
+    <div class="seg" role="tablist" aria-label="بخش">{% for k, l, n in tabs %}<a role="tab" href="?tab={{ k }}" class="{% if k == tab %}on{% endif %}" aria-selected="{% if k == tab %}true{% else %}false{% endif %}">{{ l }}<span class="n">{{ n|fa }}</span></a>{% endfor %}</div>
+  </div>
+
+  <details class="card sh" id="ads-filters" open style="overflow:visible">
+    <summary class="only-t btn btn-secondary btn-block" style="list-style:none;margin:0;border-radius:var(--r)">فیلترها{% if has_filter %} <span class="pill acc">●</span>{% endif %} · <b>{{ items|length|fa }}</b> {% if tab == "ads" %}آگهی{% else %}درخواست{% endif %}</summary>
+    <form method="get" class="col gap12" style="padding:16px">
+      <input type="hidden" name="tab" value="{{ tab }}">{% if tab == "ads" %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
+      <div class="grid-auto" style="--min:170px">
+        <label class="field"><span class="lbl">جستجو</span><input class="input" type="search" name="q" value="{{ q }}" placeholder="{% if tab == 'ads' %}عنوان، شناسه آگهی یا محله{% else %}نام، موبایل یا شناسه آگهی{% endif %}"></label>
+        {% if tab == "ads" %}
+        <label class="field"><span class="lbl">وضعیت آگهی</span><select class="input" name="status" data-autosubmit><option value="all">همه وضعیت‌ها</option>{% for k, l in status_opts %}{% if k != "deleted" %}<option value="{{ k }}"{% if f.status == k %} selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select></label>
+        <label class="field"><span class="lbl">نوع معامله</span><select class="input" name="deal" data-autosubmit><option value="all">فروش و اجاره</option><option value="sale"{% if f.deal == "sale" %} selected{% endif %}>فروش</option><option value="rent"{% if f.deal == "rent" %} selected{% endif %}>اجاره</option></select></label>
+        <label class="field"><span class="lbl">فایل ملک</span><select class="input" name="linked" data-autosubmit>{% for k, l in linked_opts %}<option value="{{ k }}"{% if f.linked == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        {% else %}
+        <label class="field"><span class="lbl">وضعیت درخواست</span><select class="input" name="vf" data-autosubmit>{% for k, l in visit_filters %}<option value="{{ k }}"{% if vf == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        {% endif %}
+        {% if perm.ads == "all" %}<label class="field"><span class="lbl">مشاور</span><select class="input" name="agent" data-autosubmit><option value="all">همه مشاوران</option>{% for a in agents %}<option value="{{ a.pk }}"{% if agent == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select></label>{% endif %}
+      </div>
+      <div class="row wrap gap8"><span class="small"><b>{{ items|length|fa }}</b> {% if tab == "ads" %}آگهی{% else %}درخواست بازدید{% endif %}</span><span class="grow"></span>
+        {% if has_filter %}<a class="btn btn-ghost btn-sm" href="?tab={{ tab }}{% if tab == 'ads' %}&amp;view={{ view }}{% endif %}">پاک کردن همه فیلترها</a>{% endif %}
+        <button class="btn btn-secondary btn-sm">{% icon 'search' 16 %} جستجو</button>
+        {% if tab == "ads" %}<label class="row gap8 small muted">مرتب‌سازی<select class="input" name="sort" data-autosubmit style="width:auto;height:36px;font-size:12.5px">{% for k, l in sort_opts %}<option value="{{ k }}"{% if sort == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>{% endif %}
+      </div>
+    </form>
+  </details>
+
+  {% if tab == "ads" %}
+  {% if not items %}
+  {% if has_filter %}
+  {% include "components/empty_state.html" with icon="building" title="آگهی‌ای با این فیلترها نیست" text="فیلترها را تغییر دهید یا پاک کنید." dashed=True only %}
+  {% else %}
+  {% include "components/empty_state.html" with icon="building" title="هنوز آگهی‌ای در ویوملک ندارید" text="آگهی‌هایی که در ویوملک درج می‌شوند خودکار اینجا می‌آیند. برای درج آگهی از CRM، یک فایل ملک را «انتشار در ویوملک» کنید." dashed=True action_url="/files/" action_label="فایل‌های ملک" action_style="secondary" only %}
+  {% endif %}
+  {% elif view == "card" %}
+  <div class="grid-auto" style="--min:280px">
+    {% for a in items %}
+    <div class="card sh col ads-card">
+      {% if a.property %}<a class="ads-card-pic {{ a.deal }}" href="/files/{{ a.property.pk }}/">{% elif a.public_url %}<a class="ads-card-pic {{ a.deal }}" href="{{ a.public_url }}" target="_blank" rel="noopener">{% else %}<span class="ads-card-pic {{ a.deal }}">{% endif %}
+        {% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}{% icon 'building' 28 %}{% endif %}
+        <span class="row gap4 ads-card-badges">{% badge a.get_status_display a.tone %}{% if not a.property %}<span class="badge t-amber"><i></i>هنوز فایل نشده</span>{% endif %}</span>
+      {% if a.property or a.public_url %}</a>{% else %}</span>{% endif %}
+      <div class="col gap4" style="padding:10px 12px 4px">
+        <span class="xs muted">آگهی {{ a.vumelk_id|fa }}{% if a.region %} · {{ a.region }}{% endif %} · {{ a.agent.name|default:"—" }}</span>
+        <b class="ads-card-title" title="{{ a.title }}">{{ a.title|default:"بدون عنوان" }}</b>
+        <span style="font-size:13px;font-weight:600">{% if a.deal == 'sale' %}{% if a.price %}{{ a.price|money }}{% else %}قیمت توافقی{% endif %}{% else %}ودیعه {{ a.deposit|money|default:"—" }} · اجاره {{ a.rent|money|default:"—" }}{% endif %}</span>
+        <span class="xs muted">{{ a.size|fa }} متر · {{ a.rooms|fa }} خواب{% if a.price_per_meter %} · هر متر {{ a.price_per_meter|money }}{% endif %}</span>
+        {% if a.status == "rejected" and a.reject_reason %}<span class="xs red" title="{{ a.reject_reason }}">{{ a.reject_reason|truncatechars:60 }}</span>{% endif %}
+      </div>
+      <div class="row gap8 ads-card-foot">
+        <span class="ads-n" title="مشاهده">{% icon 'eye' 14 %}{{ a.views|fanum }}</span><span class="ads-n" title="تماس">{% icon 'phone' 14 %}{{ a.calls|fanum }}</span>
+        {% if a.open_visits %}<a class="pill red" href="?tab=visits&amp;q={{ a.vumelk_id }}" title="درخواست بازدید باز">{% icon 'visit' 13 %} {{ a.open_visits|fa }}</a>{% endif %}
+        <span class="grow"></span>
+        {% if a.property %}<a class="btn btn-secondary btn-sm" href="/files/{{ a.property.pk }}/">{% icon 'check' 14 %} فایل {{ a.property.code|fa }}</a>
+        {% elif a.status != "draft" and perm.files_edit != "none" %}<button class="btn btn-primary btn-sm" data-open="#dlg-to-file" data-action="/ads/{{ a.pk }}/to-file/" data-t-title="{{ a.title }}" data-t-ref="آگهی {{ a.vumelk_id|fa }} · {% if a.deal == 'sale' %}{{ a.price|money|default:'قیمت توافقی' }}{% else %}ودیعه {{ a.deposit|money|default:'—' }}{% endif %}" data-f-hood="{{ a.neighborhood_id|default:'' }}" data-f-floor_price="{{ a.price|default:'' }}">{% icon 'building' 16 %} ثبت به‌عنوان فایل</button>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="ftbl-wrap ads-wrap">
+    <table class="ftbl ads-tbl">
+      <thead><tr>
+        <th>آگهی</th>
+        <th aria-sort="{% if sort == 'price_asc' %}ascending{% elif sort == 'price_desc' %}descending{% else %}none{% endif %}"><a href="{% if sort == 'price_desc' %}{% qs sort='price_asc' %}{% else %}{% qs sort='price_desc' %}{% endif %}">قیمت<span class="ar">{% if sort == 'price_asc' %}↑{% elif sort == 'price_desc' %}↓{% else %}↕{% endif %}</span></a></th>
+        <th>مشخصات</th>
+        <th>وضعیت</th>
+        <th class="c" aria-sort="{% if sort == 'views' or sort == 'visits' %}descending{% else %}none{% endif %}"><a href="{% if sort == 'views' %}{% qs sort='visits' %}{% else %}{% qs sort='views' %}{% endif %}" title="مرتب‌سازی بر اساس مشاهده، و با کلیک دوم بر اساس درخواست بازدید">عملکرد<span class="ar">{% if sort == 'views' or sort == 'visits' %}↓{% else %}↕{% endif %}</span></a></th>
+        <th>مشاور</th>
+        <th aria-sort="{% if sort == 'updated' %}descending{% else %}none{% endif %}"><a href="{% qs sort='updated' %}">به‌روزرسانی<span class="ar">{% if sort == 'updated' %}↓{% else %}↕{% endif %}</span></a></th>
+        <th><span class="sr">عملیات</span></th>
+      </tr></thead>
+      <tbody>
+      {% for a in items %}
+      <tr{% if a.property %} class="link" data-href="/files/{{ a.property.pk }}/"{% endif %}>
+        <td class="f-main"><div class="f-id">
+          <span class="f-pic {{ a.deal }}">{% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}{% icon 'building' 18 %}{% endif %}</span>
+          <span class="f-txt">
+            {% if a.property %}<a class="f-title" href="/files/{{ a.property.pk }}/" title="{{ a.title }}">{{ a.title|default:"بدون عنوان" }}</a>
+            {% elif a.public_url %}<a class="f-title" href="{{ a.public_url }}" target="_blank" rel="noopener" title="{{ a.title }} · مشاهده در ویوملک">{{ a.title|default:"بدون عنوان" }}</a>
+            {% else %}<span class="f-title" title="{{ a.title }}">{{ a.title|default:"بدون عنوان" }}</span>{% endif %}
+            <span class="f-sub"><span class="deal-tag {{ a.deal }}">{{ a.get_deal_display }}</span>آگهی {{ a.vumelk_id|fa }}{% if a.region %} · {{ a.region }}{% endif %}{% if a.public_url %} · <a class="ads-site" href="{{ a.public_url }}" target="_blank" rel="noopener">{% icon 'monitor' 12 %} در ویوملک</a>{% endif %}</span>
+            {% if not a.property %}<span class="f-warn ads-unfiled">هنوز فایل نشده</span>{% endif %}
+          </span></div></td>
+        <td class="f-price"><b>{% if a.deal == 'sale' %}{% if a.price %}{{ a.price|money }}{% else %}توافقی{% endif %}{% else %}{{ a.deposit|money|default:"—" }}{% endif %}</b>
+          <span>{% if a.deal == 'sale' %}{% if a.price_per_meter %}هر متر {{ a.price_per_meter|money }}{% endif %}{% elif a.rent %}اجاره {{ a.rent|money }}{% else %}بدون اجاره{% endif %}</span></td>
+        <td class="f-spec">{{ a.size|fa }} متر<i>·</i>{{ a.rooms|fa }} خواب</td>
+        <td class="f-state">{% badge a.get_status_display a.tone %}{% if a.status == "rejected" and a.reject_reason %}<span class="f-ad ads-reject" title="{{ a.reject_reason }}">{{ a.reject_reason|truncatechars:42 }}</span>{% elif a.property %}<span class="f-ad">فایل <b>{{ a.property.code|fa }}</b></span>{% endif %}</td>
+        <td class="f-match c"><span class="ads-perf"><span class="ads-n" title="مشاهده">{% icon 'eye' 14 %}{{ a.views|fanum }}</span><span class="ads-n" title="تماس">{% icon 'phone' 14 %}{{ a.calls|fanum }}</span>{% if a.open_visits %}<a class="pill red" href="?tab=visits&amp;q={{ a.vumelk_id }}" title="{{ a.open_visits|fa }} درخواست بازدید باز">{% icon 'visit' 13 %} {{ a.open_visits|fa }}</a>{% endif %}</span></td>
+        <td class="f-agent">{{ a.agent.name|default:"—" }}</td>
+        <td class="f-time">{% if a.remote_updated_at %}{{ a.remote_updated_at|rel }}{% else %}{{ a.created_at|rel }}{% endif %}</td>
+        <td class="f-act"><div class="ads-act">
+          {% if not a.property and a.status != "draft" and perm.files_edit != "none" %}<button class="btn btn-primary btn-sm ads-cta" data-open="#dlg-to-file" data-action="/ads/{{ a.pk }}/to-file/" data-t-title="{{ a.title }}" data-t-ref="آگهی {{ a.vumelk_id|fa }} · {% if a.deal == 'sale' %}{{ a.price|money|default:'قیمت توافقی' }}{% else %}ودیعه {{ a.deposit|money|default:'—' }}{% endif %}" data-f-hood="{{ a.neighborhood_id|default:'' }}" data-f-floor_price="{{ a.price|default:'' }}" title="ثبت این آگهی به‌عنوان فایل ملک">{% icon 'plus' 16 %} ثبت فایل</button>{% endif %}
+        </div></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="ftbl-foot"><span>{{ items|length|fa }} آگهی</span></div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  {% if not items %}
+  {% include "components/empty_state.html" with icon="visit" title="درخواست بازدیدی در این فهرست نیست" text="وقتی کسی در ویوملک برای یکی از آگهی‌ها درخواست بازدید ثبت کند، اینجا و در تقویم مشاور همان آگهی نمایش داده می‌شود." dashed=True only %}
+  {% else %}
+  <div class="ftbl-wrap ads-wrap">
+    <table class="ftbl ads-tbl ads-visits">
+      <thead><tr><th>متقاضی</th><th>زمان بازدید</th><th>آگهی</th><th>وضعیت</th><th>مشاور</th><th>ثبت درخواست</th><th><span class="sr">عملیات</span></th></tr></thead>
+      <tbody>
+      {% for v in items %}
+      <tr id="v{{ v.pk }}"{% if focus == v.pk|stringformat:'s' %} class="ads-focus"{% endif %}>
+        <td class="f-main"><div class="f-id">
+          <span class="f-pic ads-av">{% icon 'user' 18 %}</span>
+          <span class="f-txt"><span class="f-title">{{ v.name }}</span>
+            {% if v.mobile %}<a class="f-sub ltr" href="tel:{{ v.mobile }}" style="text-decoration:none;align-self:flex-start">{% icon 'phone' 12 %} {{ v.mobile|fmob }}</a>{% endif %}
+            {% if v.description %}<span class="xs muted" title="{{ v.description }}">«{{ v.description|truncatechars:50 }}»</span>{% endif %}</span></div></td>
+        <td class="f-price">{% if v.visit_at %}<b>{{ v.visit_at|jwd }} {{ v.visit_at|jdm }}</b><span>ساعت {{ v.visit_at|hm }} · {{ v.visit_at|rel }}</span>{% else %}<b class="muted" style="font-weight:500">زمان انتخاب نشده</b>{% endif %}</td>
+        <td class="f-spec ads-visit-ad">{% if v.ad %}<span class="ads-visit-title" title="{{ v.ad.title }}">{{ v.ad.title }}</span>{% else %}<span class="muted">آگهی {{ v.ad_ref|fa }}</span>{% endif %}
+          <span class="f-ad">{% if v.property %}<a href="/files/{{ v.property.pk }}/">فایل {{ v.property.code|fa }}</a>{% elif v.ad %}هنوز فایل نشده{% endif %}</span></td>
+        <td class="f-state">{% badge v.get_status_display v.tone %}{% if v.reply_text %}<span class="f-ad" title="{{ v.reply_text }}">«{{ v.reply_text|truncatechars:30 }}»</span>{% endif %}</td>
+        <td class="f-agent">{{ v.agent.name|default:"—" }}</td>
+        <td class="f-time">{{ v.created_at|rel }}</td>
+        <td class="f-act"><div class="ads-act">
+          {% if v.activity %}<a class="btn btn-icon btn-ghost" href="/calendar/?d={{ v.visit_at|date:'Y-m-d' }}" title="در تقویم" aria-label="در تقویم">{% icon 'cal' %}</a>{% endif %}
+          {% if v.is_open and perm.visit_reply == "yes" %}<button class="btn btn-primary btn-sm ads-cta" data-open="#dlg-reply" data-action="/ads/visits/{{ v.pk }}/reply/" data-t-name="{{ v.name }}" data-t-when="{% if v.visit_at %}{{ v.visit_at|jfull }}{% else %}بدون زمان{% endif %}">{% icon 'msg' 16 %} پاسخ</button>{% endif %}
+        </div></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="ftbl-foot"><span>{{ items|length|fa }} درخواست بازدید</span></div>
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block modals %}
+<div id="ads-modals" data-swap-part>
+{% if tab == "ads" %}
+<dialog class="dlg" id="dlg-to-file" style="--w:520px"><form method="post">{% csrf_token %}
+  <div class="dlg-h"><h2>ثبت آگهی به‌عنوان فایل<span class="sub"><span data-text="title"></span> · <span data-text="ref"></span></span></h2><button class="btn btn-icon btn-ghost" data-close type="button" aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">
+    <div class="note-box small">مشخصات عمومی، قیمت و عکس‌ها از همین آگهی برداشته می‌شود. فقط اطلاعاتی را وارد کنید که در آگهی نیست. این اطلاعات خصوصی است و به ویوملک ارسال نمی‌شود.</div>
+    <div class="field"><span class="lbl">مالک</span>
+      <div class="seg" data-owner-mode><label><input type="radio" name="owner_mode" value="pick" checked>از مخاطبان</label><label><input type="radio" name="owner_mode" value="new">مالک جدید</label></div></div>
+    <div class="field" data-owner="pick"><select class="input" name="owner" aria-label="مالک"><option value="">انتخاب مالک…</option>{% for c in contacts %}<option value="{{ c.pk }}">{{ c.name }} · {{ c.mobile|mask }}</option>{% endfor %}</select></div>
+    <div class="grid-auto" style="--min:180px" data-owner="new" hidden>
+      <div class="field"><label for="tf-on">نام مالک</label><input id="tf-on" class="input" name="oname"></div>
+      <div class="field"><label for="tf-om">موبایل مالک</label><input id="tf-om" class="input ltr" name="omob" inputmode="numeric" maxlength="11" placeholder="09…"></div>
+    </div>
+    <div class="field"><label for="tf-addr">آدرس دقیق {% icon 'lock' 13 %}</label><input id="tf-addr" class="input" name="address" required minlength="8" placeholder="خیابان، کوچه، پلاک، واحد"></div>
+    <div class="field"><label for="tf-hood">محله</label><select id="tf-hood" class="input" name="hood"><option value="">اگر خودکار تطبیق نشده، انتخاب کنید…</option>{% regroup hoods by district as groups %}{% for g in groups %}<optgroup label="{{ g.grouper.name|default:'سایر محله‌ها' }}">{% for h in g.list %}<option value="{{ h.pk }}">{{ h.name }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+    <div class="grid-auto" style="--min:180px">
+      <div class="field"><label for="tf-fp">کف قیمت (تومان) {% icon 'lock' 13 %}</label><input id="tf-fp" class="input ltr" name="floor_price" inputmode="numeric" placeholder="برای آگهی فروش"></div>
+      <div class="field"><label for="tf-st">وضعیت فایل</label><select id="tf-st" class="input" name="status">{% for k, l in file_statuses %}<option value="{{ k }}"{% if k == "active" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="field"><label for="tf-pn">توضیح قیمت {% icon 'lock' 13 %}</label><input id="tf-pn" class="input" name="pnote" placeholder="مثلاً مالک برای نقد تخفیف می‌دهد"></div>
+    <div class="field"><label for="tf-note">یادداشت داخلی {% icon 'lock' 13 %}</label><textarea id="tf-note" class="input" name="note"></textarea></div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">ثبت فایل</button></div>
+</form></dialog>
+{% else %}
+<dialog class="dlg" id="dlg-reply" style="--w:620px"><form method="post">{% csrf_token %}
+  <div class="dlg-h"><h2>پاسخ به درخواست بازدید<span class="sub"><span data-text="name"></span> · <span data-text="when"></span></span></h2><button class="btn btn-icon btn-ghost" data-close type="button" aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">
+    <div class="field"><span class="lbl">نتیجه</span><div class="chips" data-reply-status>{% for k, l in reply_statuses %}<label class="chip"><input type="radio" name="status" value="{{ k }}"{% if forloop.first %} checked{% endif %}>{{ l }}</label>{% endfor %}</div></div>
+    <div class="field"><label for="rp-t">پاسخ برای متقاضی</label><textarea id="rp-t" class="input" name="text" placeholder="مثلاً: ساعت ۱۰:۳۰ جلوی ساختمان منتظرتان هستم"></textarea><span class="help">این متن در ویوملک به متقاضی نمایش داده می‌شود.</span></div>
+    <div class="grid-auto" style="--min:260px;--gap:16px;align-items:start" data-new-time hidden>
+      <div class="col gap8"><span class="lbl">تاریخ جدید</span><input type="hidden" name="date" id="rp-date" value="">
+        <div class="jcal" data-jcal data-input="#rp-date" data-min="today"></div></div>
+      <div class="col gap8"><span class="lbl">ساعت جدید</span>
+        <div class="row gap8"><select class="input" name="hour" aria-label="ساعت">{% for h in 6|upto:22 %}<option value="{{ h }}"{% if h == 10 %} selected{% endif %}>{{ h|two }}</option>{% endfor %}</select><b>:</b>
+          <select class="input" name="minute" aria-label="دقیقه"><option value="00">۰۰</option><option value="15">۱۵</option><option value="30">۳۰</option><option value="45">۴۵</option></select></div></div>
+    </div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">ثبت و ارسال به ویوملک</button></div>
+</form></dialog>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  const d=document.getElementById('dlg-to-file');
+  if(d){const sync=()=>{const m=(d.querySelector('[name=owner_mode]:checked')||{}).value;d.querySelectorAll('[data-owner]').forEach(el=>{el.hidden=el.dataset.owner!==m;});};
+    d.querySelectorAll('[name=owner_mode]').forEach(r=>r.addEventListener('change',sync));sync();}
+  const r=document.getElementById('dlg-reply');
+  if(r){const box=r.querySelector('[data-new-time]');r.querySelectorAll('[name=status]').forEach(x=>x.addEventListener('change',()=>{box.hidden=(r.querySelector('[name=status]:checked')||{}).value!=='rescheduled';}));}
+  const f=document.querySelector('.ads-focus');if(f)f.scrollIntoView({block:'center'});
+  // Filters fold away on tablets and phones, like the property files list.
+  const fl=document.getElementById('ads-filters');if(fl&&!vm.adsFiltersSet&&window.innerWidth<1200)fl.open=false;vm.adsFiltersSet=true;
+})();
+</script>
+{% endblock %}

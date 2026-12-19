@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}فایل‌های جایگزین · {{ c.code }} · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:860px">
+  <div class="crumbs"><a href="/cases/">پرونده‌ها</a><span>‹</span><a href="/cases/{{ c.pk }}/">{{ c.code|fa }}</a><span>‹</span><span>جایگزین‌ها</span></div>
+  <div class="note-box ok"><b class="row gap6">{% icon 'check' 16 %} پرونده بسته شد{% if c.close_reason %} · {{ c.close_reason }}{% endif %}</b>
+    <span class="small">فایل‌های جایگزین برای {{ c.demand.contact.name }} بر اساس خواسته‌های {{ c.demand.code|fa }} · منبع: {{ scope }}</span></div>
+  <h1>فایل‌های جایگزین برای {{ c.demand.contact.name }}</h1>
+  <div class="col gap12">
+    {% for m in alts %}{% with p=m.property %}
+    <article class="mcard"><div class="mcard-h">
+      <span class="ring {{ m.level }}" style="--p:{{ m.score }}"><span>{{ m.score|fa }}٪</span></span>
+      <a class="grow" href="/files/{{ p.pk }}/" style="min-width:200px;text-decoration:none;color:var(--color-text)"><b style="display:block">{{ p.title }}</b><span class="small muted">{{ p.code|fa }} · {% if p.deal == 'sale' %}{{ p.price|money }}{% else %}ودیعه {{ p.deposit|money }} · اجاره {{ p.rent|money }}{% endif %}</span>
+        <span class="reasons" style="margin-top:4px">{% for x in m.criteria %}<span class="{{ x.state }}">{{ x.label }} {{ x.mark }}</span>{% endfor %}</span></a>
+      {% if p.agent_id != c.agent_id %}<span class="badge plain t-purple">فایل همکار · {{ p.agent.name }}</span>{% endif %}</div>
+      <div class="mcard-f"><span class="grow"></span>
+        {% if offer %}<form method="post" action="/cases/{{ c.pk }}/offer/">{% csrf_token %}<input type="hidden" name="property" value="{{ p.pk }}"><button class="btn btn-secondary btn-sm">{% icon 'msg' 14 %} پیامک معرفی</button></form>{% endif %}
+        <form method="post" action="/cases/{{ c.pk }}/alternatives/case/">{% csrf_token %}<input type="hidden" name="property" value="{{ p.pk }}"><button class="btn btn-primary btn-sm">اتصال · پرونده جدید</button></form></div>
+    </article>{% endwith %}
+    {% empty %}{% include "components/empty_state.html" with title="فایل جایگزین مناسبی نمانده است" text="همه پیشنهادها به متقاضی متصل شده‌اند یا امتیاز کمتر از ۴۰٪ دارند." dashed=True only %}{% endfor %}
+  </div>
+  <div class="row gap8"><a class="btn btn-secondary" href="/cases/{{ c.pk }}/">بعداً</a><a class="btn btn-ghost" href="/demands/{{ c.demand.pk }}/">همه فایل‌های منطبق متقاضی</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}پرونده‌ها · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>پرونده‌ها</h1><span class="sub">هر پرونده، ارتباط یک متقاضی با یک فایل ملک است. کارت را بین ستون‌ها بکشید.</span></div>
+    {% if me.is_manager %}<a class="btn btn-ghost" href="/settings/pipeline/">{% icon 'gear' 16 %} ویرایش مراحل</a>{% endif %}</div>
+  <div class="grid-auto" style="--min:180px;--gap:10px">
+    {% qs quick='all' as u_all %}{% qs quick='nonext' as u_nonext %}{% qs quick='overdue' as u_overdue %}
+    {% include "components/stat_card.html" with label="پرونده باز" value=counts.all|fa icon="kanban" href=u_all active=quick|eq:"all" only %}
+    {% include "components/stat_card.html" with label="بدون قدم بعدی" value=counts.nonext|fa icon="alert" tone="amber" alert=counts.nonext href=u_nonext active=quick|eq:"nonext" only %}
+    {% include "components/stat_card.html" with label="عقب‌افتاده" value=counts.overdue|fa icon="clock" tone="red" alert=counts.overdue href=u_overdue active=quick|eq:"overdue" only %}
+  </div>
+  <form method="get" class="card row wrap gap8" style="padding:10px 12px;overflow:visible">
+    <input type="hidden" name="quick" value="{{ quick }}">
+    <input class="input" name="q" value="{{ q }}" placeholder="جستجوی متقاضی یا ملک" style="width:240px;max-width:100%;height:38px">
+    <div class="seg"><a href="{% qs quick='all' %}" class="{% if quick == 'all' %}on{% endif %}">همه<span class="n">{{ counts.all|fa }}</span></a><a href="{% qs quick='nonext' %}" class="{% if quick == 'nonext' %}on{% endif %}">بدون قدم بعدی<span class="n">{{ counts.nonext|fa }}</span></a><a href="{% qs quick='overdue' %}" class="{% if quick == 'overdue' %}on{% endif %}">عقب‌افتاده<span class="n">{{ counts.overdue|fa }}</span></a></div>
+    {% if perm.cases == "all" %}<select class="input" name="agent" data-autosubmit style="width:auto;height:38px;font-size:12.5px"><option value="all">همه مشاوران</option>{% for a in agents %}<option value="{{ a.pk }}"{% if agent == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>{% endif %}
+    <span class="grow"></span>
+    <a class="btn btn-ghost btn-sm" href="{% if hide %}{% qs hide='' %}{% else %}{% qs hide='1' %}{% endif %}">{% if hide %}نمایش{% else %}پنهان کردن{% endif %} قرارداد و بسته‌شده</a>
+  </form>
+
+  <div class="seg only-m" role="tablist" style="max-width:100%">{% for col in cols %}<button type="button" data-ktab="{{ col.s.key }}" class="{% if forloop.first %}on{% endif %}">{{ col.s.label }}<span class="n">{{ col.items|length|fa }}</span></button>{% endfor %}</div>
+  <div class="board tabs-m" data-board>
+    {% for col in cols %}
+    <section class="kcol t-{{ col.s.tone }}{% if forloop.first %} on{% endif %}" data-stage="{{ col.s.key }}" aria-label="{{ col.s.label }}">
+      <div class="kcol-h"><span class="dot"></span><b>{{ col.s.label }}</b>{% if col.warn %}<span class="badge plain t-red" title="بدون قدم بعدی">{% icon 'alert' 12 %} {{ col.warn|fa }}</span>{% endif %}<span class="pill">{{ col.items|length|fa }}</span></div>
+      <div class="kcol-b">
+        {% for c in col.items %}
+        <a class="kcard" href="/cases/{{ c.pk }}/" draggable="true" data-id="{{ c.pk }}" data-code="{{ c.code|fa }}">
+          <span class="row gap6"><b class="xs muted">{{ c.code|fa }}</b>{% if c.score is not None %}<span class="badge plain {% if c.score >= 75 %}t-green{% elif c.score >= 50 %}t-amber{% else %}t-neutral{% endif %}">{{ c.score|fa }}٪</span>{% endif %}<span class="grow"></span><span class="xs muted">{{ c.age|fa }} روز</span></span>
+          <b style="font-size:13.5px">{{ c.demand.contact.name }}</b>
+          <span class="xs muted" style="line-height:1.5">{{ c.property.title }} · {% if c.property.deal == 'sale' %}{{ c.property.price|money }}{% else %}{{ c.property.rent|money }}{% endif %}</span>
+          {% if c.is_open %}{% if c.next %}<span class="nx{% if c.overdue %} bad{% endif %}">{% icon 'clock' 13 %}<span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.next.title }}</span>{{ c.next.at|rel }}</span>
+          {% else %}<span class="nx bad">{% icon 'alert' 13 %} قدم بعدی ندارد</span>{% endif %}
+          {% elif c.close_reason %}<span class="xs muted">{{ c.close_reason }}</span>{% endif %}
+          {% if perm.cases == "all" %}<span class="row gap6 xs muted">{% icon 'user' 14 %}{{ c.agent.name }}</span>{% endif %}
+          <span class="only-m row gap6" style="margin-top:2px"><span class="btn btn-secondary btn-sm" data-open="#dlg-stage" data-action="/cases/{{ c.pk }}/move/" data-t-case="{{ c.code|fa }}" data-case-id="{{ c.pk }}" role="button">تغییر مرحله</span></span>
+        </a>
+        {% empty %}<div class="kempty">کارتی اینجا نیست · کارت را اینجا رها کنید</div>{% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block modals %}
+{% include "partials/outcome_dialog.html" %}
+<dialog class="dlg" id="dlg-stage" style="--w:420px"><form method="post">{% csrf_token %}
+  <div class="dlg-h"><h2>تغییر مرحله <span data-text="case"></span></h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b"><div class="col gap6">{% for s in stages %}{% if s.key != 'contract' and s.key != 'closed' %}<label class="chip t-{{ s.tone }}" style="justify-content:flex-start;border-radius:10px;min-height:44px"><input type="radio" name="stage" value="{{ s.key }}" required><span class="dot"></span>{{ s.label }}</label>{% endif %}{% endfor %}</div>
+    <span class="help">برای «قرارداد» و «بسته‌شده» وارد صفحه پرونده شوید.</span></div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">تأیید تغییر مرحله</button></div>
+</form></dialog>
+{% endblock %}

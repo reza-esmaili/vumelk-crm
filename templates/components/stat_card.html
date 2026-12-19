@@ -1,0 +1,7 @@
+{% comment %} Compact stat (kpi2): tone icon tile, label and value. value is passed already formatted.
+   href makes it a link and active marks the current filter. A red or amber stat colours its
+   value while alert is truthy (e.g. pass the raw count). {% endcomment %}
+{% if href %}<a class="kpi2{% if active %} on{% endif %}" href="{{ href }}">{% else %}<div class="kpi2" style="cursor:default">{% endif %}
+  <span class="tile lg{% if tone %} tone t-{{ tone }}{% endif %}">{% icon icon %}</span>
+  <span class="col" style="gap:1px;min-width:0"><span class="xs muted">{{ label }}</span><b class="v{% if alert and tone == 'red' or alert and tone == 'amber' %} {{ tone }}{% endif %}">{{ value }}</b></span>
+{% if href %}</a>{% else %}</div>{% endif %}

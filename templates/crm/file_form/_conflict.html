@@ -1,0 +1,8 @@
+{# Shown when the file was saved elsewhere since this form was opened. #}
+<div class="note-box err" role="alert">
+  <b>این فایل هم‌زمان در ویوملک یا توسط همکار شما ویرایش شده است</b>
+  <span>از وقتی فرم را باز کردید، نسخه دیگری ذخیره شده است. تفاوت‌ها را ببینید و یکی را انتخاب کنید.</span>
+  <div class="tbl-wrap"><table class="tbl" style="background:#fff;border-radius:var(--r-sm)"><thead><tr><th>فیلد</th><th>نسخه ذخیره‌شده</th><th>نسخه شما</th></tr></thead><tbody>
+    {% for label, theirs, mine in conflict %}<tr><td>{{ label }}</td><td>{{ theirs|default:"—" }}</td><td><b>{{ mine|default:"—" }}</b></td></tr>{% endfor %}</tbody></table></div>
+  <div class="row wrap gap8"><button class="btn btn-primary" name="force" value="1">ذخیره نسخه من</button><a class="btn btn-secondary" href="/files/{{ p.pk }}/">استفاده از نسخه ذخیره‌شده</a></div>
+</div>

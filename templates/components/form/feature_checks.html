@@ -1,0 +1,2 @@
+{# Checkbox grid for amenities. items: list of labels; selected: the checked ones. #}
+<div class="feat-grid">{% for x in items %}<label class="feat"><input type="checkbox" name="{{ name }}" value="{{ x }}"{% if x in selected %} checked{% endif %}><span class="box">{% icon 'check' 14 %}</span>{{ x }}</label>{% endfor %}</div>

@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}{{ p.code }} · {{ p.title }} · CRM ویوملک{% endblock %}
+{% block head %}{% if neshan %}{% include "partials/neshan_css.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="pd-bar">
+    <div class="crumbs"><a href="/files/">فایل‌های ملک</a><span>‹</span><span>{{ p.code|fa }}</span></div>
+    <div class="pd-acts">
+      {% if can_edit %}<form method="post" action="/files/{{ p.pk }}/status/">{% csrf_token %}
+        <select class="input" name="status" data-autosubmit aria-label="تغییر وضعیت فایل">{% for k, l in status_opts %}<option value="{{ k }}"{% if p.status == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+      <a class="btn btn-secondary" href="/files/{{ p.pk }}/edit/">{% icon 'pen' 16 %} ویرایش</a>{% endif %}
+      {% if can_case %}<button class="btn btn-primary" data-open="#dlg-case">{% icon 'plus' 16 %} پرونده جدید</button>{% endif %}
+    </div>
+  </div>
+
+  <div class="pd">
+    <div class="pd-top">
+      {% include "partials/gallery.html" with title=p.title %}
+      <section class="card sh pd-head">
+        <div class="row gap6 wrap">
+          <span class="deal-tag {{ p.deal }}">{{ p.get_deal_display }}</span>
+          {% badge p.get_status_display p.status_tone %}
+          <span class="badge plain t-{{ p.ad_tone }}">آگهی: {{ p.get_ad_status_display }}</span>
+          <span class="badge plain t-outline">{% if p.visibility == 'public' %}{% icon 'eye' 13 %}{% else %}{% icon 'lock' 13 %}{% endif %} {{ p.get_visibility_display }}</span>
+          {% if p.needs_completion %}<span class="badge plain t-red">نیازمند تکمیل</span>{% endif %}
+          {% if p.sync_error %}<a class="badge plain t-red" href="?tab=ad" data-swap>همگام‌سازی ناموفق</a>{% endif %}
+        </div>
+        <h1>{{ p.title }}</h1>
+        <div class="pd-sub"><span class="row gap4">{% icon 'pin' 16 %} {{ p.place_path|default:p.region|default:"—" }}</span>
+          <button type="button" class="pd-code" data-copy="{{ p.code }}" title="کپی کد فایل">کد {{ p.code|fa }}</button></div>
+        <dl class="pd-facts">{% for ic, k, v in facts %}<div>{% icon ic 20 %}<dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+      </section>
+    </div>
+
+    <aside class="pd-side">
+      <section class="card sh pd-price">
+        {% if p.deal == 'sale' %}
+        <span class="k">قیمت فروش</span>
+        <b class="v">{% if p.price %}{{ p.price|money }} <small>تومان</small>{% else %}توافقی{% endif %}</b>
+        {% if p.price_per_meter %}<span class="s">هر متر {{ p.price_per_meter|money }} تومان</span>{% endif %}
+        {% else %}
+        <span class="k">ودیعه</span>
+        <b class="v">{% if p.deposit %}{{ p.deposit|money }} <small>تومان</small>{% else %}توافقی{% endif %}</b>
+        <span class="s">اجاره ماهانه {% if p.rent %}{{ p.rent|money }} تومان{% else %}ندارد{% endif %}</span>
+        {% endif %}
+      </section>
+
+      <section class="card pd-box">
+        <h2>{% icon 'lock' 15 %} مالک <span>در آگهی دیده نمی‌شود</span></h2>
+        <div class="pd-owner"><b>{{ p.owner.name|default:"ثبت نشده" }}</b>{% if p.owner %}<span class="ltr" id="owner-mob">{{ owner_masked }}</span>{% endif %}</div>
+        {% if p.owner %}<div class="pd-owner-a">
+          <form method="post" action="/files/{{ p.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-primary btn-block">{% icon 'phone' 16 %} تماس با مالک</button></form>
+          {% if can_reveal %}<button class="btn btn-secondary" data-reveal="/files/{{ p.pk }}/reveal/" data-reveal-out="#owner-mob">{% icon 'eye' 16 %} نمایش شماره</button>{% endif %}
+        </div>{% elif can_edit %}<a class="btn btn-secondary btn-block" href="/files/{{ p.pk }}/edit/">ثبت مالک</a>{% endif %}
+      </section>
+
+      <section class="card pd-box">
+        <h2>{% icon 'lock' 15 %} اطلاعات خصوصی</h2>
+        {% if private %}<dl class="pd-list">
+          <div><dt>آدرس دقیق</dt><dd>{{ p.address|default:"—" }}</dd></div>
+          <div><dt>کف قیمت</dt><dd>{% if p.floor_price %}{{ p.floor_price|money }} تومان{% else %}—{% endif %}</dd></div>
+          {% if p.price_note %}<div><dt>توضیح قیمت</dt><dd>{{ p.price_note }}</dd></div>{% endif %}
+          {% if p.note %}<div><dt>یادداشت داخلی</dt><dd>{{ p.note }}</dd></div>{% endif %}
+        </dl>{% else %}<p class="small muted">فقط مشاور مسئول و مدیر آژانس این اطلاعات را می‌بینند.</p>{% endif %}
+      </section>
+
+      <section class="card pd-box">
+        <h2>{% icon 'chart' 15 %} عملکرد {% if p.ad_status != 'none' %}<a href="?tab=ad" data-swap>آگهی</a>{% endif %}</h2>
+        <div class="pd-perf">{% for k, v in perf %}<div><b>{{ v }}</b><span>{{ k }}</span></div>{% endfor %}</div>
+      </section>
+
+      <section class="card pd-box pd-agent">
+        <span class="col"><span class="xs muted">مشاور مسئول</span><b>{{ p.agent.name }}</b></span>
+      </section>
+    </aside>
+
+    <div class="card pd-body" id="pd-body" data-swap data-swap-part>
+    <nav class="tabs" role="tablist">{% for k, l, n in tabs %}<a role="tab" href="?tab={{ k }}" class="{% if k == tab %}on{% endif %}">{{ l }}{% if n is not None %}<span class="n">{{ n|fa }}</span>{% endif %}</a>{% endfor %}</nav>
+    <div class="card-b">
+    {% if tab == "spec" %}
+      <div class="pd-sec">
+        <h3>جزئیات</h3>
+        <dl class="pd-spec">{% for k, v in spec %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+      </div>
+      {% if p.features %}<div class="pd-sec"><h3>امکانات</h3><ul class="pd-feat">{% for x in p.features %}<li>{% icon 'check' 15 %} {{ x }}</li>{% endfor %}</ul></div>{% endif %}
+      <div class="pd-sec"><h3>توضیحات</h3>{% if p.description %}<p class="pd-text">{{ p.description }}</p>{% else %}<p class="small muted">توضیحی ثبت نشده است.{% if can_edit %} <a href="/files/{{ p.pk }}/edit/">افزودن توضیحات</a>{% endif %}</p>{% endif %}</div>
+      {% if neshan and spot %}<div class="pd-sec"><h3>موقعیت روی نقشه{% if not spot.exact %} <span class="xs muted">تقریبی</span>{% endif %}</h3><div class="pd-map" id="pd-map"></div></div>{% endif %}
+
+    {% elif tab == "ad" %}
+      {% if p.ad_status == "none" %}
+      <div class="empty dashed"><b>این فایل آگهی ندارد</b><span>با انتشار، نمای عمومی فایل (بدون شماره مالک، آدرس دقیق و کف قیمت) به‌صورت پیش‌نویس در ویوملک ساخته می‌شود و برای پرداخت هزینه درج و ارسال برای تأیید به پنل ویوملک می‌روید.</span>
+        {% if can_edit %}{% if p.visibility == 'public' %}<form method="post" action="/files/{{ p.pk }}/publish/">{% csrf_token %}<button class="btn btn-primary">انتشار در ویوملک</button></form>{% else %}<span class="small">برای انتشار، سطح دید را در ویرایش فایل «عمومی» کنید.</span><a class="btn btn-secondary" href="/files/{{ p.pk }}/edit/">ویرایش فایل</a>{% endif %}{% endif %}</div>
+      {% else %}
+      <div class="grid-auto" style="--min:320px;--gap:16px;align-items:start">
+        <div class="col gap12">
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--color-divider);border-radius:12px;overflow:hidden">
+            <div style="padding:12px;border-left:1px solid var(--color-divider)"><div class="xs muted">وضعیت</div><b class="t-{{ p.ad_tone }}" style="color:var(--fg)" id="ad-st">{{ p.get_ad_status_display }}</b></div>
+            <div style="padding:12px;border-left:1px solid var(--color-divider)"><div class="xs muted">مشاهده آگهی</div><b style="font-size:20px">{{ p.views|fanum }}</b></div>
+            <div style="padding:12px"><div class="xs muted">تماس از آگهی</div><b style="font-size:20px">{{ p.calls|fanum }}</b></div></div>
+          <div class="col gap4 small">{% if ad_link %}<div>لینک: <a href="{{ ad_link }}" target="_blank" rel="noopener" class="ltr">{{ ad_link }}</a></div>{% endif %}<div class="muted">آخرین همگام‌سازی: {% if p.synced_at %}{{ p.synced_at|rel }} {{ p.synced_at|hm }}{% else %}—{% endif %}</div></div>
+          {% if can_edit %}<div class="row wrap gap8">
+            {% if p.ad_status == "published" %}<form method="post" action="/files/{{ p.pk }}/deactivate/">{% csrf_token %}<button class="btn btn-secondary">غیرفعال‌سازی آگهی</button></form>{% endif %}
+            {% if p.ad_status == "inactive" %}<form method="post" action="/files/{{ p.pk }}/publish/">{% csrf_token %}<button class="btn btn-primary">انتشار دوباره</button></form>{% endif %}
+            <form method="post" action="/files/{{ p.pk }}/delete-ad/" data-confirm="آگهی از ویوملک حذف می‌شود و فایل آرشیو می‌شود (فایل حذف نمی‌شود)." data-confirm-title="حذف آگهی" data-confirm-ok="حذف آگهی" data-confirm-danger="1">{% csrf_token %}<button class="btn btn-ghost btn-danger">حذف آگهی</button></form>
+          </div>{% endif %}
+        </div>
+        <div class="col gap8">
+          {% if p.sync_error %}<div class="note-box err" role="alert"><b>همگام‌سازی ناموفق</b><span>آخرین تغییرات به ویوملک ارسال نشد. نسخه CRM حفظ شده است.</span><form method="post" action="/files/{{ p.pk }}/retry/">{% csrf_token %}<button class="btn btn-secondary">{% icon 'refresh' 16 %} تلاش دوباره</button></form></div>{% endif %}
+          {% if p.ad_status == "draft" %}<div class="note-box info" data-ad-poll="/files/{{ p.pk }}/ad-status/" data-ad-st="draft"><b>پیش‌نویس در ویوملک ساخته شده است</b><span>برای انتشار، آگهی را در پنل ویوملک تکمیل کنید و هزینه درج را بپردازید. بعد از پرداخت، وضعیت همین‌جا به‌روز می‌شود.</span>{% if can_edit %}<form method="post" action="/files/{{ p.pk }}/complete-ad/">{% csrf_token %}<button class="btn btn-primary">{% icon 'wallet' 16 %} تکمیل و پرداخت در ویوملک</button></form>{% endif %}</div>{% endif %}
+          {% if p.ad_status == "pending" %}<div class="note-box warn" data-ad-poll="/files/{{ p.pk }}/ad-status/" data-ad-st="pending"><b>در انتظار تأیید ناظر ویوملک</b><span>معمولاً چند ثانیه تا چند دقیقه. نتیجه خودکار نمایش داده می‌شود.</span></div>{% endif %}
+          {% if p.ad_status == "rejected" %}<div class="note-box err"><b>آگهی ردشده</b><span>دلیل ناظر ویوملک: «{{ p.reject_reason }}»</span>{% if can_edit %}<div class="row wrap gap8"><a class="btn btn-secondary" href="/files/{{ p.pk }}/edit/">اصلاح</a><form method="post" action="/files/{{ p.pk }}/publish/">{% csrf_token %}<button class="btn btn-primary">ارسال دوباره</button></form></div>{% endif %}</div>{% endif %}
+          {% if p.ad_status == "published" %}<div class="note-box ok small">{% icon 'check' 16 %} آگهی منتشر شده است. رزرو، معامله یا آرشیو فایل، آگهی را خودکار غیرفعال می‌کند.</div>{% endif %}
+          <div class="col gap6"><div class="row" style="justify-content:space-between"><b style="font-size:13.5px">درخواست‌های بازدید این آگهی</b>{% if visit_reqs %}<a class="small" href="/ads/?tab=visits&amp;q={{ p.ad_id }}">همه</a>{% endif %}</div>
+            {% for v in visit_reqs %}<a href="/ads/?tab=visits&amp;v={{ v.pk }}" class="row gap8" style="padding:8px 10px;border:1px solid var(--color-divider);border-radius:10px;text-decoration:none;color:inherit">
+              <span class="col grow" style="gap:1px;min-width:0"><b style="font-size:13px">{{ v.name }}</b><span class="xs muted">{% if v.visit_at %}{{ v.visit_at|jwd }} {{ v.visit_at|jdm }} · ساعت {{ v.visit_at|hm }}{% else %}بدون زمان{% endif %}{% if v.agent %} · {{ v.agent.name }}{% endif %}</span></span>
+              <span class="badge plain t-{{ v.tone }}">{{ v.get_status_display }}</span></a>
+            {% empty %}<span class="xs muted">هنوز درخواست بازدیدی برای این آگهی ثبت نشده است.</span>{% endfor %}</div>
+        </div>
+      </div>
+      {% endif %}
+
+    {% elif tab == "match" %}
+      <div class="col gap8">
+        <div class="small muted">امتیاز زنده از روی خواسته‌های متقاضی · نوع معامله شرط لازم است · الزامیِ برآورده‌نشده سقف ۶۰٪</div>
+        {% for r in rows %}
+        <div class="row wrap gap12" style="padding:10px 12px;border:1px solid var(--color-divider);border-radius:12px">
+          <span class="ring {{ r.m.level }}" style="--p:{{ r.m.score }};width:46px;height:46px"><span style="width:36px;height:36px;font-size:12.5px">{{ r.m.score|fa }}٪</span></span>
+          <a class="li-btn" href="/demands/{{ r.d.pk }}/" style="min-width:220px"><span class="row gap8" style="align-items:baseline"><b>{{ r.d.contact.name }}</b><span class="xs muted">{{ r.d.code|fa }} · {{ r.d.agent.name }}</span></span>
+            <span class="reasons" style="margin-top:4px">{% for c in r.m.criteria %}<span class="{{ c.state }}">{{ c.label }} {{ c.mark }}</span>{% endfor %}</span></a>
+          <div class="row gap6">
+            {% if r.case %}<a class="btn btn-ghost" href="/cases/{{ r.case.pk }}/">پرونده {{ r.case.code|fa }}</a>
+            {% elif can_case %}<form method="post" action="/files/{{ p.pk }}/case/">{% csrf_token %}<input type="hidden" name="demand" value="{{ r.d.pk }}"><button class="btn btn-primary">ساخت پرونده</button></form>{% endif %}
+          </div>
+        </div>
+        {% empty %}{% include "components/empty_state.html" with title="متقاضی فعالی با همین نوع معامله نیست" text="با ثبت فایل متقاضی جدید، تطبیق خودکار محاسبه می‌شود." action_url="/demands/new/" action_label="فایل متقاضی جدید" action_style="secondary" only %}{% endfor %}
+      </div>
+
+    {% elif tab == "cases" %}
+      <div class="card">{% for c in cases %}
+        <a class="li link" href="/cases/{{ c.pk }}/"><b class="small muted">{{ c.code|fa }}</b><span class="grow"><span class="t">{{ c.demand.contact.name }}</span><span class="s">{{ c.agent.name }}{% if c.close_reason %} · {{ c.close_reason }}{% endif %}</span></span>{% if c.st %}{% badge c.st.label c.st.tone %}{% endif %}</a>
+      {% empty %}<div class="empty"><b>هنوز پرونده‌ای روی این فایل باز نشده است</b>{% if can_case %}<button class="btn btn-primary" data-open="#dlg-case">پرونده جدید</button>{% endif %}</div>{% endfor %}</div>
+
+    {% elif tab == "price" %}
+      <div class="grid-auto" style="--min:320px;--gap:16px;align-items:start">
+        <div class="col gap8">
+          {% if hist %}<div class="bars">{% for h in hist %}<div><span class="xs" style="font-weight:700">{{ h.value|money }}</span><i style="height:{{ h.h }}%"></i><span class="xs muted">{{ h.at|jdm }}</span></div>{% endfor %}</div>
+          {% else %}<div class="empty dashed" style="padding:24px"><b>تاریخچه قیمتی ثبت نشده</b></div>{% endif %}
+          {% if p.deal == "sale" and can_edit %}
+          <form method="post" action="/files/{{ p.pk }}/price/" class="field">{% csrf_token %}<label for="np">قیمت جدید (تومان)</label>
+            <div class="row gap8"><input id="np" class="input grow" name="price" inputmode="numeric" placeholder="مثلاً 14500000000" data-words="#np-w" required><button class="btn btn-primary">ثبت</button></div><span class="help" id="np-w"></span></form>
+          {% endif %}
+        </div>
+        <div class="card">{% for h in hist reversed %}<div class="li"><span class="grow"><span class="t">{{ h.value|money }} تومان</span><span class="s">{{ h.at|jdmy }} · {{ h.by.name|default:"ویوملک" }}</span></span></div>{% empty %}<div class="li muted small">هر تغییر قیمت خودکار اینجا ثبت می‌شود.</div>{% endfor %}</div>
+      </div>
+
+    {% elif tab == "docs" %}
+      {% if private %}
+      <div class="col gap12">
+        <div class="card">{% for d in p.documents.all %}<div class="li"><span class="muted">{% icon 'file' %}</span><a class="grow" href="/files/{{ p.pk }}/docs/{{ d.pk }}/" target="_blank" rel="noopener" style="text-decoration:none"><span class="t">{{ d.name }}</span><span class="s">{{ d.created_at|jdmy }}</span></a>
+          <form method="post" action="/files/{{ p.pk }}/docs/{{ d.pk }}/delete/" data-confirm="مدرک «{{ d.name }}» حذف شود؟" data-confirm-ok="حذف" data-confirm-danger="1">{% csrf_token %}<button class="btn btn-ghost btn-danger btn-sm">حذف</button></form></div>
+        {% empty %}<div class="li muted small">مدرکی ثبت نشده است. مدارک فقط داخلی‌اند و در آگهی منتشر نمی‌شوند.</div>{% endfor %}</div>
+        <form method="post" action="/files/{{ p.pk }}/docs/" enctype="multipart/form-data" class="row wrap gap8">{% csrf_token %}<input type="file" name="docs" multiple class="input grow" required><button class="btn btn-primary">{% icon 'plus' 16 %} افزودن مدرک</button></form>
+      </div>
+      {% else %}<div class="empty"><span class="tile lg" style="background:var(--color-neutral-200);color:var(--color-neutral-800)">{% icon 'lock' %}</span><b>مدارک فقط برای مشاور مسئول و مدیر</b></div>{% endif %}
+
+    {% elif tab == "log" %}
+      <div class="tl" style="padding:0">{% for l in p.log.all %}
+        <div class="tl-i"><span class="tile" style="width:36px;height:36px;border-radius:50%;background:var(--color-neutral-100);color:var(--color-neutral-700)">{% icon 'pen' 16 %}</span>
+          <div class="tl-c"><div class="h"><b class="grow" style="font-size:13.5px">{{ l.text }}</b><span class="xs muted">{{ l.at|rel }} {{ l.at|hm }}</span></div><span class="xs muted">{{ l.by.name|default:"سیستم / ویوملک" }}</span></div></div>
+      {% empty %}<div class="muted small">سابقه‌ای نیست.</div>{% endfor %}</div>
+    {% endif %}
+    </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block modals %}
+{% include "partials/reveal_dialog.html" %}
+{% include "partials/lightbox.html" with title=p.title %}
+{% if can_case %}
+<dialog class="dlg" id="dlg-case" style="--w:520px"><form method="post" action="/files/{{ p.pk }}/case/">{% csrf_token %}
+  <div class="dlg-h"><h2>پرونده جدید<span class="sub">{{ p.code|fa }} · {{ p.title }}</span></h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b"><div class="field"><label>متقاضی</label>
+    <div class="col gap6">{% for r in rows %}<label class="chip" style="justify-content:flex-start;border-radius:10px;min-height:44px"><input type="radio" name="demand" value="{{ r.d.pk }}" required{% if forloop.first %} checked{% endif %}><b>{{ r.d.contact.name }}</b><span class="xs muted grow">{{ r.d.code|fa }}</span><span class="pill acc">{{ r.m.score|fa }}٪</span></label>
+    {% empty %}<span class="muted small">متقاضی فعالی با همین نوع معامله نیست. اول فایل متقاضی ثبت کنید.</span>{% endfor %}</div></div></div>
+  <div class="dlg-f"><a class="btn btn-ghost" href="/demands/new/">متقاضی جدید</a><span class="grow"></span><button type="button" class="btn btn-secondary" data-close>انصراف</button>{% if rows %}<button class="btn btn-primary">ساخت پرونده</button>{% endif %}</div>
+</form></dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if neshan and spot %}{% include "partials/neshan_js.html" %}{{ neshan|json_script:"neshan-cfg" }}{{ spot|json_script:"pd-spot" }}{% endif %}
+{{ photo_urls|json_script:"pd-photos" }}
+<script>
+(function(){
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);vm.toast('کد فایل کپی شد')}catch(e){}});
+  vm.gallery();
+  // where the file is: a pin only for those who may know the exact point
+  const box=document.getElementById('pd-map');if(!box||!window.L)return;
+  const cfg=JSON.parse(document.getElementById('neshan-cfg').textContent),spot=JSON.parse(document.getElementById('pd-spot').textContent);
+  try{
+    const m=new L.Map('pd-map',{key:cfg.key,maptype:'neshan',poi:false,traffic:false,center:[spot.lat,spot.lng],zoom:spot.exact?16:15,scrollWheelZoom:false});
+    const area=()=>L.circle([spot.lat,spot.lng],{radius:250,color:'#2f9e5b',weight:1.5,fillOpacity:.15,interactive:false}).addTo(m);
+    const lines=spot.query?vm.outlines(m).show(spot.query,{fit:!spot.exact}):Promise.resolve(false);
+    if(spot.exact)L.marker([spot.lat,spot.lng],{icon:L.divIcon({className:'npin',html:'<span class="pin me"></span>',iconSize:[0,0]}),interactive:false}).addTo(m);
+    else lines.then(ok=>{if(!ok)area()});
+  }catch(e){box.parentNode.hidden=true}
+})();
+</script>
+<script>
+(function(){const el=document.querySelector('[data-ad-poll]');if(!el)return;let n=0;
+  const said={published:'آگهی در ویوملک منتشر شد',rejected:'آگهی رد شد · دلیل در همین تب',pending:'پرداخت انجام شد · آگهی در انتظار تأیید است'};
+  const t=setInterval(async()=>{n++;if(!el.isConnected){clearInterval(t);return}try{const js=await (await fetch(el.dataset.adPoll,{credentials:'same-origin'})).json();if(js.status!==el.dataset.adSt){clearInterval(t);
+    vm.reloadWith(said[js.status]||'وضعیت آگهی تغییر کرد');}}catch(e){} if(n>60)clearInterval(t)},2500)})();
+</script>
+{% endblock %}

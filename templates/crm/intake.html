@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+{% block title %}ثبت سرنخ و ارجاع · CRM ویوملک{% endblock %}
+{% block content %}
+<form method="post" class="stack anim" id="intake" style="max-width:1080px" novalidate>{% csrf_token %}
+  <div class="crumbs"><a href="/leads/">سرنخ‌ها</a><span>‹</span><span>ثبت سرنخ و ارجاع</span></div>
+  <div class="page-h"><div class="ttl"><h1>ثبت سرنخ و ارجاع</h1><span class="sub">{% if can_route %}مراجعه حضوری، تماس تلفنی یا هر درخواست دیگری را همین‌جا ثبت کنید. سیستم بر اساس فایل‌ها، مشتریان، محله تخصصی و حجم کار هر مشاور پیشنهاد می‌دهد به چه کسی ارجاع شود.{% else %}درخواست متقاضی یا مالکی را که خودتان دریافت کرده‌اید ثبت کنید؛ به نام خودتان ثبت می‌شود.{% endif %}</span></div></div>
+
+  <div class="grid-auto" style="--min:340px;--gap:16px;align-items:start">
+    <section class="card sh card-b col gap16">
+      <div class="field"><span class="lbl">نوع درخواست</span>
+        <div class="seg"><label><input type="radio" name="kind" value="demand"{% if v.kind != "property" %} checked{% endif %}>متقاضی (خرید، رهن و اجاره)</label><label><input type="radio" name="kind" value="property"{% if v.kind == "property" %} checked{% endif %}>مالک (فروش، رهن و اجاره)</label></div></div>
+      <div class="field"><span class="lbl">معامله</span>
+        <div class="chips"><label class="chip"><input type="radio" name="deal" value="sale"{% if v.deal != "rent" %} checked{% endif %}><span data-for="demand">خرید</span><span data-for="property">فروش</span></label><label class="chip"><input type="radio" name="deal" value="rent"{% if v.deal == "rent" %} checked{% endif %}>رهن و اجاره</label></div></div>
+      <div class="grid-auto" style="--min:200px">
+        <div class="field"><label for="in-n">نام</label><input id="in-n" class="input" name="name" value="{{ v.name }}" required autofocus></div>
+        <div class="field"><label for="in-m">موبایل</label><input id="in-m" class="input ltr" name="mobile" value="{{ v.mobile }}" inputmode="numeric" maxlength="11" placeholder="09…" data-lookup="#in-dup"><div id="in-dup" class="note-box warn small" hidden></div></div>
+      </div>
+      <div class="field"><label for="in-src">از کجا آمده؟</label><select id="in-src" class="input" name="source">{% for s in sources %}<option value="{{ s.key }}"{% if v.source == s.key %} selected{% endif %}>{{ s.label }}</option>{% endfor %}</select></div>
+      <div class="grid-auto" style="--min:200px">
+        <label class="field"><span class="lbl">استان</span><select class="input" data-l="prov"></select></label>
+        <label class="field"><span class="lbl">شهر</span><select class="input" name="city" data-l="city"></select></label>
+      </div>
+      <div class="note-box small" data-l="note" hidden>{{ locked_note }}</div>
+      <div class="field" role="group" aria-labelledby="hp-label" data-l="hp-wrap"><span class="lbl" id="hp-label"><span data-for="demand">محله‌های مورد نظر</span><span data-for="property">محله ملک</span></span>
+        <div class="hood-picker" data-hood-picker>
+          <div class="hp-top">
+            <span class="hp-search">{% icon 'search' 16 %}<input type="search" class="input" placeholder="{% if neshan %}جستجوی استان، شهر، منطقه یا محله…{% else %}جستجوی محله یا منطقه…{% endif %}" aria-label="جستجوی مکان"
+              autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hp-sug" data-hp-q>
+              <span class="hp-sug" id="hp-sug" role="listbox" aria-label="نتیجه‌های جستجو" data-hp-sug hidden></span></span>
+            {% if neshan %}<span class="seg hp-mode" role="group" aria-label="شیوه نمایش" data-hp-modes hidden><button type="button" data-hp-mode="map" aria-pressed="true">{% icon 'pin' 14 %}نقشه</button><button type="button" data-hp-mode="list" aria-pressed="false">فهرست</button></span>{% endif %}
+          </div>
+          <div class="hp-picked" data-hp-picked aria-live="polite"></div>
+          <span class="xs muted" data-hp-count></span>
+          {% if neshan %}<div class="hp-map" data-hp-mapwrap hidden>
+            <div class="hp-mapbar">
+              <nav class="hp-crumbs grow" aria-label="مکان روی نقشه" data-hp-crumbs></nav>
+              <button type="button" class="btn btn-ghost btn-sm" data-hp-distall hidden></button>
+              <button type="button" class="btn btn-ghost btn-sm" data-hp-big aria-pressed="false">بزرگ‌تر</button>
+            </div>
+            <div class="hp-mapbox" id="hp-map" aria-label="نقشه استان، شهر، منطقه و محله"></div>
+            <span class="xs muted">با زوم و جابجایی، استان‌ها، شهرها، منطقه‌ها و محله‌ها به ترتیب نمایش داده می‌شوند. روی استان یا شهر بزنید تا انتخاب شود و روی هر محله بزنید تا به فهرست اضافه یا از آن حذف شود.</span>
+          </div>{% endif %}
+          <div class="hp-list" data-hp-list>
+            {% for g in hood_groups %}<div class="hp-group{% if not g.covered %} hp-out{% endif %}" data-hp-group data-city="{{ g.city }}" data-dist="{{ g.dist }}" data-label="{{ g.label }}" hidden>
+              <div class="hp-head"><b>{{ g.label }}</b><button type="button" class="btn btn-ghost btn-sm" data-hp-all data-for="demand">همه محله‌ها</button></div>
+              <div class="chips">{% for h in g.hoods %}<label class="chip" data-hp-item data-name="{{ h.name }} {{ g.label }}"><input type="checkbox" name="hoods" value="{{ h.id }}"{% if h.picked %} checked{% endif %}>{{ h.name }}</label>{% endfor %}</div>
+            </div>{% endfor %}
+            <span class="small muted" data-hp-empty hidden>محله‌ای با این نام پیدا نشد.</span>
+          </div>
+          {% if hood_groups|length > 0 %}<button type="button" class="btn btn-ghost btn-sm" data-hp-more hidden>نمایش محله‌های خارج از محدوده آژانس</button>{% endif %}
+        </div>
+        <span class="help" data-for="demand">چند محله را انتخاب کنید یا «همه محله‌ها»ی یک منطقه را بزنید.</span></div>
+      <div class="grid-auto" style="--min:150px">
+        <div class="field" data-for="demand" data-deal="sale"><label for="in-bmin">بودجه از (تومان)</label><input id="in-bmin" class="input ltr" name="budget_min" value="{{ v.budget_min }}" inputmode="numeric"></div>
+        <div class="field" data-for="demand" data-deal="sale"><label for="in-bmax">بودجه تا (تومان)</label><input id="in-bmax" class="input ltr" name="budget_max" value="{{ v.budget_max }}" inputmode="numeric"></div>
+        <div class="field" data-for="property" data-deal="sale"><label for="in-pr">قیمت (تومان)</label><input id="in-pr" class="input ltr" name="price" value="{{ v.price }}" inputmode="numeric"></div>
+        <div class="field" data-deal="rent"><label for="in-dep"><span data-for="demand">حداکثر ودیعه</span><span data-for="property">ودیعه</span> (تومان)</label><input id="in-dep" class="input ltr" name="deposit" value="{{ v.deposit }}" inputmode="numeric"></div>
+        <div class="field" data-deal="rent"><label for="in-rent"><span data-for="demand">حداکثر اجاره</span><span data-for="property">اجاره ماهانه</span> (تومان)</label><input id="in-rent" class="input ltr" name="rent" value="{{ v.rent }}" inputmode="numeric"></div>
+        <div class="field" data-for="demand"><label for="in-smin">متراژ از</label><input id="in-smin" class="input ltr" name="size_min" value="{{ v.size_min }}" inputmode="numeric"></div>
+        <div class="field" data-for="demand"><label for="in-smax">متراژ تا</label><input id="in-smax" class="input ltr" name="size_max" value="{{ v.size_max }}" inputmode="numeric"></div>
+        <div class="field" data-for="property"><label for="in-sz">متراژ</label><input id="in-sz" class="input ltr" name="size" value="{{ v.size }}" inputmode="numeric"></div>
+        <div class="field"><label for="in-r"><span data-for="demand">حداقل خواب</span><span data-for="property">خواب</span></label><input id="in-r" class="input ltr" name="rooms" value="{{ v.rooms }}" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label for="in-note">توضیح</label><textarea id="in-note" class="input" name="note" placeholder="هر چیزی که مشتری گفت و در فیلدها نیامد">{{ v.note }}</textarea></div>
+    </section>
+
+    <section class="card sh card-b col gap12" style="position:sticky;top:76px">
+      <h2 style="font-size:15px">ارجاع به مشاور</h2>
+      {% if can_route %}
+      <div data-route data-route-form="#intake"><span class="xs muted">نوع معامله و محله را انتخاب کنید تا پیشنهاد نمایش داده شود.</span></div>
+      <div class="field"><label for="in-ag">مشاور</label><select id="in-ag" class="input" name="agent"><option value="">انتخاب کنید…</option>{% for a in agents %}<option value="{{ a.pk }}"{% if v.agent == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }} · {{ a.get_deal_scope_display }}</option>{% endfor %}</select></div>
+      <label class="check"><input type="checkbox" name="notify" value="1"{% if v.notify %} checked{% endif %}> اطلاع پیامکی به مشاور</label>
+      {% else %}
+      <div class="row gap8"><span class="col" style="gap:0"><b class="small">{{ me.name }}</b><span class="xs muted">{{ me.get_deal_scope_display }}</span></span></div>
+      {% endif %}
+      <button class="btn btn-primary btn-lg">{% if can_route %}ثبت و ارجاع{% else %}ثبت{% endif %}</button>
+      <span class="xs muted" data-lead-help>متقاضی به‌صورت فایل متقاضی ثبت می‌شود؛ ملک مالک به‌صورت فایل «نیازمند تکمیل» که مشاور آدرس دقیق و جزئیات آن را کامل می‌کند.</span>
+    </section>
+  </div>
+</form>
+{{ loc_tree|json_script:"loc-tree" }}{% if neshan %}{{ neshan|json_script:"neshan-cfg" }}{% endif %}
+{% endblock %}
+{% block head %}{% if neshan %}{% include "partials/neshan_css.html" %}{% endif %}{% endblock %}
+{% block scripts %}
+{% if neshan %}{% include "partials/neshan_js.html" %}{% endif %}
+<script>
+(function(){
+  const f=document.getElementById('intake'),hp=f.querySelector('[data-hood-picker]'),route=f.querySelector('[data-route]');
+  const kindOf=()=>(f.querySelector('[name=kind]:checked')||{}).value;
+  const boxes=[...hp.querySelectorAll('[name=hoods]')],q=hp.querySelector('[data-hp-q]'),picked=hp.querySelector('[data-hp-picked]');
+  const more=hp.querySelector('[data-hp-more]'),groups=[...hp.querySelectorAll('[data-hp-group]')],list=hp.querySelector('[data-hp-list]'),sug=hp.querySelector('[data-hp-sug]');
+  const norm=s=>vm.toEn(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s‌\-_]+/g,'');
+  const Q=n=>f.querySelector('[data-l="'+n+'"]'),tree=JSON.parse(document.getElementById('loc-tree').textContent);
+  const opt=(items,ph,val)=>'<option value="">'+ph+'</option>'+items.map(x=>'<option value="'+x.id+'"'+(String(x.id)===String(val)?' selected':'')+'>'+vm.esc(x.name)+'</option>').join('');
+  const P=()=>tree.find(x=>String(x.id)===Q('prov').value),cityId=()=>Q('city').value;
+  const mine=()=>groups.filter(g=>g.dataset.city===cityId());
+  Q('prov').innerHTML=opt(tree,'انتخاب استان','{{ prov }}');Q('city').innerHTML=opt((P()||{cities:[]}).cities,'انتخاب شهر','{{ v.city }}');
+  // Every neighborhood the form can send, with its district: the map and the search both work on these.
+  const meta=new Map(boxes.map(b=>{const g=b.closest('[data-hp-group]');
+    return [b.value,{b,name:b.parentElement.textContent.trim(),dist:g.dataset.dist,dlabel:g.dataset.label,city:g.dataset.city}];}));
+  const dists=()=>mine().filter(g=>g.dataset.dist).map(g=>({id:g.dataset.dist,label:g.dataset.label,g}));
+  const toggle=(id,on)=>{const h=meta.get(String(id));if(!h)return false;const want=on===undefined?!h.b.checked:on;
+    if(h.b.checked!==want){h.b.checked=want;h.b.dispatchEvent(new Event('change',{bubbles:true}));}return true;};
+  let showAll=false;
+
+  /* ── the map: provinces from afar, then cities, the chosen city's districts and their neighborhoods ── */
+  const cities=new Map(),provs=new Map(tree.map(p=>[String(p.id),p]));
+  tree.forEach(p=>p.cities.forEach(c=>cities.set(String(c.id),{id:String(c.id),name:c.name,prov:String(p.id),pname:p.name})));
+  const provId=()=>Q('prov').value;
+  const cfgEl=document.getElementById('neshan-cfg'),cfg=cfgEl&&window.L&&L.Map?JSON.parse(cfgEl.textContent):null;
+  const wrap=hp.querySelector('[data-hp-mapwrap]'),modes=hp.querySelector('[data-hp-modes]'),crumbs=hp.querySelector('[data-hp-crumbs]');
+  const distAll=hp.querySelector('[data-hp-distall]'),big=hp.querySelector('[data-hp-big]');
+  let mapOn=!!cfg,mode='list',prefer='map';
+  const IRAN=[[24.8,44],[39.8,63.4]],CITIES_AT=6.75;
+  const css=getComputedStyle(document.documentElement);
+  const ACC=css.getPropertyValue('--color-accent').trim()||'#2f9e5b',INK=css.getPropertyValue('--color-neutral-700').trim()||'#5d5d60';
+  const DARK='#2b2b2d';  // lines over the map's light tiles, in either theme
+  const S={m:null,level:'country',seq:0,country:null,countryP:null,cityP:new Map(),cities:new Map(),hoodP:new Map(),hoods:new Map(),
+           cityFor:null,cityBox:null,dists:[],bh:[],fitted:false,fits:0,here:null};
+  const shown={city:new Set(),dist:new Set(),hood:new Set()};
+  const cache=new Map();
+  const get=query=>{if(!cache.has(query))cache.set(query,fetch('/geo/shape/?'+query,{credentials:'same-origin'})
+      .then(r=>r.ok?r.json():null).catch(()=>null).then(js=>{if(!js)cache.delete(query);return js;}));
+    return cache.get(query);};
+  const isOn=id=>{const h=meta.get(String(id));return !!(h&&h.b.checked);};
+  const chosenIn=d=>boxes.filter(b=>b.checked&&meta.get(b.value).dist===String(d)).length;
+  const box=b=>L.latLngBounds([[b[0],b[1]],[b[2],b[3]]]);
+  const center=g=>{try{return g.getLayers()[0].getCenter();}catch(e){return g.getBounds().getCenter();}};
+  const inRing=(r,x,y)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;};
+  const inside=(geo,ll)=>(geo.type==='Polygon'?[geo.coordinates]:geo.type==='MultiPolygon'?geo.coordinates:[])
+    .some(p=>inRing(p[0],ll.lng,ll.lat)&&!p.slice(1).some(h=>inRing(h,ll.lng,ll.lat)));
+  const hoodZoom=()=>S.cityBox?S.m.getBoundsZoom(S.cityBox)+1.25:13;
+  function level(){
+    const z=S.m.getZoom();
+    if(z<CITIES_AT)return 'country';
+    if(!S.cityBox||S.cityFor!==cityId())return 'cities';
+    const zc=S.m.getBoundsZoom(S.cityBox);
+    if(z<zc-1)return 'cities';
+    return S.dists.length&&z<zc+1.25?'dists':'hoods';
+  }
+  function styleOf(g){
+    const l=S.level,x=g.x,hot=g.hot;
+    if(g.kind==='prov'){const on=String(x.prov)===provId();
+      if(l==='country')return {color:on?ACC:INK,weight:on?2.2:1,opacity:.75,dashArray:null,fillColor:on?ACC:INK,fillOpacity:on?.14:hot?.12:.03};
+      return {color:INK,weight:1.4,opacity:.5,dashArray:'5 4',fillColor:INK,fillOpacity:0};}
+    if(g.kind==='city'){const on=String(x.city)===cityId();
+      if(l==='cities')return {color:on?ACC:DARK,weight:on?2.4:1.2,opacity:.85,fillColor:on?ACC:INK,fillOpacity:on?.12:hot?.15:.05};
+      return {color:on?ACC:INK,weight:on?2.4:1.2,opacity:on?.9:.6,fillColor:INK,fillOpacity:on?0:hot?.1:.03};}
+    if(g.kind==='dist'){const n=chosenIn(x.dist);
+      if(l==='dists')return {color:INK,weight:1.3,opacity:.85,fillColor:n?ACC:INK,fillOpacity:hot?.16:n?.22:.05};
+      return {color:DARK,weight:2.6,opacity:.75,fillColor:INK,fillOpacity:0};}
+    const on=isOn(x.hood);
+    return {color:on?ACC:DARK,weight:on?2.4:1.4,opacity:on?1:.8,fillColor:on?ACC:INK,fillOpacity:on?.4:hot?.2:.07};
+  }
+  const paint=g=>g.setStyle(styleOf(g));
+  function make(kind,x,pane){
+    const g=L.geoJSON(x.geometry,{pane});g.x=x;g.kind=kind;
+    g.on('click',()=>clicked(g));
+    g.on('mouseover',()=>{g.hot=true;paint(g);});g.on('mouseout',()=>{g.hot=false;paint(g);});
+    g.bindTooltip(vm.esc(x.name),{sticky:true,direction:'top',className:'mline-tip'});
+    paint(g);return g;
+  }
+  // Goes to a place with some of its surroundings, never closer than a street view.
+  function fly(b,minZ){S.fits++;const z=Math.max(Math.min(S.m.getBoundsZoom(b,false,L.point(32,32))-.75,15),minZ||0);S.m.setView(b.getCenter(),z);}
+  function clicked(g){
+    const x=g.x,l=S.level;
+    if(g.kind==='prov'){
+      if(l!=='country'&&String(x.prov)===provId())return;  // between the cities of the chosen province
+      if(setPlace(x.prov,'',false))fly(g.getBounds());
+    }else if(g.kind==='city'){
+      const c=x.city&&cities.get(String(x.city));
+      if(!c){vm.toast('«'+x.name+'» در فهرست شهرها نیست',{tone:'err'});return;}
+      if(c.id===cityId()){if(l==='cities')fly(S.cityBox||g.getBounds());return;}
+      if(setPlace(c.prov,c.id,false))fly(g.getBounds());
+    }else if(g.kind==='dist'){
+      if(l==='dists')fly(g.getBounds(),hoodZoom());
+    }else if(!toggle(x.hood))vm.toast('«'+x.name+'» در فهرست محله‌های قابل انتخاب نیست',{tone:'err'});
+  }
+  const ensureCountry=()=>{if(!S.countryP)S.countryP=get('level=country').then(js=>{
+      if(!js){S.countryP=null;return;}S.country=js.shapes.map(x=>make('prov',x,'hpProv').addTo(S.m));});
+    return S.countryP;};
+  const loadCities=p=>{if(!S.cityP.has(p))S.cityP.set(p,get('prov='+p).then(js=>{
+      if(!js){S.cityP.delete(p);return;}S.cities.set(p,js.parts.filter(x=>x.level==='city').map(x=>make('city',x,'hpCity')));}));
+    return S.cityP.get(p);};
+  const loadHoods=d=>{d=String(d);if(!S.hoodP.has(d))S.hoodP.set(d,get('dist='+d).then(js=>{
+      if(!js){S.hoodP.delete(d);return;}S.hoods.set(d,js.parts.filter(x=>x.level==='hood'&&x.hood).map(x=>make('hood',x,'hpHood')));}));
+    return S.hoodP.get(d);};
+  async function loadCity(){
+    const id=cityId();S.cityFor=null;S.cityBox=null;S.dists=[];S.bh=[];
+    if(!id)return;
+    const js=await get('city='+id);
+    if(id!==cityId()||!js)return;
+    S.dists=js.parts.filter(x=>x.level==='district'&&x.dist).map(x=>make('dist',x,'hpDist'));
+    S.bh=js.parts.filter(x=>x.level==='hood'&&x.hood).map(x=>make('hood',x,'hpHood'));
+    let b=js.bounds?box(js.bounds):null;
+    S.dists.concat(S.bh).forEach(g=>{b=b?b.extend(g.getBounds()):L.latLngBounds(g.getBounds().getSouthWest(),g.getBounds().getNorthEast());});
+    S.cityBox=b;S.cityFor=id;
+  }
+  function swap(kind,layers){
+    const want=new Set(layers);
+    shown[kind].forEach(g=>{if(!want.has(g)){S.m.removeLayer(g);shown[kind].delete(g);}});
+    want.forEach(g=>{if(!shown[kind].has(g)){g.addTo(S.m);shown[kind].add(g);}});
+  }
+  async function update(){
+    if(!S.m||mode!=='map')return;
+    const n=++S.seq;
+    await ensureCountry();
+    if(n!==S.seq)return;
+    const l=level(),view=S.m.getBounds().pad(.3);
+    const ps=l==='country'||!S.country?[]:S.country.filter(g=>view.intersects(g.getBounds())).map(g=>String(g.x.prov));
+    let ds=[];
+    if(l==='hoods'&&S.dists.length)ds=S.dists.filter(g=>view.intersects(g.getBounds())).map(g=>String(g.x.dist));
+    await Promise.all(ps.map(loadCities).concat(ds.map(loadHoods)));
+    if(n!==S.seq)return;
+    S.level=l;
+    swap('city',ps.flatMap(p=>S.cities.get(p)||[]));
+    swap('dist',l==='dists'||l==='hoods'?S.dists:[]);
+    swap('hood',l!=='hoods'?[]:S.dists.length?ds.flatMap(d=>S.hoods.get(d)||[]):S.bh);
+    refresh();
+  }
+  function refresh(){
+    if(!S.m||mode!=='map')return;
+    (S.country||[]).forEach(paint);['city','dist','hood'].forEach(k=>shown[k].forEach(paint));
+    labels();bar();
+  }
+  function labels(){
+    S.lbl.clearLayers();
+    const view=S.m.getBounds(),placed=[];
+    const put=(g,plain,html,cls,first)=>{
+      const at=center(g);if(!view.contains(at))return;
+      const pt=S.m.latLngToLayerPoint(at),w=plain.length*6.5+16;
+      if(!first&&placed.some(p=>Math.abs(p.x-pt.x)<(p.w+w)/2&&Math.abs(p.y-pt.y)<20))return;
+      placed.push({x:pt.x,y:pt.y,w});
+      L.marker(at,{interactive:false,keyboard:false,icon:L.divIcon({className:'hm-lbl-w',iconSize:[0,0],html:'<span class="hm-lbl '+cls+'">'+html+'</span>'})}).addTo(S.lbl);
+    };
+    const area=g=>{const b=g.getBounds();return (b.getNorth()-b.getSouth())*(b.getEast()-b.getWest());};
+    const named=(list,on,cls)=>list.slice().sort((a,b)=>on(b)-on(a)||area(b)-area(a))
+      .forEach(g=>put(g,g.x.name,vm.esc(g.x.name),cls+(on(g)?' on':''),on(g)));
+    if(S.level==='country')named(S.country||[],g=>String(g.x.prov)===provId(),'prov');
+    else if(S.level==='cities')named([...shown.city],g=>String(g.x.city)===cityId(),'city');
+    else if(S.level==='dists')S.dists.forEach(g=>{const n=chosenIn(g.x.dist),t=(g.x.name||'').replace(/^منطقه\s*/,'');
+      put(g,t,vm.esc(t)+(n?'<i>'+vm.fa(n)+'</i>':''),'dist'+(n?' on':''),true);});
+    else named([...shown.hood],g=>isOn(g.x.hood),'hood');
+  }
+  function bar(){
+    const p=provs.get(provId()),c=cities.get(cityId());
+    let d=null;
+    if(S.level==='hoods'&&S.dists.length){const at=S.m.getCenter(),g=S.dists.find(g=>inside(g.x.geometry,at));
+      d=g&&dists().find(x=>x.id===String(g.x.dist));}
+    S.here=d;
+    const steps=[['country','ایران'],p&&['prov',p.name],c&&['city',c.name],d&&['dist',d.label]].filter(Boolean);
+    crumbs.innerHTML=steps.map((s,i)=>(i?'<span aria-hidden="true">‹</span>':'')+(i<steps.length-1
+      ?'<button type="button" class="btn btn-ghost btn-sm" data-go="'+s[0]+'">'+vm.esc(s[1])+'</button>'
+      :'<b aria-current="location">'+vm.esc(s[1])+'</b>')).join('');
+    distAll.hidden=!d||kindOf()!=='demand';
+    if(d){const gb=[...d.g.querySelectorAll('[name=hoods]')];
+      distAll.textContent=gb.length&&gb.every(b=>b.checked)?'برداشتن همه محله‌های '+d.label:'همه محله‌های '+d.label;}
+  }
+  async function fitCurrent(){
+    S.fitted=true;
+    const t=++S.fits;  // only the latest request moves the map: an earlier one may finish later
+    if(S.cityBox&&S.cityFor===cityId()){S.m.fitBounds(S.cityBox,{padding:[12,12]});return;}
+    await ensureCountry();
+    if(t!==S.fits)return;
+    const g=(S.country||[]).find(g=>String(g.x.prov)===provId());
+    S.m.fitBounds(g?g.getBounds():L.latLngBounds(IRAN),{padding:[12,12]});
+  }
+  function makeMap(){
+    if(S.m)return true;
+    try{S.m=new L.Map('hp-map',{key:cfg.key,maptype:'neshan',poi:false,traffic:false,center:cfg.center,zoom:6,minZoom:4.5,
+                               zoomSnap:.25,wheelPxPerZoomLevel:90});}
+    catch(e){S.m=null;return false;}
+    [['hpProv',402],['hpCity',403],['hpDist',404],['hpHood',405]].forEach(([n,z])=>{S.m.createPane(n).style.zIndex=z;});
+    (S.m.attributionControl||L.control.attribution({prefix:false}).addTo(S.m))
+      .addAttribution('<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>');
+    S.lbl=L.layerGroup().addTo(S.m);
+    S.m.on('moveend',update);
+    return true;
+  }
+  function setMode(m){
+    mode=m==='map'&&mapOn?'map':'list';
+    if(modes)modes.querySelectorAll('[data-hp-mode]').forEach(b=>{const on=b.dataset.hpMode===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+    if(wrap)wrap.hidden=mode!=='map';
+    list.hidden=mode==='map';
+    closeSug();filter();
+    if(mode!=='map')return;
+    if(!makeMap()){mapOn=false;if(modes)modes.hidden=true;setMode('list');return;}
+    S.m.invalidateSize();
+    if(!S.fitted)fitCurrent();
+    update();
+  }
+  async function refreshCity(move){
+    if(!mapOn)return;
+    await loadCity();
+    const has=mine().length>0;
+    if(modes)modes.hidden=!has;
+    if(!has||prefer==='map'){if(mode!=='map')setMode('map');}
+    else if(mode!=='list')setMode('list');
+    if(mode!=='map')return;
+    if(move)await fitCurrent();
+    update();
+  }
+  // A place picked on the map or in the search fills the form's province and city.
+  function setPlace(prov,city,move){
+    prov=String(prov||'');city=String(city||'');
+    if(prov===provId()&&city===cityId()){if(move&&mode==='map')fitCurrent();return true;}
+    if(city!==cityId()&&boxes.some(b=>b.checked)&&!confirm('با رفتن به شهر دیگر، محله‌های انتخاب‌شده حذف می‌شوند. ادامه می‌دهید؟'))return false;
+    Q('prov').value=prov;
+    Q('city').innerHTML=opt((P()||{cities:[]}).cities,'انتخاب شهر',city);
+    cityChanged(move);changed();
+    return true;
+  }
+  if(modes)modes.addEventListener('click',e=>{const b=e.target.closest('[data-hp-mode]');if(!b)return;prefer=b.dataset.hpMode;setMode(prefer);});
+  if(crumbs)crumbs.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
+    if(b.dataset.go==='country')S.m.fitBounds(IRAN,{padding:[12,12]});
+    else if(b.dataset.go==='prov'){const g=(S.country||[]).find(g=>String(g.x.prov)===provId());if(g)S.m.fitBounds(g.getBounds(),{padding:[12,12]});}
+    else if(b.dataset.go==='city'&&S.cityBox)S.m.fitBounds(S.cityBox,{padding:[12,12]});});
+  if(distAll)distAll.addEventListener('click',()=>{const d=S.here;if(!d)return;
+    const gb=[...d.g.querySelectorAll('[name=hoods]')],on=!gb.every(b=>b.checked);gb.forEach(b=>{b.checked=on;});renderPicked();changed();});
+  if(big)big.addEventListener('click',()=>{const on=wrap.classList.toggle('big');big.setAttribute('aria-pressed',String(on));
+    big.textContent=on?'کوچک‌تر':'بزرگ‌تر';setTimeout(()=>{S.m.invalidateSize();update();},60);});
+
+  /* ── search: neighborhoods to pick; districts, cities and provinces to go to ── */
+  let items=[],act=-1;
+  function closeSug(){sug.hidden=true;items=[];act=-1;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant');}
+  function paintSug(){
+    sug.querySelectorAll('[data-i]').forEach(o=>{const on=+o.dataset.i===act;o.classList.toggle('act',on);o.setAttribute('aria-selected',String(on));if(on)o.scrollIntoView({block:'nearest'});});
+    if(act>=0)q.setAttribute('aria-activedescendant','hp-o'+act);else q.removeAttribute('aria-activedescendant');
+  }
+  const KIND={hood:'محله',dist:'منطقه',city:'شهر',prov:'استان'},ORDER={hood:0,dist:1,city:2,prov:3};
+  function suggest(){
+    const t=norm(q.value);
+    if(!t||mode!=='map'){closeSug();return;}
+    const hit=s=>norm(s).includes(t),rank=s=>norm(s).startsWith(t)?0:1;
+    let all=[...meta.entries()].filter(([,h])=>h.city===cityId()&&hit(h.name)).slice(0,30)
+      .map(([id,h])=>({k:'hood',id,name:h.name,sub:h.dist?h.dlabel:'',on:h.b.checked}))
+      .concat(dists().filter(d=>hit(d.label)).map(d=>({k:'dist',id:d.id,name:d.label,sub:'نمایش محله‌ها روی نقشه'})))
+      .concat([...cities.values()].filter(c=>hit(c.name)).slice(0,30).map(c=>({k:'city',id:c.id,name:c.name,sub:'استان '+c.pname,on:c.id===cityId()})))
+      .concat(tree.filter(p=>hit(p.name)).map(p=>({k:'prov',id:String(p.id),name:p.name,sub:vm.fa(p.cities.length)+' شهر',on:String(p.id)===provId()})));
+    all.sort((a,b)=>rank(a.name)-rank(b.name)||ORDER[a.k]-ORDER[b.k]);
+    items=all.slice(0,10);act=items.length?0:-1;
+    sug.innerHTML=items.length?items.map((it,i)=>'<button type="button" role="option" tabindex="-1" id="hp-o'+i+'" class="hp-opt" data-i="'+i+'">'+
+      '<span class="hp-k '+it.k+(it.on?' on':'')+'" aria-hidden="true">'+(it.on&&it.k==='hood'?'✓':KIND[it.k])+'</span>'+
+      '<b>'+vm.esc(it.name)+'</b><span class="xs muted">'+vm.esc(it.on?(it.k==='hood'?'انتخاب شده · ':'انتخاب فعلی · ')+it.sub:it.sub)+'</span></button>').join('')
+      :'<span class="hp-none">مکانی با این نام پیدا نشد.</span>';
+    sug.hidden=false;q.setAttribute('aria-expanded','true');paintSug();
+  }
+  async function choose(it){
+    if(!it)return;
+    q.value='';closeSug();filter();
+    if(it.k==='prov'){setPlace(it.id,'',true);return;}
+    if(it.k==='city'){const c=cities.get(it.id);setPlace(c.prov,c.id,true);return;}
+    if(it.k==='dist'){const g=S.dists.find(g=>String(g.x.dist)===it.id);if(g)fly(g.getBounds(),hoodZoom());return;}
+    toggle(it.id,true);
+    const h=meta.get(it.id);let g=S.bh.find(g=>String(g.x.hood)===it.id);
+    if(!g&&h.dist){await loadHoods(h.dist);g=(S.hoods.get(h.dist)||[]).find(g=>String(g.x.hood)===it.id);}
+    if(g&&S.m)fly(g.getBounds(),hoodZoom());
+  }
+  sug.addEventListener('mousedown',e=>e.preventDefault());
+  sug.addEventListener('click',e=>{const o=e.target.closest('[data-i]');if(o)choose(items[+o.dataset.i]);});
+
+  /* ── tags and the list ── */
+  const changed=()=>f.dispatchEvent(new Event('change'));
+  function renderPicked(){
+    const on=boxes.filter(b=>b.checked);
+    picked.innerHTML=on.map(b=>{const h=meta.get(b.value),name=vm.esc(h.name);
+      return '<span class="chip on hp-tag" title="'+vm.esc(h.dlabel||'')+'">'+name+'<button type="button" data-hp-remove="'+b.value+'" aria-label="حذف '+name+'">✕</button></span>';}).join('');
+    hp.querySelector('[data-hp-count]').textContent=on.length?vm.fa(on.length)+' محله انتخاب شده':'';
+    groups.forEach(g=>{const all=g.querySelector('[data-hp-all]'),gb=[...g.querySelectorAll('[name=hoods]')];
+      if(all)all.textContent=gb.every(b=>b.checked)?'برداشتن همه':'همه محله‌ها';});
+    refresh();
+  }
+  function filter(){
+    const t=mode==='list'?norm(q.value):'';let any=false;
+    groups.forEach(g=>{let n=0;g.querySelectorAll('[data-hp-item]').forEach(it=>{const hit=!t||norm(it.dataset.name).includes(t);it.hidden=!hit;n+=hit;});
+      const visible=n>0&&g.dataset.city===cityId()&&(showAll||t||!g.classList.contains('hp-out'));g.hidden=!visible;any=any||visible;});
+    hp.querySelector('[data-hp-empty]').hidden=any||mode==='map';
+    if(more)more.hidden=mode==='map'||showAll||!!t||!mine().some(g=>g.classList.contains('hp-out'));
+    const has=mine().length>0;Q('hp-wrap').hidden=!has&&!mapOn;Q('note').hidden=has||!cityId();
+  }
+  function cityChanged(move){boxes.forEach(b=>{if(b.closest('[data-hp-group]').dataset.city!==cityId())b.checked=false;});
+    showAll=!mine().some(g=>!g.classList.contains('hp-out'));renderPicked();filter();refreshCity(move);}
+  Q('prov').addEventListener('change',()=>{Q('city').innerHTML=opt((P()||{cities:[]}).cities,'انتخاب شهر','');cityChanged(true);});
+  Q('city').addEventListener('change',()=>cityChanged(true));
+  boxes.forEach(b=>b.addEventListener('change',()=>{
+    if(kindOf()==='property'&&b.checked)boxes.forEach(o=>{if(o!==b)o.checked=false;});
+    renderPicked();}));
+  picked.addEventListener('click',e=>{const r=e.target.closest('[data-hp-remove]');if(!r)return;
+    const b=boxes.find(x=>x.value===r.dataset.hpRemove);if(b){b.checked=false;renderPicked();changed();}});
+  hp.addEventListener('click',e=>{const a=e.target.closest('[data-hp-all]');if(!a)return;
+    const gb=[...a.closest('[data-hp-group]').querySelectorAll('[name=hoods]')],on=!gb.every(b=>b.checked);
+    gb.forEach(b=>{b.checked=on;});renderPicked();changed();});
+  q.addEventListener('input',()=>{filter();suggest();});
+  q.addEventListener('focus',suggest);
+  q.addEventListener('blur',()=>setTimeout(closeSug,120));
+  q.addEventListener('keydown',e=>{
+    if(mode==='map'){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!items.length)return;e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;paintSug();}
+      else if(e.key==='Enter'){e.preventDefault();choose(items[act]);}
+      else if(e.key==='Escape'&&!sug.hidden){e.preventDefault();closeSug();}
+      return;
+    }
+    if(e.key!=='Enter')return;e.preventDefault();
+    const first=boxes.find(b=>!b.closest('[data-hp-item]').hidden&&!b.closest('[data-hp-group]').hidden&&!b.checked);
+    if(first){first.checked=true;first.dispatchEvent(new Event('change',{bubbles:true}));q.value='';filter();}});
+  if(more)more.addEventListener('click',()=>{showAll=true;filter();});
+  const sync=()=>{const kind=kindOf(),deal=(f.querySelector('[name=deal]:checked')||{}).value;
+    f.querySelectorAll('[data-for]').forEach(el=>{el.hidden=el.dataset.for!==kind;});
+    f.querySelectorAll('[data-deal]').forEach(el=>{el.hidden=el.dataset.deal!==deal||(el.dataset.for&&el.dataset.for!==kind);});
+    if(kind==='property'){const on=boxes.filter(b=>b.checked);on.slice(1).forEach(b=>{b.checked=false;});}
+    hp.classList.toggle('single',kind==='property');renderPicked();
+    if(route)route.dataset.routeKind=kind;};
+  f.querySelectorAll('[name=kind],[name=deal]').forEach(r=>r.addEventListener('change',sync));
+  if(mapOn)setMode('map');
+  sync();cityChanged(true);changed();
+})();
+</script>
+{% endblock %}

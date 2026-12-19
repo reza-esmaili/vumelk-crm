@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}دستگاه‌ها و نشست‌ها · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:720px">
+  <div class="page-h"><div class="ttl"><h1>دستگاه‌ها و نشست‌های فعال</h1><span class="sub">هر جا با حساب ویوملک وارد CRM شده‌اید.</span></div>
+    <form method="post" data-confirm="از همه دستگاه‌های دیگر خارج می‌شوید." data-confirm-ok="خروج از همه" data-confirm-danger="1">{% csrf_token %}<button class="btn btn-secondary btn-danger">خروج از همه دستگاه‌های دیگر</button></form></div>
+  <div class="card">
+    {% for s in rows %}
+    <div class="li"><span class="muted">{% icon 'monitor' %}</span><span class="grow"><span class="row gap6 wrap"><b style="font-weight:600">{{ s.device }}</b>{% if s.session_key == current %}<span class="badge t-green plain">این دستگاه</span>{% endif %}</span><span class="s">{{ s.ip|default:"—" }} · آخرین فعالیت {{ s.last_seen|ago }}{% if s.last_seen|ago != "همین الان" %} پیش{% endif %}</span></span>
+      {% if s.session_key != current %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}"><button class="btn btn-ghost">خروج</button></form>{% endif %}</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

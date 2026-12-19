@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}فاکتور {{ order.invoice_no|fa }} · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:720px">
+  <div class="page-h"><div class="ttl"><h1>فاکتور فروش شماره {{ order.invoice_no|fa }}</h1><span class="sub">تاریخ {{ order.paid_at|jdmy }}</span></div><button class="btn btn-ghost" onclick="window.print()">چاپ</button></div>
+  <section class="card card-b col gap8">
+    <div class="row wrap gap16"><div class="grow"><b>فروشنده</b><div class="small">{{ cfg.seller_name|default:"—" }}{% if cfg.seller_national_id %} · شناسه ملی {{ cfg.seller_national_id|fa }}{% endif %}{% if cfg.seller_economic_code %} · کد اقتصادی {{ cfg.seller_economic_code|fa }}{% endif %}</div><div class="xs muted">{{ cfg.seller_address }}</div></div>
+      <div class="grow"><b>خریدار</b><div class="small">{{ order.agency_name }} · {{ order.buyer_name }} · {{ order.buyer_mobile|fa }}</div></div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>شرح</th><th>مبلغ (تومان)</th></tr></thead><tbody>
+      <tr><td>اشتراک CRM ویوملک · {{ order.plan.name }} ({{ order.get_kind_display }}){% if order.period %} · {{ order.period.starts_at|jdmy }} تا {{ order.period.ends_at|jdmy }}{% endif %}</td><td>{{ order.base|fanum }}</td></tr>
+      {% if order.credit %}<tr><td>اعتبار دوره قبل</td><td>− {{ order.credit|fanum }}</td></tr>{% endif %}
+      {% if order.discount %}<tr><td>تخفیف</td><td>− {{ order.discount|fanum }}</td></tr>{% endif %}
+      <tr><td>مالیات بر ارزش افزوده ({{ order.vat_percent|floatformat:"-2"|fa }}٪)</td><td>{{ order.vat|fanum }}</td></tr>
+      <tr><td><b>جمع</b></td><td><b>{{ order.total|fanum }}</b></td></tr></tbody></table></div>
+    <div class="small muted">روش پرداخت: {{ order.get_method_display }}{% if pay.rrn %} · شماره مرجع {{ pay.rrn }}{% endif %}{% if pay.card %} · کارت {{ pay.card }}{% endif %}</div>
+  </section>
+</div>
+{% endblock %}

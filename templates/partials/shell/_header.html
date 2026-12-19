@@ -1,0 +1,30 @@
+{% load static %}{# Top bar: logo, product switcher, global search, notifications, quick add and the user button. #}
+<header class="hdr">
+  <a href="/" class="brand" aria-label="خانه CRM ویوملک"><img src="{% static 'img/vumelk-logo.svg' %}" alt="VUMELK"></a>
+  <div class="switcher" role="group" aria-label="جابه‌جایی بین محصولات"><span class="on">{% icon 'kanban' 18 %}CRM</span><a href="/panel/">{% icon 'home' 18 %}پنل ویوملک</a></div>
+  <div class="search" id="gsearch">
+    {% icon 'search' 20 %}
+    <input class="input" id="gsearch-q" autocomplete="off" placeholder="جستجوی مخاطب، فایل، متقاضی، پرونده…" aria-label="جستجو" aria-keyshortcuts="/">
+    <kbd aria-hidden="true">/</kbd>
+    <div class="pop" id="gsearch-res" hidden style="top:calc(100% + 6px);right:0;left:0"></div>
+  </div>
+  <span class="grow"></span>
+  <button class="btn btn-icon round only-m" data-open="#dlg-search" aria-label="جستجو">{% icon 'search' 20 %}</button>
+  <div style="position:relative">
+    <button class="btn btn-icon round" data-pop="#notif-menu" data-notifs aria-label="اعلان‌ها" style="position:relative">{% icon 'bell' 20 %}{% if unread %}<span class="badge-n" aria-label="{{ unread|fa }} اعلان تازه">{{ unread|fa }}</span>{% endif %}</button>
+    <div class="pop" id="notif-menu" hidden style="top:calc(100% + 8px);left:0;width:min(380px,calc(100vw - 24px))">
+      <div class="row" style="padding:8px 12px"><b class="grow">اعلان‌ها</b><form method="post" action="/notifications/read/">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% icon 'check' 16 %} خواندن همه</button></form></div>
+      <div data-notif-list><div class="muted small" style="padding:12px">در حال بارگذاری…</div></div>
+      <div class="sep"></div><a href="/notifications/">همه اعلان‌ها ‹</a>
+    </div>
+  </div>
+  <div style="position:relative" class="hide-m">
+    <button class="btn btn-primary" data-pop="#quick-menu" aria-haspopup="menu">{% icon 'plus' 20 %} ثبت سریع</button>
+    <div class="pop" id="quick-menu" role="menu" hidden style="top:calc(100% + 8px);left:0">{% include "partials/quick_menu.html" %}</div>
+  </div>
+  <button class="user" data-pop="#user-menu" aria-haspopup="menu" aria-label="منوی کاربر">
+    <span class="ic me-ic" aria-hidden="true">{% icon 'user' 20 %}</span>
+    <span class="txt"><span class="n">{{ me.name }}</span><span class="r">{{ me.get_role_display }} · {{ me.agency.name }}</span></span>
+    {% icon 'chevD' 18 %}
+  </button>
+</header>

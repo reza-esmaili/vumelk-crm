@@ -1,0 +1,15 @@
+<dialog class="dlg" id="dlg-outcome" style="--w:520px"><form method="post" action="{% if c %}/cases/{{ c.pk }}/close/{% endif %}">{% csrf_token %}
+  <div class="dlg-h"><h2>بستن پرونده <span data-text="case">{% if c %}{{ c.code|fa }}{% endif %}</span><span class="sub">فقط همین پرونده بسته می‌شود؛ متقاضی در پرونده‌های دیگر فعال می‌ماند.</span></h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">
+    <div class="field"><span class="lbl">نتیجه *</span><div class="chips" data-outs>{% for o, rs in outcomes %}<label class="chip"><input type="radio" name="outcome" value="{{ o }}" required data-reasons="{{ rs|join:'|' }}">{{ o }}</label>{% endfor %}</div></div>
+    <div class="field" data-reasons-wrap hidden><span class="lbl">دلیل</span><div class="chips" data-reasons></div></div>
+    <div class="field"><label for="on">توضیح</label><textarea id="on" class="input" name="note" style="min-height:64px"></textarea></div>
+    <div class="note-box small">{% icon 'repeat' 16 %} پس از ثبت نتیجه، فایل‌های جایگزین بر اساس خواسته‌های متقاضی پیشنهاد می‌شوند.</div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">ثبت نتیجه</button></div>
+</form></dialog>
+<script>
+(function(){const d=document.getElementById('dlg-outcome');d.querySelectorAll('[name=outcome]').forEach(r=>r.addEventListener('change',()=>{
+  const w=d.querySelector('[data-reasons-wrap]'),box=d.querySelector('[data-reasons]');w.hidden=false;
+  box.innerHTML=r.dataset.reasons.split('|').map(x=>'<label class="chip"><input type="radio" name="reason" value="'+vm.esc(x)+'">'+vm.esc(x)+'</label>').join('')}))})();
+</script>

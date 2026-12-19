@@ -1,0 +1,25 @@
+<section class="card pf-pane" data-pane="2">
+  {% include "components/form/step_header.html" with title="موقعیت" step=3 only %}
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="محدوده" hint="استان، شهر، منطقه و محله" vis="public" vis_text="محله در آگهی نمایش داده می‌شود" only %}
+    <div class="pf-cols four" data-loc-init data-prov="{{ d.prov }}" data-city="{{ d.city }}" data-dist="{{ d.dist }}" data-hood="{{ d.hood }}" data-dist-name="{{ p.district.name|default:'' }}" data-hood-name="{{ p.neighborhood.name|default:'' }}">
+      <label class="field"><span class="lbl">استان</span><select class="input" data-loc="prov" name="prov"></select></label>
+      <label class="field{% if errors.city %} has-err{% endif %}"><span class="lbl">شهر *</span><select class="input" data-loc="city" name="city"></select>{% if errors.city %}<span class="err">{{ errors.city }}</span>{% endif %}</label>
+      <label class="field"><span class="lbl">منطقه</span><select class="input" data-loc="dist" name="dist"></select></label>
+      <label class="field{% if errors.hood %} has-err{% endif %}"><span class="lbl">محله *</span><select class="input" data-loc="hood" name="hood"></select>{% if errors.hood %}<span class="err">{{ errors.hood }}</span>{% endif %}</label>
+    </div>
+    <div class="note-box small" id="loc-note" hidden>منطقه و محله بعد از تعیین محل روی نقشه مشخص می‌شوند.</div>
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="نقطه ملک روی نقشه *" hint="مثل فرم ثبت آگهی ویوملک؛ روی نقشه کلیک کنید" vis="public" vis_text="با آگهی به ویوملک می‌رود" only %}
+    <div class="field{% if errors.map %} has-err{% endif %}">
+      {% if neshan %}<div class="nmap" id="nmap" hidden></div><div class="note-box small" id="nstatus" role="status" hidden></div>{% endif %}
+      <div class="map pick" id="pmap"><span class="cap">برای انتخاب نقطه کلیک کنید</span><span class="pin me" id="pmark" hidden></span></div>
+      <input type="hidden" name="x" value="{{ d.x }}"><input type="hidden" name="y" value="{{ d.y }}"><input type="hidden" name="lat" value="{{ d.lat }}"><input type="hidden" name="lng" value="{{ d.lng }}">{% if errors.map %}<span class="err">{{ errors.map }}</span>{% endif %}</div>
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="آدرس" hint="آدرس دقیق با پلاک و واحد" vis="private" only %}
+    <div class="field{% if errors.address %} has-err{% endif %}"><label for="address">آدرس دقیق *</label><input id="address" class="input" name="address" value="{{ d.address }}">{% if errors.address %}<span class="err">{{ errors.address }}</span>{% endif %}</div>
+    <div class="field"><label for="locality">نام محل <span class="muted xs">اختیاری</span></label><input id="locality" class="input" name="locality" value="{{ d.locality }}" placeholder="مثلاً نام روستا یا شهرک"><span class="help">برای جاهایی که منطقه و محله ندارند، مثل روستاها.</span></div>
+  </div>
+</section>

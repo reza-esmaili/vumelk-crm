@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}درگاه آزمایشی{% endblock %}
+{% block body %}
+<div class="login"><div class="login-box"><h1 style="font-size:20px">درگاه آزمایشی (حالت mock)</h1><p class="muted">مبلغ {{ p.amount|fanum }} ریال · سفارش درگاه {{ p.ref }}</p>
+<form method="post" class="row gap8">{% csrf_token %}<button class="btn btn-primary" name="ok" value="1">پرداخت موفق</button><button class="btn btn-ghost" name="cancel" value="1">انصراف</button></form></div></div>
+{% endblock %}

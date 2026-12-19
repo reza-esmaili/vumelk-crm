@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{% if denied %}دسترسی محدود{% else %}صفحه پیدا نشد{% endif %} · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="err-page anim">{% include "errors/_card.html" %}</div>
+{% endblock %}

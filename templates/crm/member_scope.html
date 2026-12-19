@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}حوزه کاری {{ m.name }} · CRM ویوملک{% endblock %}
+{% block content %}
+<form method="post" class="stack anim" style="max-width:860px">{% csrf_token %}
+  <div class="crumbs"><a href="/settings/members/">اعضا و نقش‌ها</a><span>‹</span><span>{{ m.name }}</span></div>
+  <div class="page-h"><div class="ttl"><h1>حوزه کاری {{ m.name }}</h1><span class="sub">در پیشنهاد ارجاع، فقط درخواست‌های هم‌حوزه به این مشاور پیشنهاد می‌شود و محله‌های تخصصی امتیاز «تجربه محله» را کامل می‌کند.</span></div></div>
+  <section class="card sh card-b col gap16">
+    <div class="field"><span class="lbl">روی چه معامله‌هایی کار می‌کند؟</span>
+      <div class="chips">{% for k, l in scopes %}<label class="chip"><input type="radio" name="deal_scope" value="{{ k }}"{% if m.deal_scope == k %} checked{% endif %}>{{ l }}</label>{% endfor %}</div></div>
+    <div class="col gap12"><span class="lbl">محله‌های تخصصی</span>
+      {% for p in tree %}{% for c in p.cities %}<div class="col gap8"><b class="small">{{ p.name }} › {{ c.name }}</b>
+        {% for d in c.dists %}<div><div class="xs muted" style="font-weight:700;margin-bottom:4px">{{ d.name }}</div><div class="chips">{% for h in d.hoods %}<label class="chip"><input type="checkbox" name="hoods" value="{{ h.id }}"{% if h.id in picked %} checked{% endif %}>{{ h.name }}</label>{% endfor %}</div></div>{% endfor %}</div>
+      {% endfor %}{% endfor %}</div>
+  </section>
+  <div class="row gap8"><button class="btn btn-primary">ذخیره</button><a class="btn btn-secondary" href="/settings/members/">انصراف</a></div>
+</form>
+{% endblock %}

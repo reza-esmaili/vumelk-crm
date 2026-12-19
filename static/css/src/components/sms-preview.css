@@ -1,0 +1,10 @@
+/* Sms preview component. */
+
+.sms-prev {
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--color-neutral-100);
+  color: var(--color-neutral-800);
+  font-size: 13px;
+  line-height: 1.8;
+}

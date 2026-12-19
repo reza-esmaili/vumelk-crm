@@ -1,0 +1,15 @@
+{# User menu (opened from the header user button). #}
+<div class="pop" id="user-menu" role="menu" hidden style="position:fixed;top:calc(var(--hdr) + env(safe-area-inset-top) + 6px);left:16px;width:280px">
+  <div style="padding:10px 12px"><b>{{ me.name }}</b><span class="muted xs" style="display:block">{{ me.get_role_display }} · {{ me.agency.name }}</span></div>
+  <div class="sep"></div>
+  <a href="/devices/">{% icon 'monitor' %} دستگاه‌ها و نشست‌های فعال</a>
+  <a href="/settings/">{% icon 'gear' %} تنظیمات</a>
+  {% if me.is_manager %}<a href="/wizard/">{% icon 'spark' %} ویزارد شروع</a>{% endif %}
+  <a href="/panel/" target="_blank" rel="noopener">{% icon 'home' %} پنل مشاور ویوملک</a>
+  {% if mock and demo_members %}
+  <div class="sep"></div><div class="grp">ابزار دمو · تغییر نقش</div>
+  {% for m in demo_members %}<form method="post" action="/accounts/demo/switch/">{% csrf_token %}<input type="hidden" name="member" value="{{ m.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="mi"{% if m.pk == me.pk %} style="font-weight:700"{% endif %}>{% if m.pk == me.pk %}{% icon 'check' 16 %}{% else %}<span style="width:16px"></span>{% endif %} {{ m.get_role_display }} · {{ m.name }}</button></form>{% endfor %}
+  {% endif %}
+  <div class="sep"></div>
+  <form method="post" action="/accounts/logout/">{% csrf_token %}<button class="mi danger">{% icon 'logout' %} خروج</button></form>
+</div>

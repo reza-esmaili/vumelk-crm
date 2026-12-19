@@ -1,0 +1,2 @@
+{# Header of a form section: title, hint and where its fields are shown (vis: public | private; vis_text overrides the label). #}
+<div class="pf-sec-h"><div><h3>{{ title }}</h3>{% if hint %}<span{% if hint_id %} id="{{ hint_id }}"{% endif %}>{{ hint }}</span>{% endif %}</div>{% if vis %}{% include "components/visibility_hint.html" with kind=vis text=vis_text only %}{% endif %}</div>

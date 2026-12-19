@@ -1,0 +1,224 @@
+/* Vumelk ads page (/ads/): built on the property files list table (.ftbl, pages/files-list.css), so it is built
+   after that file (manifest.txt) and its rules win over the shared ones. */
+
+.ads-kpis .kpi2 {
+  text-decoration: none;
+}
+
+/* Performance column: views, calls and open visit requests side by side. */
+.ads-perf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.ads-n {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--color-neutral-700);
+  white-space: nowrap;
+}
+
+.ads-n svg {
+  color: var(--color-neutral-500);
+}
+
+.ads-perf .pill,
+.ads-card-foot .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.f-txt .f-warn.ads-unfiled {
+  color: var(--amber);
+}
+
+.ads-reject {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--red);
+}
+
+/* Actions: an icon link to the ad on vumelk.ir and the main call to action of the row. */
+.ads-act {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.ads-act .btn.ads-cta {
+  width: auto;
+  min-height: 34px;
+  padding-inline: 10px;
+  opacity: 1;
+  white-space: nowrap;
+}
+
+/* Compact cells: eight columns fit a 1440px screen next to the sidebar. */
+.ads-tbl th,
+.ads-tbl td {
+  padding-inline: 10px;
+}
+
+.ads-tbl .f-title {
+  max-width: 200px;
+}
+
+/* The line under the title (deal, ad number, area) wraps instead of widening the column. */
+.ads-tbl .f-txt {
+  max-width: 230px;
+}
+
+.ads-tbl .f-sub {
+  flex-wrap: wrap;
+  white-space: normal;
+  row-gap: 2px;
+}
+
+.ads-tbl .f-pic {
+  width: 60px;
+  height: 48px;
+}
+
+.ads-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-accent-800);
+  text-decoration: none;
+}
+
+.ads-site:hover {
+  text-decoration: underline;
+}
+
+/* Between the card layout (<1200px) and a wide screen the table scrolls inside its frame instead of hiding the last
+   columns. */
+@media (min-width:1200px) and (max-width:1439px) {
+  .ads-wrap {
+    overflow-x: auto;
+  }
+  .ads-wrap .ftbl th {
+    position: static;
+  }
+}
+
+/* Visit requests */
+.ads-av {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-neutral-100);
+  color: var(--color-neutral-700);
+}
+
+.ads-visit-ad {
+  white-space: normal;
+}
+
+.ads-visit-title {
+  display: block;
+  max-width: 260px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+
+.ads-tbl tbody tr.ads-focus,
+.ads-tbl tbody tr.ads-focus:hover {
+  background: var(--color-accent-100);
+}
+
+.ads-tbl tbody tr:not(.link) {
+  cursor: default;
+}
+
+/* Card view */
+.ads-card {
+  overflow: hidden;
+}
+
+.ads-card-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 150px;
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+  text-decoration: none;
+}
+
+.ads-card-pic.rent {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.ads-card-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ads-card-badges {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  flex-wrap: wrap;
+}
+
+.ads-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.ads-card-foot {
+  align-items: center;
+  margin-top: auto;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--color-divider);
+}
+
+@media (max-width:1199px) {
+  .ads-perf {
+    justify-content: flex-end;
+  }
+  .ads-act .btn.ads-cta {
+    min-height: 40px;
+  }
+  .ads-visit-title {
+    max-width: none;
+    white-space: normal;
+  }
+  .ads-reject {
+    max-width: none;
+    white-space: normal;
+  }
+}
+
+/* Phones: the title and its description take the whole first row; two KPI cards per row. */
+@media (max-width:599px) {
+  .ads-head {
+    flex-wrap: wrap;
+  }
+  .ads-head .ttl {
+    flex-basis: 100%;
+  }
+  .ads-kpis {
+    --min: 150px !important;
+  }
+}

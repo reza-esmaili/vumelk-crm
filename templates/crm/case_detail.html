@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}پرونده {{ c.code }} · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="crumbs"><a href="/cases/">پرونده‌ها</a><span>‹</span><span>{{ c.code|fa }}</span></div>
+  <section class="card sh">
+    <div class="row wrap" style="gap:14px;padding:18px;align-items:flex-start">
+      <div class="grow col gap6" style="min-width:240px">
+        <div class="row wrap gap8"><b class="small muted">{{ c.code|fa }}</b>{% if st %}{% badge st.label st.tone %}{% endif %}{% if m %}<span class="badge plain {% if m.level == 'high' %}t-green{% elif m.level == 'mid' %}t-amber{% else %}t-neutral{% endif %}">تطبیق {{ m.score|fa }}٪</span>{% endif %}</div>
+        <h1 style="font-size:21px">{{ w.name }} ← {{ p.title }}</h1>
+        <div class="row wrap small muted" style="gap:4px 14px"><span>مشاور: {{ c.agent.name }}</span><span>ایجاد {{ c.created_at|rel }}</span>{% if c.closed_at %}<span>{% if c.stage == 'contract' %}قرارداد{% else %}بسته‌شده{% endif %} {{ c.closed_at|rel }}</span>{% endif %}</div>
+      </div>
+      <div class="row wrap gap8">
+        <form method="post" action="/cases/{{ c.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-secondary">{% icon 'phone' 16 %} تماس</button></form>
+        <button class="btn btn-secondary" data-open="#dlg-sms">{% icon 'msg' 16 %} پیامک</button>
+        {% if c.is_open %}<button class="btn btn-primary" data-open="#dlg-activity">{% icon 'plus' 16 %} فعالیت</button>{% endif %}
+      </div>
+    </div>
+    <div style="padding:0 18px 14px"><div class="stages" aria-label="مراحل پرونده">{% for s in flow %}<div class="{% if forloop.counter0 < pos %}done{% elif forloop.counter0 == pos %}cur{% endif %}"><span class="n">{% if forloop.counter0 < pos %}✓{% else %}{{ forloop.counter|fa }}{% endif %}</span>{{ s.label }}</div>{% endfor %}</div></div>
+    <div class="row wrap gap8" style="padding:12px 18px;background:var(--color-neutral-100);border-top:1px solid var(--color-divider)">
+      {% if c.is_open %}
+        {% if nxt_stage %}
+          {% if nxt_stage.key == 'contract' %}<button class="btn btn-primary" data-open="#dlg-contract">انتقال به قرارداد ‹</button>
+          {% else %}<form method="post" action="/cases/{{ c.pk }}/move/" data-confirm="مرحله پرونده {{ c.code|fa }} از «{{ st.label }}» به «{{ nxt_stage.label }}» تغییر می‌کند." data-confirm-title="انتقال پرونده به «{{ nxt_stage.label }}»" data-confirm-ok="انتقال به {{ nxt_stage.label }}">{% csrf_token %}<input type="hidden" name="stage" value="{{ nxt_stage.key }}"><button class="btn btn-primary">انتقال به {{ nxt_stage.label }} ‹</button></form>{% endif %}
+        {% endif %}
+        <form method="post" action="/cases/{{ c.pk }}/move/" class="row gap6" id="stage-pick" data-confirm="مرحله پرونده تغییر می‌کند." data-confirm-title="تغییر مرحله">{% csrf_token %}
+          <select class="input" name="stage" aria-label="تغییر مرحله" style="width:auto;height:40px"><option value="">تغییر مرحله…</option>{% for s in stages %}{% if s.key != c.stage %}<option value="{{ s.key }}" data-i="{{ forloop.counter0 }}">{{ s.label }}</option>{% endif %}{% endfor %}</select></form>
+        <span class="grow"></span>
+        <button class="btn btn-ghost btn-danger" data-open="#dlg-outcome">{% icon 'x' 16 %} بستن پرونده</button>
+      {% elif c.stage == 'closed' %}
+        <span class="small"><b>بسته‌شده:</b> {{ c.close_reason|default:"—" }}</span><span class="grow"></span>
+        <a class="btn btn-secondary" href="/cases/{{ c.pk }}/alternatives/">{% icon 'repeat' 16 %} فایل‌های جایگزین</a>
+        <form method="post" action="/cases/{{ c.pk }}/reopen/">{% csrf_token %}<button class="btn btn-ghost">بازگشایی پرونده</button></form>
+      {% else %}
+        <span class="small row gap6">{% icon 'check' 16 %} قرارداد ثبت شده؛ مرحله قابل تغییر نیست.</span>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="split">
+    <div class="col gap16" style="min-width:0">
+      {% if contract %}
+      <section class="card"><div class="card-h"><span class="tile">{% icon 'file' %}</span><h2>قرارداد {{ contract.code|fa }}</h2>{% badge contract.system "dark" %}</div>
+        <div class="card-b facts"><span>کد رهگیری</span><span class="ltr">{{ contract.tracking_code|fa }}</span><span>تاریخ</span><span>{{ contract.date|jdmy }}</span>
+          <span>{% if contract.type == 'sale' %}مبلغ معامله{% else %}ودیعه / اجاره{% endif %}</span><span>{{ contract.amount|money }}{% if contract.rent %} / {{ contract.rent|money }}{% endif %} تومان</span>
+          <span>کمیسیون کل</span><span><b class="green">{{ contract.commission|money }} تومان</b></span>
+          <span>سهم مشاوران</span><span>{% for s in contract.shares.all %}{{ s.member.name }} {{ s.percent|fa }}٪{% if not forloop.last %} · {% endif %}{% endfor %}</span></div></section>
+      {% endif %}
+      {% if c.is_open %}<form method="post" action="/cases/{{ c.pk }}/note/" class="card row gap8" style="padding:10px 12px">{% csrf_token %}<input class="input grow" name="note" placeholder="یادداشت سریع… (Enter)" aria-label="یادداشت سریع"><button class="btn btn-secondary">ثبت</button></form>{% endif %}
+      <section class="card">
+        <div class="card-h"><span class="tile">{% icon 'clock' %}</span><h2>پیش رو</h2><span class="pill acc">{{ upcoming|length|fa }}</span></div>
+        {% if upcoming %}<div class="tl">{% for a in upcoming %}{% include "partials/tl_item.html" %}{% endfor %}</div>
+        {% else %}<div class="empty" style="padding:24px"><b class="red">قدم بعدی تعیین نشده</b><span>برای اینکه پرونده رها نشود، پیگیری بعدی را مشخص کنید.</span>{% if c.is_open %}<div class="row gap8"><form method="post" action="/cases/{{ c.pk }}/follow/">{% csrf_token %}<button class="btn btn-secondary">＋ پیگیری فردا ۱۰:۰۰</button></form><button class="btn btn-primary" data-open="#dlg-activity">فعالیت جدید</button></div>{% endif %}</div>{% endif %}
+      </section>
+      <section class="card">
+        <div class="card-h"><span class="tile" style="background:var(--color-neutral-100);color:var(--color-neutral-700)">{% icon 'file' %}</span><h2>سابقه</h2><span class="pill">{{ history|length|fa }}</span></div>
+        {% if history %}<div class="tl">{% for a in history %}{% include "partials/tl_item.html" %}{% endfor %}</div>{% else %}<div class="muted small" style="padding:16px">هنوز فعالیتی ثبت نشده.</div>{% endif %}
+      </section>
+    </div>
+    <aside class="col gap16" style="min-width:0">
+      <section class="card"><div class="card-h"><span class="tile">{% icon 'repeat' %}</span><h2>قدم بعدی</h2></div>
+        <div class="card-b col gap8">{% with a=upcoming.0 %}{% if a %}<b>{{ a.label }}{% if a.title != a.label %} · {{ a.title }}{% endif %}</b><span class="small{% if a.late %} red{% endif %}">{{ a.at|rel }} ساعت {{ a.at|hm }}{% if a.late %} · عقب‌افتاده{% endif %}</span>{% else %}<span class="small red">تعیین نشده</span>{% endif %}{% endwith %}
+          {% if c.is_open %}<div class="row wrap gap6"><form method="post" action="/cases/{{ c.pk }}/follow/">{% csrf_token %}<button class="btn btn-secondary btn-sm">پیگیری فردا</button></form><button class="btn btn-ghost btn-sm" data-open="#dlg-activity">زمان دیگر…</button></div>{% endif %}</div></section>
+      <section class="card"><div class="card-h"><span class="tile">{% icon 'building' %}</span><h2>فایل ملک</h2><a class="small" href="/files/{{ p.pk }}/" style="text-decoration:none">{{ p.code|fa }} ‹</a></div>
+        <div class="card-b col gap6"><b>{{ p.title }}</b><span class="small">{% if p.deal == 'sale' %}{{ p.price|money }} تومان{% else %}ودیعه {{ p.deposit|money }} · اجاره {{ p.rent|money }}{% endif %}</span>
+          <div class="row wrap gap6">{% badge p.get_status_display p.status_tone %}<span class="badge plain t-{{ p.ad_tone }}">آگهی: {{ p.get_ad_status_display }}</span></div>
+          <span class="xs muted">مسئول فایل: {{ p.agent.name }}{% if others_open %} · {{ others_open|fa }} پرونده باز دیگر روی این فایل{% endif %}</span></div></section>
+      <section class="card"><div class="card-h"><span class="tile">{% icon 'target' %}</span><h2>متقاضی</h2><a class="small" href="/demands/{{ d.pk }}/" style="text-decoration:none">{{ d.code|fa }} ‹</a></div>
+        <div class="card-b col gap8"><span class="row gap8"><b>{{ w.name }}</b><span class="ltr small muted">{{ masked }}</span></span><span class="small">{{ budget }}</span>
+          {% if m %}<div class="reasons">{% for x in m.criteria %}<span class="{{ x.state }}">{{ x.label }} {{ x.mark }}</span>{% endfor %}</div>{% endif %}</div></section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block modals %}
+{% include "partials/activity_dialog.html" %}
+{% include "partials/outcome_dialog.html" %}
+<dialog class="dlg" id="dlg-sms" data-smsdlg style="--w:560px"><form method="post" action="/cases/{{ c.pk }}/sms/">{% csrf_token %}<input type="hidden" name="tpl" value="">
+  <div class="dlg-h"><h2>ارسال پیامک<span class="sub">به {{ w.name }} · <span class="ltr">{{ masked }}</span></span></h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">
+    <div class="field"><span class="lbl">قالب</span><div class="chips">{% for t in templates %}<button type="button" class="chip" data-tpl="{{ t.key }}" data-body="{{ t.preview }}">{{ t.label }}</button>{% endfor %}</div></div>
+    <div class="field"><label for="sms-b">متن پیامک (متغیرها جایگزین شده‌اند)</label><textarea id="sms-b" class="input" name="body" required style="min-height:110px"></textarea><span class="help" data-count></span></div>
+    <div class="note-box small">پیامک ارسالی در سابقه پرونده ثبت می‌شود.</div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">{% icon 'msg' 16 %} ارسال</button></div>
+</form></dialog>
+{% if c.is_open %}
+<dialog class="dlg" id="dlg-contract" data-autoopen="contract" style="--w:620px"><form method="post" action="/cases/{{ c.pk }}/contract/" id="kf">{% csrf_token %}
+  <div class="dlg-h"><h2>ثبت قرارداد<span class="sub">{{ c.code|fa }} · {{ w.name }} ← {{ p.code|fa }}</span></h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b" data-k1>
+    <div class="grid-auto" style="--min:200px;--gap:8px">
+      <label class="type" style="align-items:flex-start;text-align:right;padding:12px"><input type="radio" name="type" value="sale"{% if p.deal == 'sale' %} checked{% endif %} data-pct="{{ comm_sale }}"><b>خرید و فروش</b><span class="xs muted">سامانه کاتب</span></label>
+      <label class="type" style="align-items:flex-start;text-align:right;padding:12px"><input type="radio" name="type" value="rent"{% if p.deal == 'rent' %} checked{% endif %} data-pct="{{ comm_rent }}"><b>اجاره</b><span class="xs muted">سامانه خودنویس</span></label>
+    </div>
+    <div class="grid-auto" style="--min:220px">
+      <div class="field"><label for="k-code" data-code-lbl>کد رهگیری *</label><input id="k-code" class="input ltr" name="code" required minlength="6"></div>
+      <div class="field"><span class="lbl">تاریخ</span><input class="input" value="" disabled data-today></div>
+    </div>
+    <div class="grid-auto" style="--min:220px">
+      <div class="field"><label for="k-amt" data-amt-lbl>مبلغ معامله (تومان) *</label><input id="k-amt" class="input" name="amount" inputmode="numeric" required value="{% if p.deal == 'sale' %}{{ p.price|default:'' }}{% else %}{{ p.deposit|default:'' }}{% endif %}" data-words="#k-amt-w"><span class="help" id="k-amt-w"></span></div>
+      <div class="field" data-rent-only><label for="k-rent">اجاره ماهانه (تومان)</label><input id="k-rent" class="input" name="rent" inputmode="numeric" value="{{ p.rent|default:'' }}" data-words="#k-rent-w"><span class="help" id="k-rent-w"></span></div>
+    </div>
+    <div class="field"><label for="k-pct" data-pct-lbl>کمیسیون از هر طرف (٪)</label><input id="k-pct" class="input" name="pct" inputmode="decimal" style="max-width:160px"><span class="help" data-comm></span></div>
+    <div class="field"><span class="lbl">سهم مشاوران از کمیسیون (جمع ۱۰۰٪)</span>
+      <div class="col gap6" data-shares>
+        <div class="row gap8" data-share><select class="input grow" name="share_member">{% for mm in members %}<option value="{{ mm.pk }}"{% if mm.pk == c.agent_id %} selected{% endif %}>{{ mm.name }}</option>{% endfor %}</select><input class="input" name="share_pct" value="100" inputmode="numeric" style="width:90px"><span class="xs muted" style="width:90px" data-share-amt></span><button type="button" class="btn btn-icon btn-ghost" data-rm aria-label="حذف">{% icon 'x' 16 %}</button></div>
+      </div>
+      <div class="row gap8"><button type="button" class="btn btn-ghost btn-sm" data-add-share>＋ افزودن مشاور</button><span class="grow"></span><b class="small" data-sum></b></div></div>
+  </div>
+  <div class="dlg-b" data-k2 hidden>
+    <div class="note-box warn"><b>با ثبت قرارداد این اثرها اعمال می‌شود</b>
+      <ul style="margin:0;padding-inline-start:18px;font-size:13.5px;line-height:2">
+        <li>پرونده {{ c.code|fa }} به «قرارداد» می‌رود و بسته می‌شود.</li>
+        <li>فایل {{ p.code|fa }} «معامله‌شده» می‌شود.</li>
+        {% if p.ad_status == 'published' or p.ad_status == 'pending' %}<li>آگهی {{ p.ad_id|fa }} در ویوملک خودکار غیرفعال می‌شود.</li>{% endif %}
+        <li>متقاضی {{ d.code|fa }} «معامله‌کرده» می‌شود و از تطبیق‌ها خارج می‌شود.</li>
+        {% if others_open %}<li>{{ others_open|fa }} پرونده باز دیگر روی این فایل با دلیل «معامله با متقاضی دیگر» بسته می‌شود.</li>{% endif %}
+      </ul></div>
+    <div class="facts" data-k-summary></div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-k-back hidden>بازگشت</button><span class="grow"></span><button type="button" class="btn btn-secondary" data-close>انصراف</button><button type="button" class="btn btn-primary" data-k-next>ادامه</button><button class="btn btn-primary" data-k-save hidden>تأیید و ثبت قرارداد</button></div>
+</form></dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  // stage picker: confirmation text reflects direction
+  const sp=document.getElementById('stage-pick');
+  if(sp){const sel=sp.querySelector('select'),cur={{ pos }},cur_l='{{ st.label|escapejs }}';
+    sel.addEventListener('change',()=>{const o=sel.selectedOptions[0];if(!o.value)return;
+      if(o.value==='contract'){sel.value='';openDlg(document.getElementById('dlg-contract'));return}
+      if(o.value==='closed'){sel.value='';openDlg(document.getElementById('dlg-outcome'));return}
+      const back=+o.dataset.i<cur;sp.dataset.confirmTitle=(back?'بازگشت پرونده به «':'انتقال پرونده به «')+o.text+'»';
+      sp.dataset.confirm='مرحله پرونده از «'+cur_l+'» به «'+o.text+'» تغییر می‌کند.'+(back?' این تغییر مرحله را به عقب برمی‌گرداند.':'');
+      sp.dataset.confirmOk=(back?'بازگشت به ':'انتقال به ')+o.text;sp.requestSubmit()});}
+  // contract: two steps, live commission
+  const kf=document.getElementById('kf');if(!kf)return;
+  const q=s=>kf.querySelector(s),n=v=>vmNum(v);
+  const type=()=>q('[name=type]:checked').value;let total=0;
+  function calc(){const sale=type()==='sale',amt=n(q('[name=amount]').value),rent=n(q('[name=rent]').value),pct=parseFloat(vm.toEn(q('[name=pct]').value).replace('٫','.'))||0;
+    const base=sale?amt:rent+amt*0.03,side=Math.round(base*pct/100);total=side*2;
+    q('[data-comm]').textContent=pct?('از هر طرف '+vmMoney(side)+' · کل '+vmMoney(total)+' تومان'+(sale?'':' · اجاره معادل '+vmMoney(base))):'';
+    let sum=0;kf.querySelectorAll('[data-share]').forEach(r=>{const p=n(r.querySelector('[name=share_pct]').value);sum+=p;r.querySelector('[data-share-amt]').textContent=total?vmMoney(Math.round(total*p/100)):''});
+    const s=q('[data-sum]');s.textContent='جمع سهم‌ها: '+vm.fa(sum)+'٪';s.className='small '+(sum===100?'green':'red');return sum}
+  function syncType(){const sale=type()==='sale';q('[data-rent-only]').hidden=sale;q('[data-code-lbl]').textContent='کد رهگیری '+(sale?'کاتب':'خودنویس')+' *';
+    q('[data-amt-lbl]').textContent=sale?'مبلغ معامله (تومان) *':'ودیعه (تومان) *';q('[data-pct-lbl]').textContent=sale?'کمیسیون از هر طرف (٪ مبلغ معامله)':'کمیسیون از هر طرف (٪ اجاره معادل ماهانه)';
+    q('[name=pct]').value=String(q('[name=type]:checked').dataset.pct).replace('.','٫');calc()}
+  kf.querySelectorAll('[name=type]').forEach(r=>r.onchange=syncType);kf.addEventListener('input',calc);syncType();
+  q('[data-today]').value=Jalali.label(new Date());
+  q('[data-add-share]').onclick=()=>{const r=kf.querySelector('[data-share]').cloneNode(true);r.querySelector('[name=share_pct]').value='0';q('[data-shares]').append(r);calc()};
+  kf.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b&&kf.querySelectorAll('[data-share]').length>1){b.closest('[data-share]').remove();calc()}});
+  q('[data-k-next]').onclick=()=>{const errs=[];if(q('[name=code]').value.trim().length<6)errs.push('کد رهگیری معتبر (حداقل ۶ نویسه) وارد کنید');if(!n(q('[name=amount]').value))errs.push('مبلغ را وارد کنید');
+    if(!(parseFloat(vm.toEn(q('[name=pct]').value).replace('٫','.'))>0))errs.push('درصد کمیسیون را وارد کنید');if(calc()!==100)errs.push('جمع سهم مشاوران باید ۱۰۰٪ باشد');
+    if(errs.length){toast(errs.join(' · '),{tone:'err'});return}
+    const sale=type()==='sale';q('[data-k-summary]').innerHTML='<span>سامانه</span><span>'+(sale?'کاتب':'خودنویس')+'</span><span>کد رهگیری</span><span class="ltr">'+vm.esc(q('[name=code]').value)+'</span><span>'+(sale?'مبلغ':'ودیعه')+'</span><span>'+vmMoney(n(q('[name=amount]').value))+' تومان</span><span>کمیسیون کل</span><span><b>'+vmMoney(total)+' تومان</b></span>';
+    q('[data-k1]').hidden=true;q('[data-k2]').hidden=false;q('[data-k-next]').hidden=true;q('[data-k-save]').hidden=false;q('[data-k-back]').hidden=false};
+  q('[data-k-back]').onclick=()=>{q('[data-k1]').hidden=false;q('[data-k2]').hidden=true;q('[data-k-next]').hidden=false;q('[data-k-save]').hidden=true;q('[data-k-back]').hidden=true};
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,94 @@
+/* Network page styles. */
+
+.nw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+  gap: 12px;
+}
+
+.nw-card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 4px;
+  border: 0;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow .15s,transform .15s;
+}
+
+.nw-card:hover {
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.nw-img {
+  position: relative;
+  height: 160px;
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-neutral-200);
+  color: var(--color-neutral-600);
+}
+
+.nw-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nw-img .deal-tag {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+}
+
+.nw-b {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 4px 4px;
+}
+
+.nw-b b {
+  font-size: 16px;
+  color: var(--color-accent);
+}
+
+.nw-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-divider);
+  font-size: 12px;
+  color: var(--color-neutral-700);
+}
+
+.nw-req {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--r-md);
+}
+
+.nw-terms {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: 14px;
+  line-height: 1.9;
+}

@@ -1,0 +1,29 @@
+/* Chart component. */
+
+.bars {
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px;
+  border: 0;
+  background: var(--color-neutral-100);
+  border-radius: var(--r-md);
+}
+
+.bars>div {
+  flex: 1;
+  max-width: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bars i {
+  width: 100%;
+  background: var(--color-accent);
+  border-radius: 6px 6px 0 0;
+}

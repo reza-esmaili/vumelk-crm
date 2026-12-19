@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}متقاضیان · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>متقاضیان</h1><span class="sub">خواسته خریداران و مستأجران · تطبیق زنده با فایل‌های ملک</span></div>
+    <a class="btn btn-primary" href="/demands/new/">{% icon 'plus' %} فایل متقاضی</a></div>
+  <section class="card">
+    <form method="get" class="row wrap gap8" style="padding:10px 12px;border-bottom:1px solid var(--color-divider)">
+      <div class="seg"><a href="{% qs deal='all' %}" class="{% if deal == 'all' %}on{% endif %}">همه</a><a href="{% qs deal='sale' %}" class="{% if deal == 'sale' %}on{% endif %}">خرید</a><a href="{% qs deal='rent' %}" class="{% if deal == 'rent' %}on{% endif %}">اجاره</a></div>
+      <div class="seg"><a href="{% qs status='active' %}" class="{% if status == 'active' %}on{% endif %}">فعال</a><a href="{% qs status='done' %}" class="{% if status == 'done' %}on{% endif %}">معامله‌کرده</a><a href="{% qs status='all' %}" class="{% if status == 'all' %}on{% endif %}">همه</a></div>
+      <span class="grow"></span><input type="hidden" name="deal" value="{{ deal }}"><input type="hidden" name="status" value="{{ status }}">
+      <input class="input" name="q" value="{{ q }}" placeholder="جستجوی نام یا موبایل" style="width:220px;max-width:100%;height:38px">
+    </form>
+    <div class="tbl-wrap"><table class="tbl cards">
+      <thead><tr><th>متقاضی</th><th>نوع</th><th>منطقه</th><th>بودجه</th><th>متراژ / خواب</th><th style="text-align:center">منطبق</th><th>بهترین</th><th>مشاور</th><th>وضعیت</th></tr></thead>
+      <tbody>{% for r in rows %}<tr class="link" data-href="/demands/{{ r.d.pk }}/">
+        <td><b>{{ r.d.contact.name }}</b><span class="xs muted" style="display:block">{{ r.d.code|fa }}</span></td>
+        <td data-l="نوع"><span class="deal {{ r.d.deal }}" style="width:auto;height:auto;padding:2px 10px;display:inline-grid">{% if r.d.deal == 'sale' %}خرید{% else %}اجاره{% endif %}</span></td>
+        <td data-l="منطقه" class="small">{{ r.regions|default:"—" }}</td>
+        <td data-l="بودجه" class="small nowrap">{{ r.budget }}</td>
+        <td data-l="متراژ" class="small nowrap">{{ r.d.size_min|fa }}–{{ r.d.size_max|fa }} متر · {{ r.d.rooms_min|fa }}+ خواب</td>
+        <td data-l="منطبق" style="text-align:center">{% if r.matches %}<span class="pill acc">{{ r.matches|fa }}</span>{% else %}—{% endif %}</td>
+        <td data-l="بهترین">{% if r.top is not None %}<b class="{% if r.top >= 75 %}green{% elif r.top >= 50 %}amber{% endif %}">{{ r.top|fa }}٪</b>{% else %}—{% endif %}</td>
+        <td data-l="مشاور" class="small">{{ r.d.agent.name }}</td>
+        <td>{% if r.d.status == 'active' %}{% badge "فعال" "green" %}{% elif r.d.status == 'done' %}{% badge "معامله‌کرده" "dark" %}{% else %}{% badge "غیرفعال" "neutral" %}{% endif %}</td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% if not rows %}{% include "components/empty_state.html" with icon="target" title="متقاضی‌ای در این فهرست نیست" text="خواسته خریدار یا مستأجر را ثبت کنید تا فایل‌های منطبق خودکار پیدا شوند." action_url="/demands/new/" action_label="فایل متقاضی" action_style="primary" action_icon="plus" only %}{% endif %}
+  </section>
+</div>
+{% endblock %}

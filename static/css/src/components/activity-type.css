@@ -1,0 +1,46 @@
+/* Activity type component. */
+
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(96px,1fr));
+  gap: 8px;
+}
+
+.type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 1.5px solid var(--color-divider);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  font-size: 12.5px;
+  text-align: center;
+  background: #fff;
+  position: relative;
+}
+
+.type input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.type .tile {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+}
+
+.type:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-100);
+  font-weight: 700;
+}
+
+.type:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

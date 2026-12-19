@@ -1,0 +1,120 @@
+/* Kanban component. */
+
+.board {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  align-items: flex-start;
+}
+
+.kcol {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  background: #eceeef;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  max-height: calc(100vh - 260px);
+  min-height: 200px;
+  transition: background .15s,border-color .15s;
+}
+
+.kcol.over {
+  background: var(--color-accent-100);
+  border-color: var(--color-accent);
+}
+
+.kcol-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 10px;
+  border-radius: var(--r) var(--r) 0 0;
+}
+
+.kcol-h::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--solid,var(--color-neutral-500));
+}
+
+.kcol-h b {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.kcol-b {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  box-shadow: 0 1px 3px rgb(0 0 0/.04);
+  cursor: grab;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.kcard:hover {
+  border-color: var(--color-accent-300);
+  color: var(--color-text);
+}
+
+.kcard.drag {
+  opacity: .5;
+}
+
+.kcard .nx {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  background: var(--color-accent-100);
+  color: var(--color-accent-900);
+}
+
+.kcard .nx.bad {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.kempty {
+  padding: 20px 8px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--color-neutral-600);
+  border: 1px dashed var(--color-neutral-400);
+  border-radius: var(--r-sm);
+}
+
+@media (max-width:767px) {
+  .kcol {
+    flex-basis: 84vw;
+  }
+  .board.tabs-m .kcol {
+    display: none;
+  }
+  .board.tabs-m .kcol.on {
+    display: flex;
+    flex-basis: 100%;
+    max-height: none;
+  }
+}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}پنل ویوملک (دمو) · تکمیل آگهی{% endblock %}
+{% block body %}
+<div class="login">
+  <form class="login-box" method="post">{% csrf_token %}<input type="hidden" name="t" value="{{ t }}">
+    <img src="{% static 'img/vumelk-logo.svg' %}" alt="VUMELK">
+    <div class="note-box warn small"><b>شبیه‌ساز پنل ویوملک</b><span>در حالت دمو، این صفحه به‌جای پنل واقعی ویوملک نمایش داده می‌شود. در حالت واقعی، کاربر با همین حساب ({{ member.name }}) وارد پنل ویوملک می‌شود و آگهی را آنجا تکمیل و پرداخت می‌کند.</span></div>
+    <div><h1 style="font-size:19px">{{ p.title }}</h1><p class="muted small" style="margin-top:4px">آگهی {{ p.ad_id|fa }} · پیش‌نویس ارسال‌شده از CRM ({{ p.code|fa }})</p></div>
+    {% if p.ad_status == "draft" %}
+    <div class="row" style="justify-content:space-between"><span class="muted">هزینه درج آگهی</span><b>{{ fee|fanum }} تومان</b></div>
+    <button class="btn btn-primary btn-lg">پرداخت از کیف پول و ارسال برای تأیید</button>
+    {% else %}
+    <div class="note-box ok small">این آگهی قبلاً تکمیل شده است.</div>
+    {% endif %}
+    <a class="btn btn-ghost" href="/files/{{ p.pk }}/?tab=ad">بازگشت به CRM بدون پرداخت</a>
+  </form>
+</div>
+{% endblock %}

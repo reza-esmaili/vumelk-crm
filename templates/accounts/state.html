@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ title }} · CRM ویوملک{% endblock %}
+{% block body %}
+<div class="login">
+  <div class="login-box">
+    <img src="{% static 'img/vumelk-logo.svg' %}" alt="VUMELK">
+    <span class="tile xl" style="background:var(--color-neutral-200);color:var(--color-neutral-800)">{% if kind == "expired" %}{% icon 'clock' 24 %}{% else %}{% icon 'lock' 24 %}{% endif %}</span>
+    <div><h1 style="font-size:21px">{{ title }}</h1><p class="muted" style="margin-top:6px;font-size:13.5px;text-wrap:pretty">{{ msg }}</p></div>
+    <a class="btn btn-primary btn-lg" href="/accounts/login/">ورود با حساب ویوملک</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+/* Headings and paragraphs. */
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 24px;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+@media (max-width:767px) {
+  h1,
+  .page-h h1 {
+    font-size: 20px;
+  }
+}

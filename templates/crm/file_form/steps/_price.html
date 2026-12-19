@@ -1,0 +1,19 @@
+<section class="card pf-pane" data-pane="3">
+  {% include "components/form/step_header.html" with title="قیمت" step=4 only %}
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="قیمت اعلامی" hint="قیمت به تومان؛ نمایش حروفی و قیمت متری خودکار است" vis="public" only %}
+    <div data-deal="sale" class="pf-cols">
+      {% include "components/form/affix_input.html" with id="price" name="price" label="قیمت اعلامی" unit="تومان" value=d.price words=True per="#size" error=errors.price required=True only %}
+      {% include "components/form/affix_input.html" with id="fprice" name="floor_price" label="کف قیمت قابل مذاکره" unit="تومان" value=d.floor_price words=True error=errors.floor_price private=True only %}
+      <label class="check"><input type="checkbox" name="swap" value="1"{% if d.swap %} checked{% endif %}> قابل معاوضه</label>
+    </div>
+    <div data-deal="rent" class="pf-cols">
+      {% include "components/form/affix_input.html" with id="deposit" name="deposit" label="ودیعه" unit="تومان" value=d.deposit words=True error=errors.deposit required=True only %}
+      {% include "components/form/affix_input.html" with id="rent" name="rent" label="اجاره ماهانه" unit="تومان" value=d.rent words=True only %}
+    </div>
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="توضیح قیمت" hint="شرایط مذاکره، تخفیف نقدی و…" vis="private" only %}
+    <div class="field"><label for="pnote" class="sr">توضیح قیمت</label><input id="pnote" class="input" name="pnote" value="{{ d.pnote }}" placeholder="مثلاً مالک برای نقد تخفیف می‌دهد"></div>
+  </div>
+</section>

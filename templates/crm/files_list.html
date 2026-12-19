@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block head %}{% if neshan %}{% include "partials/neshan_css.html" %}{% endif %}{% endblock %}
+{% block title %}فایل‌های ملک · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" id="files-main" data-swap data-swap-part>
+  <div class="page-h" style="align-items:center">
+    <h1 class="grow" style="white-space:nowrap">فایل‌های ملک <span style="font-size:14px;font-weight:400" class="muted">{{ items|length|fa }}</span></h1>
+    <div class="seg" role="group" aria-label="نوع نمایش" data-swap-off style="background:#fff;border:1px solid var(--color-neutral-300)">
+      <a href="{% qs view='table' %}" class="{% if view == 'table' %}on{% endif %}">جدول</a><a href="{% qs view='card' %}" class="{% if view == 'card' %}on{% endif %}">کارت</a><a href="{% qs view='map' %}" class="{% if view == 'map' %}on{% endif %}">نقشه</a>
+    </div>
+    {% if perm.export == "yes" %}<button class="btn btn-ghost" data-open="#dlg-export" title="با کد تأیید">{% icon 'download' %} خروجی اکسل</button>{% endif %}
+    {% if perm.files_edit != "none" %}<a class="btn btn-primary" href="/files/new/">{% icon 'plus' %} فایل ملک</a>{% endif %}
+  </div>
+
+  {% if coop_pending or hidden_personal %}<div class="note-box small row wrap gap8" style="flex-direction:row;align-items:center">{% icon 'lock' 16 %}
+    <span class="grow">{% if hidden_personal %}{{ hidden_personal|fa }} فایل شخصی همکاران در آژانس هست که فقط برای خودشان قابل مشاهده است؛ در تطبیق متقاضیان به‌صورت ناشناس نمایش داده می‌شوند.{% endif %}
+      {% if coop_pending %}<b>{{ coop_pending|fa }} درخواست همکاری روی فایل‌های شخصی شما منتظر پاسخ است.</b>{% endif %}</span>
+    <a class="btn btn-secondary btn-sm" href="/coop/">درخواست‌های همکاری</a></div>{% endif %}
+
+  <details class="card sh" id="filters" open style="overflow:visible">
+    <summary class="only-t btn btn-secondary btn-block" style="list-style:none;margin:0;border-radius:var(--r)">فیلترها{% if has_filter %} <span class="pill acc">●</span>{% endif %} · <b>{{ items|length|fa }}</b> فایل</summary>
+    <form method="get" class="col gap12" style="padding:16px" id="ff">
+      <input type="hidden" name="view" value="{{ view }}">
+      {% include "partials/loc_filter.html" %}
+      <div style="height:1px;background:var(--color-divider)"></div>
+      <div class="grid-auto" style="--min:150px">
+        <label class="field"><span class="lbl">نوع معامله</span><select class="input" name="deal" data-autosubmit>{% for k, l in o.deal %}<option value="{{ k }}"{% if f.deal == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label class="field"><span class="lbl">قیمت / ودیعه</span><select class="input" name="price" data-autosubmit>{% for k, l in o.price %}<option value="{{ k }}"{% if f.price == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label class="field"><span class="lbl">متراژ</span><select class="input" name="size" data-autosubmit>{% for k, l in o.size %}<option value="{{ k }}"{% if f.size == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label class="field"><span class="lbl">خواب</span><select class="input" name="rooms" data-autosubmit>{% for k, l in o.rooms %}<option value="{{ k }}"{% if f.rooms == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label class="field"><span class="lbl">وضعیت فایل</span><select class="input" name="status" data-autosubmit>{% for k, l in o.status %}<option value="{{ k }}"{% if f.status == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label class="field"><span class="lbl">وضعیت آگهی</span><select class="input" name="ad" data-autosubmit>{% for k, l in o.ad %}<option value="{{ k }}"{% if f.ad == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        {% if perm.files == "all" %}<label class="field"><span class="lbl">مشاور مسئول</span><select class="input" name="agent" data-autosubmit><option value="all">همه</option>{% for a in agents %}<option value="{{ a.pk }}"{% if f.agent == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select></label>{% endif %}
+      </div>
+      <div class="row wrap gap8"><span class="small"><b>{{ items|length|fa }}</b> فایل</span>{% if f.needs %}<input type="hidden" name="needs" value="1"><span class="badge t-red">نیازمند تکمیل</span>{% endif %}<span class="grow"></span>
+        {% if has_filter %}<a class="btn btn-ghost btn-sm" href="?view={{ view }}">پاک کردن همه فیلترها</a>{% endif %}
+        <label class="row gap8 small muted">مرتب‌سازی<select class="input" name="sort" data-autosubmit style="width:auto;height:36px;font-size:12.5px">{% for k, l in o.sort %}<option value="{{ k }}"{% if f.sort == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
+    </form>
+  </details>
+
+  {% if not items and not place_map %}
+  {% include "components/empty_state.html" with title="فایلی با این فیلترها نیست" text="فیلترها را تغییر دهید یا فایل جدید ثبت کنید." dashed=True action_url="/files/new/" action_label="فایل ملک" action_style="primary" action_icon="plus" only %}
+  {% elif view == "card" %}
+  <div class="grid-auto" style="--min:280px">
+    {% for p in items %}
+    <div class="card sh col">
+      <a href="/files/{{ p.pk }}/" style="height:120px;display:block;position:relative;background:{% if p.deal == 'rent' %}oklch(0.93 0.04 245){% else %}var(--color-accent-200){% endif %};text-decoration:none">
+        {% with ph=p.photos.first %}{% if ph %}<img src="{{ ph.image.url }}" alt="" style="width:100%;height:100%;object-fit:cover">{% endif %}{% endwith %}
+        <span class="row gap4" style="position:absolute;top:8px;right:8px">{% badge p.get_status_display p.status_tone %}{% badge p.get_ad_status_display p.ad_tone %}</span></a>
+      <a href="/files/{{ p.pk }}/" style="padding:10px 12px 6px;text-decoration:none;color:var(--color-text)"><span class="xs muted" style="display:block">{{ p.code|fa }} · {{ p.agent.name }}</span><b style="display:block;font-size:14px">{{ p.title }}</b>
+        <span style="display:block;font-size:13px">{% if p.deal == 'sale' %}{{ p.price|money }}{% else %}ودیعه {{ p.deposit|money }} · اجاره {{ p.rent|money }}{% endif %}</span>
+        <span class="xs muted" style="display:block">{{ p.size|fa }} متر · {{ p.rooms|fa }} خواب · منطبق {{ p.match_n|fa }}</span></a>
+      <div class="row gap6" style="padding:6px 12px 12px"><span class="grow xs muted">{{ p.owner.name|default:"—" }}</span>{% if p.owner %}<form method="post" action="/files/{{ p.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-secondary btn-sm">{% icon 'phone' 16 %} تماس با مالک</button></form>{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif view == "map" %}
+  <div class="col gap8">
+    {% if neshan %}<div class="nfmap" id="nfmap" hidden></div>
+    <div class="row wrap gap12 xs muted" id="nfmap-legend" hidden><span class="row gap4"><i class="dot" style="background:var(--color-accent-800)"></i>فروش</span><span class="row gap4"><i class="dot" style="background:oklch(0.55 0.13 250)"></i>اجاره</span>
+      <span class="grow"></span><span>{{ pins|length|fa }} فایل روی نقشه{% if approx_n %} · {{ approx_n|fa }} با موقعیت تقریبی{% endif %}{% if unplaced %} · {{ unplaced|fa }} بدون موقعیت{% endif %}</span></div>{% endif %}
+    <div class="map" id="fmap"><span class="cap">نقشه شماتیک · موقعیت‌ها تقریبی</span>
+      {% for p in items %}{% if p.x is not None %}<button class="pin{% if p.deal == 'rent' %} rent{% endif %}" style="left:{{ p.x }}%;top:{{ p.y }}%" data-pin="{{ forloop.counter0 }}" aria-label="{{ p.title }}">{% if p.deal == 'sale' %}{{ p.price|money }}{% else %}{{ p.rent|money }}{% endif %}</button>{% endif %}{% endfor %}
+    </div>
+    {% for p in items %}<div class="card row wrap gap12" data-pin-card="{{ forloop.counter0 }}" hidden style="padding:12px"><span class="grow" style="min-width:200px"><b>{{ p.code|fa }} · {{ p.title }}</b><span class="small" style="display:block">{% if p.deal == 'sale' %}{{ p.price|money }}{% else %}ودیعه {{ p.deposit|money }} · اجاره {{ p.rent|money }}{% endif %} · {{ p.size|fa }} متر · {{ p.rooms|fa }} خواب</span></span><a class="btn btn-primary" href="/files/{{ p.pk }}/">مشاهده فایل</a></div>{% endfor %}
+  </div>
+  {% else %}
+  <div class="ftbl-wrap">
+    <table class="ftbl">
+      <thead><tr>
+        <th>ملک</th>
+        <th aria-sort="{% if f.sort == 'price_asc' %}ascending{% elif f.sort == 'price_desc' %}descending{% else %}none{% endif %}"><a href="{% if f.sort == 'price_desc' %}{% qs sort='price_asc' %}{% else %}{% qs sort='price_desc' %}{% endif %}">قیمت<span class="ar">{% if f.sort == 'price_asc' %}↑{% elif f.sort == 'price_desc' %}↓{% else %}↕{% endif %}</span></a></th>
+        <th aria-sort="{% if f.sort == 'size' %}descending{% else %}none{% endif %}"><a href="{% qs sort='size' %}">مشخصات<span class="ar">{% if f.sort == 'size' %}↓{% else %}↕{% endif %}</span></a></th>
+        <th>وضعیت</th>
+        <th class="c" title="متقاضیان فعال با امتیاز ۵۰٪ به بالا">منطبق</th>
+        <th>مسئول</th>
+        <th aria-sort="{% if f.sort == 'updated' %}descending{% else %}none{% endif %}"><a href="{% qs sort='updated' %}">به‌روزرسانی<span class="ar">{% if f.sort == 'updated' %}↓{% else %}↕{% endif %}</span></a></th>
+        <th><span class="sr">عملیات</span></th>
+      </tr></thead>
+      <tbody>
+      {% for p in items %}
+      <tr class="link" data-href="/files/{{ p.pk }}/">
+        <td class="f-main"><div class="f-id">
+          {% with ph=p.photos.all.0 %}<span class="f-pic {{ p.deal }}">{% if ph %}<img src="{{ ph.image.url }}" alt="" loading="lazy">{% else %}{% icon 'home' 18 %}{% endif %}</span>{% endwith %}
+          <span class="f-txt"><a class="f-title" href="/files/{{ p.pk }}/">{{ p.title }}</a>
+            <span class="f-sub"><span class="deal-tag {{ p.deal }}">{{ p.get_deal_display }}</span>{{ p.code|fa }}{% if p.owner %} · {{ p.owner.name }}{% endif %}</span>
+            {% if p.needs_completion %}<span class="f-warn">نیازمند تکمیل</span>{% endif %}</span></div></td>
+        <td class="f-price"><b>{% if p.deal == 'sale' %}{% if p.price %}{{ p.price|money }}{% else %}توافقی{% endif %}{% else %}{{ p.deposit|money }}{% endif %}</b>
+          <span>{% if p.deal == 'sale' %}{% if p.price_per_meter %}هر متر {{ p.price_per_meter|money }}{% endif %}{% else %}اجاره {{ p.rent|money }}{% endif %}</span></td>
+        <td class="f-spec">{{ p.size|fa }} متر<i>·</i>{{ p.rooms|fa }} خواب</td>
+        <td class="f-state">{% badge p.get_status_display p.status_tone %}<span class="f-ad">آگهی: <b class="t-{{ p.ad_tone }}">{{ p.get_ad_status_display }}</b>{% if p.views %} · {{ p.views|fanum }} بازدید{% endif %}</span></td>
+        <td class="f-match c">{% if p.match_n %}<span class="pill acc" title="{{ p.match_n|fa }} متقاضی منطبق">{{ p.match_n|fa }}</span>{% else %}<span class="f-none">—</span>{% endif %}<span class="f-lbl">متقاضی منطبق</span></td>
+        <td class="f-agent">{{ p.agent.name }}</td>
+        <td class="f-time{% if p.stale %} old{% endif %}"{% if p.stale %} title="بیش از یک ماه به‌روز نشده"{% endif %}>{{ p.updated_at|rel }}</td>
+        <td class="f-act">{% if p.owner %}<form method="post" action="/files/{{ p.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-icon btn-ghost" aria-label="تماس با مالک" title="تماس با مالک">{% icon 'phone' %}</button></form>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="ftbl-foot"><span>{{ items|length|fa }} فایل</span></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block modals %}
+<div id="files-modals" data-swap-part>
+{% if perm.export == "yes" %}
+<dialog class="dlg" id="dlg-export" style="--w:440px"><form method="post" action="/files/export/{% qs %}">{% csrf_token %}
+  <div class="dlg-h"><h2>خروجی اکسل فایل‌ها<span class="sub">شماره مالک‌ها پوشیده می‌ماند · در سوابق دسترسی ثبت می‌شود</span></h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">
+    <button type="button" class="btn btn-secondary" data-export-otp="#exp-hint">ارسال کد تأیید پیامکی</button>
+    <div class="note-box ok small" id="exp-hint" hidden></div>
+    <div class="field"><label for="exp-code">کد تأیید</label><input id="exp-code" class="input ltr otp" name="code" inputmode="numeric" maxlength="5" required></div>
+    <div class="field"><label for="exp-r">دلیل خروجی</label><input id="exp-r" class="input" name="reason" value="گزارش ماهانه"></div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">{% icon 'download' %} دریافت CSV</button></div>
+</form></dialog>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{% include "partials/loc_filter_js.html" %}
+{% if neshan %}{% include "partials/neshan_js.html" %}{{ neshan|json_script:"neshan-cfg" }}{{ pins|json_script:"map-pins" }}{{ shape_query|json_script:"map-place" }}{% endif %}
+<script>
+(function(){
+  const box=document.getElementById('nfmap');if(!box||!window.L)return;
+  const cfg=JSON.parse(document.getElementById('neshan-cfg').textContent),pins=JSON.parse(document.getElementById('map-pins').textContent),esc=vm.esc;
+  vm.fileMap(box,pins,cfg,{place:JSON.parse(document.getElementById('map-place').textContent),ready(){document.getElementById('fmap').hidden=true;document.getElementById('nfmap-legend').hidden=false}});
+})();
+</script>
+<script>
+(function(){
+  const d=document.getElementById('filters'); if(d&&!vm.filtersSet&&window.innerWidth<1200&&!location.search.includes('open=1'))d.open=false; vm.filtersSet=true;
+  document.querySelectorAll('[data-pin]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-pin]').forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('[data-pin-card]').forEach(c=>c.hidden=c.dataset.pinCard!==b.dataset.pin)}));
+})();
+</script>
+{% endblock %}

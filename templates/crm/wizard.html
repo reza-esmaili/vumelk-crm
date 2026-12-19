@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}ویزارد شروع · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:760px">
+  <div class="page-h"><div class="ttl"><h1>شروع کار با CRM</h1><span class="sub">سه قدم تا آماده شدن آژانس {{ agency.name }}</span></div></div>
+  <section class="card card-b col gap12">
+    <div class="row gap8"><span class="stepno">۱</span><h2 class="grow" style="font-size:16px">وارد کردن فایل‌های قبلی از اکسل</h2></div>
+    <p class="small muted">فایل CSV با ستون‌های: نام، موبایل، منطقه، نوع معامله، متراژ، خواب، قیمت. مخاطبان با شماره تکراری ادغام می‌شوند و فایل‌ها «نیازمند تکمیل» ثبت می‌شوند.</p>
+    <form method="post" enctype="multipart/form-data" class="row wrap gap8">{% csrf_token %}<input type="hidden" name="action" value="import"><input type="file" name="csv" accept=".csv,text/csv" class="input grow" required><button class="btn btn-primary">وارد کردن</button><a class="btn btn-ghost" href="/wizard/sample.csv">دریافت نمونه CSV</a></form>
+    {% if result %}<div class="note-box ok small">{% icon 'check' 16 %} {{ result }}</div>{% endif %}
+  </section>
+  <section class="card card-b col gap12">
+    <div class="row gap8"><span class="stepno">۲</span><h2 class="grow" style="font-size:16px">دعوت مشاوران</h2>{% if invited %}<span class="badge plain t-green">{{ invited|fa }} عضو</span>{% endif %}</div>
+    <p class="small muted">مشاوران و منشی را با شماره موبایل حساب ویوملکشان دعوت کنید.</p>
+    <div><a class="btn btn-secondary" href="/settings/members/?invite=1">{% icon 'users' 16 %} دعوت عضو</a></div>
+  </section>
+  <section class="card card-b col gap12">
+    <div class="row gap8"><span class="stepno">۳</span><h2 class="grow" style="font-size:16px">اتصال پروفایل ویوملک</h2>{% if agency.vumelk_connected %}<span class="badge plain t-green">{% icon 'check' 13 %} متصل</span>{% endif %}</div>
+    <p class="small muted">آگهی‌هایی که مستقیم در vumelk.ir ثبت شده‌اند به‌صورت فایل «نیازمند تکمیل» وارد CRM می‌شوند و سرنخ‌های آگهی‌ها خودکار به بخش سرنخ‌ها می‌آیند.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="connect"><button class="btn btn-primary">{% if agency.vumelk_connected %}همگام‌سازی دوباره آگهی‌ها{% else %}اتصال به ویوملک{% endif %}</button></form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+/* Alert component. */
+
+.note-box {
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--color-divider);
+}
+
+.note-box.err {
+  border-color: #f6c4c6;
+  background: var(--red-bg);
+}
+
+.note-box.err b {
+  color: var(--red);
+}
+
+.note-box.warn {
+  border-color: #f7ddaa;
+  background: var(--amber-bg);
+}
+
+.note-box.warn b {
+  color: var(--amber);
+}
+
+.note-box.info {
+  border-color: #c9d8fb;
+  background: var(--info-bg);
+}
+
+.note-box.info b {
+  color: var(--info);
+}
+
+.note-box.ok {
+  border-color: var(--color-accent-300);
+  background: var(--color-accent-100);
+}
+
+.private {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--color-neutral-100);
+  border-radius: var(--r-md);
+  font-size: 14px;
+}
+
+.alert-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid #f6c4c6;
+  background: var(--red-bg);
+}

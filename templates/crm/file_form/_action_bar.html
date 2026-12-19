@@ -1,0 +1,9 @@
+{# Sticky actions under the current step; the page script shows the right ones. Back sits on the right, forward on the left (RTL). #}
+<div class="pf-bar">
+  <button type="button" class="btn btn-soft btn-lg" data-prev>{% icon 'chevR' 18 %} مرحله قبل</button>
+  <button type="button" class="btn btn-primary btn-lg" data-next>ادامه {% icon 'chevL' 18 %}</button>
+  <button class="btn btn-primary btn-lg" name="publish" value="1" data-publish>ذخیره و انتشار در ویوملک</button>
+  <button class="btn btn-primary btn-lg" name="save" value="private" data-save-last hidden>ذخیره فایل</button>
+  <span class="grow"></span>
+  <span class="xs muted hide-m">فیلدهای ستاره‌دار الزامی هستند</span>
+</div>

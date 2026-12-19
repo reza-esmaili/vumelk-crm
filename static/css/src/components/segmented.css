@@ -1,0 +1,88 @@
+/* Segmented component. */
+
+.seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  background: var(--color-neutral-100);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.seg>* {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-neutral-700);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.seg>*:hover {
+  color: var(--color-text);
+}
+
+.seg>.on {
+  background: var(--surface);
+  color: var(--color-accent);
+  box-shadow: 0 1px 4px rgb(0 0 0/.06);
+  font-weight: 600;
+}
+
+.seg.solid>.on {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.seg>label {
+  position: relative;
+}
+
+.seg>label input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.seg>label:has(input:checked) {
+  background: var(--surface);
+  color: var(--color-accent);
+  box-shadow: 0 1px 4px rgb(0 0 0/.06);
+  font-weight: 600;
+}
+
+.seg>label:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.seg .n {
+  min-width: 18px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--color-neutral-500);
+  text-align: center;
+  font-weight: 500;
+}
+
+.seg>.on .n,
+.seg>label:has(input:checked) .n {
+  color: var(--color-accent);
+}
+
+@media (pointer:coarse) {
+  .seg>* {
+    min-height: 40px;
+  }
+}

@@ -1,0 +1,18 @@
+# systemd unit for running the STT service without Docker.
+# Install: see README.md. Listens on localhost only.
+[Unit]
+Description=vumelk CRM speech-to-text (Nava)
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/opt/vumelk-stt
+EnvironmentFile=/opt/vumelk-stt/.env
+ExecStart=/opt/vumelk-stt/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8008 --workers 1
+Restart=always
+RestartSec=5
+# The model needs ~2 GB RAM; keep the rest of the server safe.
+MemoryMax=4G
+
+[Install]
+WantedBy=multi-user.target

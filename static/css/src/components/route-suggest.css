@@ -1,0 +1,35 @@
+/* Route suggest component. */
+
+[data-route] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+[data-route][aria-busy=true] {
+  opacity: .6;
+}
+
+.route-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  text-align: right;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.route-opt:hover {
+  border-color: var(--color-accent-300);
+}
+
+.route-opt.on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-100);
+}

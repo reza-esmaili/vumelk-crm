@@ -1,0 +1,25 @@
+/* Breakpoint visibility helpers (only-m, only-t, hide-m, hide-t). Loaded last so they win. */
+
+@media (max-width:1199px) {
+  .hide-t {
+    display: none!important;
+  }
+}
+
+@media (max-width:767px) {
+  .hide-m {
+    display: none!important;
+  }
+}
+
+@media (min-width:768px) {
+  .only-m {
+    display: none!important;
+  }
+}
+
+@media (min-width:1200px) {
+  .only-t {
+    display: none!important;
+  }
+}

@@ -1,0 +1,13 @@
+/* Facts component. */
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 16px;
+  font-size: 14px;
+  align-content: start;
+}
+
+.facts>span:nth-child(odd) {
+  color: var(--color-neutral-700);
+}

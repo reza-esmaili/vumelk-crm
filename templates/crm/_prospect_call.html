@@ -1,0 +1,14 @@
+{% comment %} Fields of a call result, used by «نتیجه تماس» and by the second step of «افزودن آگهی».
+   pfx keeps the ids apart when both dialogs are on the page. {% endcomment %}
+<div class="field"><span class="lbl">مالک چه گفت؟</span>
+  <div class="chips pr-outcomes">{% for k, l in outcomes %}<label class="chip"><input type="radio" name="status" value="{{ k }}"{% if forloop.first %} checked{% endif %}>{{ l }}</label>{% endfor %}</div></div>
+<div class="field"><label for="{{ pfx }}-m">شماره مالک <span class="muted">(اگر در آگهی نبود)</span></label><input id="{{ pfx }}-m" class="input ltr" name="mobile" inputmode="numeric" maxlength="11" placeholder="09…"></div>
+<div class="field"><label for="{{ pfx }}-n">یادداشت</label><textarea id="{{ pfx }}-n" class="input" name="note" rows="2" placeholder="مثلاً قیمت را کمی پایین‌تر هم قبول دارد"></textarea></div>
+<div class="grid-auto pr-callback" style="--min:260px;--gap:16px;align-items:start" data-callback hidden>
+  <div class="col gap8"><span class="lbl">تاریخ تماس دوباره</span><input type="hidden" name="date" id="{{ pfx }}-date" value="">
+    <div class="jcal" data-jcal data-input="#{{ pfx }}-date" data-min="today"></div></div>
+  <div class="col gap8"><span class="lbl">ساعت</span>
+    <div class="row gap8"><select class="input" name="hour" aria-label="ساعت">{% for h in 8|upto:21 %}<option value="{{ h }}"{% if h == 11 %} selected{% endif %}>{{ h|two }}</option>{% endfor %}</select><b>:</b>
+      <select class="input" name="minute" aria-label="دقیقه"><option value="00">۰۰</option><option value="30">۳۰</option></select></div>
+    <span class="xs muted">یک تماس در تقویم شما ثبت می‌شود.</span></div>
+</div>

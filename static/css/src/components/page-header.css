@@ -1,0 +1,43 @@
+/* Page header component. */
+
+.page-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-h .ttl {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.page-h h1 {
+  font-size: 24px;
+  line-height: 1.5;
+}
+
+.page-h .sub {
+  font-size: 14px;
+  color: var(--color-neutral-700);
+}
+
+.crumbs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--color-neutral-700);
+}
+
+.crumbs a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.crumbs a:hover {
+  color: var(--color-accent);
+}

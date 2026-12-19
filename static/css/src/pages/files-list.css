@@ -1,0 +1,360 @@
+/* Files list page styles. */
+
+.ftbl-wrap {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--r);
+  box-shadow: none;
+  overflow: clip;
+  padding: 8px 12px;
+}
+
+.ftbl {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.ftbl th {
+  position: sticky;
+  top: var(--hdr);
+  z-index: 2;
+  padding: 10px 16px;
+  background: var(--color-neutral-100);
+  border-bottom: 0;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-neutral-700);
+  white-space: nowrap;
+}
+
+.ftbl th.c,
+.ftbl td.c {
+  text-align: center;
+}
+
+.ftbl th a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ftbl th a:hover {
+  color: var(--color-text);
+}
+
+.ftbl th .ar {
+  font-size: 11px;
+  opacity: .45;
+}
+
+.ftbl th[aria-sort=ascending],
+.ftbl th[aria-sort=descending] {
+  color: var(--color-accent-800);
+}
+
+.ftbl th[aria-sort=ascending] .ar,
+.ftbl th[aria-sort=descending] .ar {
+  opacity: 1;
+}
+
+.ftbl td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-neutral-200);
+  vertical-align: middle;
+}
+
+.ftbl tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ftbl tbody tr {
+  cursor: pointer;
+  transition: background .12s;
+}
+
+.ftbl tbody tr:hover {
+  background: var(--color-neutral-100);
+}
+
+.ftbl tbody tr:focus-within {
+  background: var(--color-neutral-100);
+}
+
+.f-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.f-pic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 56px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+}
+
+.f-pic.rent {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.f-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.f-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.f-title {
+  display: block;
+  max-width: 300px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.f-title:hover {
+  color: var(--color-accent-800);
+}
+
+.f-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--color-neutral-700);
+  white-space: nowrap;
+}
+
+.f-sub .deal-tag {
+  padding: 0 7px;
+  font-size: 10.5px;
+}
+
+.f-warn {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.f-price b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.f-price span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--color-neutral-700);
+  white-space: nowrap;
+}
+
+.f-spec {
+  white-space: nowrap;
+}
+
+.f-spec i {
+  margin: 0 6px;
+  font-style: normal;
+  color: var(--color-neutral-500);
+}
+
+.f-state .badge {
+  margin-bottom: 3px;
+}
+
+.f-ad {
+  display: block;
+  font-size: 11.5px;
+  color: var(--color-neutral-700);
+  white-space: nowrap;
+}
+
+.f-ad b {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.f-none {
+  color: var(--color-neutral-500);
+}
+
+.f-lbl {
+  display: none;
+}
+
+.f-agent {
+  white-space: nowrap;
+}
+
+.f-time {
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--color-neutral-700);
+}
+
+.f-time.old {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.f-act {
+  width: 1%;
+  padding-inline: 8px;
+}
+
+.f-act .btn {
+  width: 36px;
+  min-height: 36px;
+  opacity: .55;
+  transition: opacity .12s;
+}
+
+.ftbl tbody tr:hover .f-act .btn,
+.f-act .btn:focus-visible {
+  opacity: 1;
+}
+
+.ftbl-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--color-divider);
+  font-size: 12px;
+  color: var(--color-neutral-700);
+}
+
+@media (max-width:1199px) {
+  .ftbl-wrap {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .ftbl,
+  .ftbl tbody {
+    display: block;
+  }
+  .ftbl thead {
+    display: none;
+  }
+  .ftbl tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(min(100%,340px),1fr));
+    gap: 12px;
+  }
+  .ftbl tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 8px 0;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
+    grid-template-areas: "main act" "price state" "spec match" "agent time";
+  }
+  .ftbl td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .ftbl td.f-main,
+  .ftbl td.f-price,
+  .ftbl td.f-spec {
+    padding-inline-end: 12px;
+  }
+  .f-main {
+    grid-area: main;
+  }
+  .f-price {
+    grid-area: price;
+  }
+  .f-state {
+    grid-area: state;
+    text-align: left;
+  }
+  .f-spec {
+    grid-area: spec;
+    align-self: center;
+  }
+  .f-match {
+    grid-area: match;
+    display: flex!important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .f-agent {
+    grid-area: agent;
+    padding-top: 8px!important;
+    border-top: 1px solid var(--color-divider)!important;
+    font-size: 12.5px;
+    color: var(--color-neutral-700);
+  }
+  .f-time {
+    grid-area: time;
+    padding-top: 8px!important;
+    border-top: 1px solid var(--color-divider)!important;
+    text-align: left;
+  }
+  .f-act {
+    grid-area: act;
+    width: auto;
+  }
+  .f-act .btn {
+    width: 44px;
+    min-height: 44px;
+    opacity: 1;
+  }
+  .f-lbl {
+    display: inline;
+    font-size: 11.5px;
+    color: var(--color-neutral-700);
+  }
+  .f-none+.f-lbl,
+  .f-none {
+    display: none;
+  }
+  .f-title {
+    max-width: none;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .f-sub {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .f-ad {
+    white-space: normal;
+  }
+  .ftbl-foot {
+    padding: 10px 2px;
+    border: 0;
+  }
+}

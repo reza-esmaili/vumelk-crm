@@ -1,0 +1,6 @@
+<div class="li">
+  <span style="width:52px;flex:none;text-align:center;padding:4px 0;border-radius:8px;background:var(--color-neutral-100);font-size:12.5px;font-weight:700" class="{% if e.late %}red{% endif %}">{{ e.time }}</span>
+  <span class="tile tone t-{{ e.tone }}" style="width:36px;height:36px;border-radius:50%">{% icon e.icon 16 %}</span>
+  <a class="li-btn" href="{{ e.href|default:'#' }}"><span class="t">{{ e.label }}{% if e.who %} · {{ e.who }}{% endif %}</span><span class="s">{{ e.a.title }}{% if e.late %} · {{ e.a.at|rel }}{% endif %}{% if me.is_manager %} · {{ e.a.agent.name }}{% endif %}</span></a>
+  {% if e.a.status == 'planned' %}<form method="post" action="/activities/{{ e.a.pk }}/status/">{% csrf_token %}<input type="hidden" name="status" value="done"><button class="btn btn-icon btn-secondary" aria-label="انجام شد">{% icon 'check' %}</button></form>{% else %}<span class="badge plain t-green">{{ e.a.get_status_display }}</span>{% endif %}
+</div>

@@ -1,0 +1,13 @@
+<dialog class="dlg" id="dlg-reveal" style="--w:420px"><form method="post">{% csrf_token %}
+  <div class="dlg-h"><h2>نمایش شماره<span class="sub">دلیل را انتخاب کنید</span></h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">
+    <div class="chips">
+      <label class="chip"><input type="radio" name="reason" value="هماهنگی بازدید" checked>هماهنگی بازدید</label>
+      <label class="chip"><input type="radio" name="reason" value="به‌روزرسانی فایل">به‌روزرسانی فایل</label>
+      <label class="chip"><input type="radio" name="reason" value="مذاکره قیمت">مذاکره قیمت</label>
+      <label class="chip"><input type="radio" name="reason" value="پیگیری مدارک">پیگیری مدارک</label>
+    </div>
+    <div class="note-box warn small">{% icon 'shield' 16 %} این اقدام با نام شما، زمان و دلیل در «سوابق دسترسی» ثبت می‌شود و مدیر آژانس آن را می‌بیند.</div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">{% icon 'eye' 16 %} نمایش شماره</button></div>
+</form></dialog>

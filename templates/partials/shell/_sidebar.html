@@ -1,0 +1,12 @@
+{# Right sidebar card: main navigation and the agency. On wide screens it folds to icons only; the label then shows on hover (app.js). #}
+<aside class="side" aria-label="منوی کناری">
+  <div class="side-h">
+    <span class="grp">منوی اصلی</span>
+    <button type="button" class="side-fold" data-side-fold aria-expanded="true" aria-label="جمع کردن منو" data-tip="جمع کردن منو">{% icon 'sidebar' 20 %}</button>
+  </div>
+  <nav aria-label="منوی اصلی">
+    {% for n in nav %}<a href="{{ n.href }}" data-nav="{{ n.key }}" class="{% if n.on %}on{% endif %}" data-tip="{{ n.label }}{% if n.badge %} · {{ n.badge|fa }}{% endif %}"{% if n.on %} aria-current="page"{% endif %}>{% icon n.icon 22 %}<span class="lb">{{ n.label }}</span>{% if n.badge %}<span class="bd">{{ n.badge|fa }}</span>{% endif %}</a>{% endfor %}
+  </nav>
+  <div class="agency" data-tip="{{ me.agency.name }} · {{ me.get_role_display }}"><span class="tile">{% icon 'building' 20 %}</span><span class="txt grow"><span class="n">{{ me.agency.name }}</span><span class="r">{{ me.get_role_display }}</span></span></div>
+</aside>
+<div class="side-tip" role="tooltip" id="side-tip" hidden></div>

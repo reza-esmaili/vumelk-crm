@@ -1,0 +1,184 @@
+/* Divar and Sheypoor ads. */
+
+.pr-ad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pr-thumb {
+  flex: none;
+  width: 64px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--color-neutral-100);
+}
+
+.pr-noimg {
+  display: grid;
+  place-items: center;
+  color: var(--color-neutral-500);
+  border: 1px solid var(--color-divider);
+}
+
+.pr-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pr-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.pr-title:hover {
+  color: var(--color-accent-800);
+  text-decoration: underline;
+}
+
+.pr-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 12px;
+  color: var(--color-neutral-700);
+}
+
+.pr-facts > span + span::before {
+  content: "·";
+  margin-left: 6px;
+  color: var(--color-neutral-500);
+}
+
+.pr-note {
+  font-size: 12px;
+  color: var(--color-neutral-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-mob a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.pr-mob a:hover {
+  color: var(--color-accent-800);
+}
+
+.pr-preview {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--color-divider);
+  border-radius: 12px;
+}
+
+.pr-preview[hidden] {
+  display: none;
+}
+
+.pr-preview img {
+  flex: none;
+  width: 96px;
+  height: 72px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+dialog.dlg > form[hidden] {
+  display: none;
+}
+
+/* two steps of «افزودن آگهی» */
+.pr-steps {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 24px;
+  list-style: none;
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-neutral-100);
+  font-size: 12.5px;
+  color: var(--color-neutral-700);
+}
+
+.pr-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pr-steps li + li::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  margin-left: 2px;
+  background: var(--color-divider);
+}
+
+.pr-steps i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--color-divider);
+  background: var(--surface);
+}
+
+.pr-steps .on {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.pr-steps .on i {
+  border-color: var(--color-accent-700);
+  background: var(--color-accent-700);
+  color: #fff;
+}
+
+.pr-steps .done i {
+  border-color: var(--color-accent-300);
+  background: var(--color-accent-200);
+  color: var(--color-accent-800);
+}
+
+.pr-added {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pr-added .ic {
+  flex: none;
+  margin-top: 3px;
+}
+
+@media (max-width:1279px) {
+  .pr-mob:has(.muted) {
+    display: none;
+  }
+  .pr-rows .ld-wait {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+}

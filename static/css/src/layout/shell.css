@@ -1,0 +1,73 @@
+/* Shell layout. */
+
+.app {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 24px;
+  min-height: calc(100vh - var(--hdr));
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  font-size: 14px;
+  border: 1px solid;
+  border-radius: var(--r-md);
+}
+
+.banner.err {
+  background: var(--red-bg);
+  border-color: #f6c4c6;
+}
+
+.banner.err .ic {
+  color: var(--red);
+}
+
+.banner.info {
+  background: var(--color-accent-100);
+  border-color: var(--color-accent-300);
+}
+
+.banner.info .ic {
+  color: var(--color-accent);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 1440px;
+}
+
+@media (max-width:1199px) {
+  .app {
+    gap: 18px;
+    padding: 18px;
+  }
+}
+
+@media (max-width:767px) {
+  .app {
+    padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+}
+
+@media print {
+  .app {
+    padding: 0;
+  }
+}

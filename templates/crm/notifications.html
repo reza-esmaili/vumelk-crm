@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}اعلان‌ها · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:760px">
+  <div class="page-h"><div class="ttl"><h1>اعلان‌ها</h1></div><form method="post" action="/notifications/read/">{% csrf_token %}<button class="btn btn-secondary">خواندن همه</button></form></div>
+  <section class="card">{% for n in items %}
+    <a class="li link t-{{ n.tone }}" href="{{ n.url|default:'#' }}"{% if not n.read %} style="font-weight:600"{% endif %}><span class="tile tone" style="width:34px;height:34px;border-radius:50%">{% if n.tone == 'red' %}{% icon 'alert' 16 %}{% elif n.tone == 'amber' %}{% icon 'clock' 16 %}{% elif n.tone == 'green' %}{% icon 'check' 16 %}{% else %}{% icon 'bell' 16 %}{% endif %}</span>
+      <span class="grow"><span class="t" style="font-weight:inherit">{{ n.text }}</span><span class="s">{{ n.at|ago }} پیش</span></span>{% if not n.read %}<i class="dot" style="background:var(--solid)"></i>{% endif %}</a>
+  {% empty %}{% include "components/empty_state.html" with icon="bell" title="اعلانی نیست" text="پیگیری‌های عقب‌افتاده، بازدیدهای امروز، سرنخ‌های جدید و قراردادها اینجا نمایش داده می‌شوند." only %}{% endfor %}</section>
+</div>
+{% endblock %}

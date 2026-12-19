@@ -1,0 +1,116 @@
+/* Table component. */
+
+.tbl-wrap {
+  overflow-x: auto;
+}
+
+.tbl {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.tbl th {
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-neutral-700);
+  text-align: right;
+  background: var(--color-neutral-100);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+}
+
+.tbl th:first-child {
+  border-start-start-radius: var(--r-sm);
+  border-end-start-radius: var(--r-sm);
+}
+
+.tbl th:last-child {
+  border-start-end-radius: var(--r-sm);
+  border-end-end-radius: var(--r-sm);
+}
+
+.tbl td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-divider);
+  vertical-align: middle;
+}
+
+.tbl tbody tr {
+  transition: background .12s;
+}
+
+.tbl tbody tr.link {
+  cursor: pointer;
+}
+
+.tbl tbody tr:hover {
+  background: color-mix(in srgb,var(--color-accent) 4%,transparent);
+}
+
+.tbl tr.flag td {
+  background: var(--red-bg);
+}
+
+.tbl tfoot td {
+  background: var(--color-neutral-100);
+  font-weight: 700;
+}
+
+.deal {
+  width: 52px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.deal.sale {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.deal.rent {
+  background: var(--color-accent-100);
+  color: var(--color-accent-700);
+}
+
+@media (max-width:1199px) {
+  .tbl.cards thead {
+    display: none;
+  }
+  .tbl.cards,
+  .tbl.cards tbody,
+  .tbl.cards tr,
+  .tbl.cards td {
+    display: block;
+    width: 100%;
+  }
+  .tbl.cards tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .tbl.cards td {
+    padding: 3px 0;
+    border: 0;
+  }
+  .tbl.cards td[data-l] {
+    display: flex;
+    align-items: center;
+    gap: 4px 10px;
+    flex-wrap: wrap;
+  }
+  .tbl.cards td[data-l]::before {
+    content: attr(data-l);
+    flex: 0 0 88px;
+    font-size: 12px;
+    color: var(--color-neutral-700);
+    font-weight: 500;
+  }
+}

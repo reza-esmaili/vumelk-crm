@@ -1,0 +1,8 @@
+faster-whisper>=1.1,<2
+# faster-whisper 1.2 breaks with PyAV 16+ (open() metadata_errors)
+av>=11,<16
+ctranslate2>=4.4
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+numpy

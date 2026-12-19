@@ -1,0 +1,19 @@
+<section class="card pf-pane" data-pane="5">
+  {% include "components/form/step_header.html" with title="سطح دید" step=6 only %}
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="چه کسانی این فایل را ببینند؟" hint="با «عمومی»، فایل به‌صورت آگهی در vumelk.ir منتشر می‌شود" only %}
+    <div class="vis-grid">
+      {% for k, l in vis_opts %}<label class="type vis-opt"><input type="radio" name="vis" value="{{ k }}"{% if d.vis == k %} checked{% endif %}{% if k == "network" and not network_ok %} disabled{% endif %}><b>{{ l }}</b><span class="xs muted">{% if k == "personal" %}مشتری شخصی شما · فقط خودتان مالک و شماره را می‌بینید، حتی مدیر نه؛ در تطبیق ناشناس شرکت می‌کند{% elif k == "private" %}فقط مشاور مسئول و مدیر{% elif k == "agency" %}همه مشاوران آژانس{% elif k == "network" %}{% if network_ok %}مشاوران آژانس‌های دیگر در شبکه همکاران؛ مالک، آدرس و کف قیمت مخفی می‌ماند{% else %}مدیر آژانس باید قوانین <a href="/network/join/">شبکه همکاران</a> را بپذیرد{% endif %}{% else %}آگهی عمومی در vumelk.ir{% endif %}</span></label>{% endfor %}
+    </div>
+    {% if errors.vis %}<span class="err">{{ errors.vis }}</span>{% endif %}
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="یادداشت داخلی" hint="فقط برای اعضای آژانس" vis="private" only %}
+    <div class="field"><label for="note" class="sr">یادداشت داخلی</label><textarea id="note" class="input" name="note">{{ d.note }}</textarea></div>
+    {% if can_pick_agent %}
+    <div class="col gap8" data-agent-pick><span class="lbl">مشاور مسئول</span>
+      <div data-route data-route-kind="property"><span class="xs muted">با تکمیل معامله، محله و قیمت، پیشنهاد ارجاع نمایش داده می‌شود.</span></div>
+      <select class="input" name="agent" aria-label="مشاور مسئول"><option value="">انتخاب کنید…</option>{% for a in agents %}<option value="{{ a.pk }}"{% if d.agent|stringformat:"s" == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }} · {{ a.get_deal_scope_display }}</option>{% endfor %}</select></div>
+    {% endif %}
+  </div>
+</section>

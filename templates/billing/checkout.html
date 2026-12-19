@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}خرید اشتراک · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:640px">
+  <div class="page-h"><div class="ttl"><h1>{% if q.kind == "upgrade" %}ارتقا به{% elif q.kind == "renew" %}تمدید با{% else %}خرید{% endif %} «{{ plan.name }}»</h1><span class="sub">{{ plan.duration_days|fa }} روز · تا {{ plan.max_agents|fa }} مشاور و {{ plan.max_secretaries|fa }} منشی</span></div></div>
+  {% if err %}<div class="banner err">{% icon 'alert' %}<span class="grow">{{ err }}</span></div>{% endif %}
+  <section class="card card-b col gap8">
+    <div class="row"><span class="grow">قیمت طرح</span><b>{{ q.base|fanum }}</b></div>
+    {% if q.credit %}<div class="row"><span class="grow">اعتبار باقی‌مانده دوره فعلی</span><b class="green">− {{ q.credit|fanum }}</b></div>{% endif %}
+    {% if q.discount %}<div class="row"><span class="grow">تخفیف ({{ q.coupon.code }})</span><b class="green">− {{ q.discount|fanum }}</b></div>{% endif %}
+    <div class="row"><span class="grow">مالیات بر ارزش افزوده ({{ q.vat_percent|floatformat:"-2"|fa }}٪)</span><b>{{ q.vat|fanum }}</b></div>
+    <div class="row" style="font-size:18px"><span class="grow">مبلغ قابل پرداخت</span><b>{{ q.total|fanum }} تومان</b></div>
+    <div class="small muted">دوره جدید: {{ q.starts_at|jdmy }} تا {{ q.ends_at|jdmy }}</div>
+    <form method="get" class="row gap8"><input class="input" name="coupon" value="{{ coupon }}" placeholder="کد تخفیف" style="max-width:200px"><button class="btn btn-ghost">اعمال</button></form>
+  </section>
+  <form method="post" class="card card-b col gap8">{% csrf_token %}<input type="hidden" name="coupon" value="{{ coupon }}">
+    <b>روش پرداخت</b>
+    {% if q.total == 0 %}<input type="hidden" name="method" value="gateway"><p class="small">این خرید مبلغی ندارد.</p>
+    {% else %}
+    {% if cfg.gateway_enabled %}<label class="row gap8"><input type="radio" name="method" value="gateway" checked> درگاه بانکی (همه کارت‌های شتاب)</label>{% endif %}
+    {% if cfg.wallet_enabled %}<label class="row gap8"><input type="radio" name="method" value="wallet"{% if not cfg.gateway_enabled %} checked{% endif %}{% if balance is not None and balance < q.total %} disabled{% endif %}> کیف پول ویوملک{% if balance is not None %} <span class="small muted">(موجودی {{ balance|fanum }} تومان{% if balance < q.total %}، کافی نیست{% endif %})</span>{% endif %}</label>{% endif %}
+    {% endif %}
+    <div class="row gap8"><button class="btn btn-primary" {% if err %}disabled{% endif %}>ادامه</button><a class="btn btn-ghost" href="/billing/">انصراف</a></div>
+  </form>
+</div>
+{% endblock %}

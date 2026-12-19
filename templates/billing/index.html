@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}اشتراک · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>اشتراک CRM</h1><span class="sub">وضعیت اشتراک آژانس، ظرفیت اعضا و خرید یا تمدید</span></div></div>
+  <div class="grid-auto" style="--min:200px">
+    <div class="kpi"><span class="k">وضعیت</span><b class="v{% if st.code == 'expired' or st.code == 'grace' %} red{% elif st.usable %} green{% endif %}">{{ st.label }}</b><span class="s">{% if st.plan %}{{ st.plan.name }}{% elif st.code == "trialing" %}آزمایشی{% else %}—{% endif %}</span></div>
+    <div class="kpi"><span class="k">{% if st.code == "grace" %}مهلت باقی‌مانده{% else %}روز باقی‌مانده{% endif %}</span><b class="v">{% if st.code == "grace" %}{{ st.grace_days_left|fa }}{% else %}{{ st.days_left|fa }}{% endif %}</b><span class="s">{% if st.ends_at %}پایان {{ st.ends_at|jdmy }}{% endif %}</span></div>
+    <div class="kpi"><span class="k">مشاوران فعال</span><b class="v">{{ agents_used|fa }} از {{ st.max_agents|fa }}</b><span class="s">{% if agents_used > st.max_agents %}بیش از ظرفیت؛ مشاوران آخر وارد نمی‌شوند{% else %}سقف طرح فعلی{% endif %}</span></div>
+    <div class="kpi"><span class="k">منشی‌های فعال</span><b class="v">{{ secretaries_used|fa }} از {{ st.max_secretaries|fa }}</b><span class="s">سقف طرح فعلی</span></div>
+  </div>
+  {% if not me.is_manager %}
+    <section class="card card-b"><p>خرید و تمدید اشتراک با مدیر آژانس است.</p></section>
+  {% else %}
+  <section class="card card-b col gap16">
+    <h2 style="font-size:17px">طرح‌ها</h2>
+    {% if st.code == "active" or st.code == "trialing" %}<p class="small muted">خرید طرح با ظرفیت بیشتر، دوره فعلی را با کسر اعتبار باقی‌مانده همین حالا ارتقا می‌دهد. خرید دیگر از پایان دوره فعلی شروع می‌شود و روزهای باقی‌مانده نمی‌سوزد.</p>{% endif %}
+    <div class="grid-auto" style="--min:220px">
+      {% for p in plans %}<div class="card card-b col gap8" style="border:1px solid var(--color-neutral-200)">
+        <b style="font-size:16px">{{ p.name }}</b>
+        <span class="muted small">{{ p.duration_days|fa }} روز · تا {{ p.max_agents|fa }} مشاور و {{ p.max_secretaries|fa }} منشی</span>
+        <b style="font-size:20px">{{ p.price|fanum }} <span class="small muted">تومان</span></b>
+        {% if p.duration_days > 30 %}<span class="xs muted">معادل ماهانه {{ p.monthly|fanum }} تومان</span>{% endif %}
+        {% if p.description %}<span class="small">{{ p.description }}</span>{% endif %}
+        {% if p.feature_list %}<ul class="small" style="padding-inline-start:18px;margin:0">{% for f in p.feature_list %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+        <a class="btn btn-primary" href="/billing/checkout/{{ p.code }}/">انتخاب</a>
+      </div>{% empty %}<p class="muted">هنوز طرحی تعریف نشده است.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="card"><div class="card-b"><h2 style="font-size:17px">سفارش‌ها و فاکتورها</h2></div><div class="tbl-wrap"><table class="tbl cards">
+    <thead><tr><th>سفارش</th><th>طرح</th><th>روش</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th></th></tr></thead>
+    <tbody>{% for o in orders %}<tr><td>{{ o.pk|fa }}</td><td data-l="طرح">{{ o.plan.name }} · {{ o.get_kind_display }}</td><td data-l="روش" class="small">{{ o.get_method_display }}</td>
+      <td data-l="مبلغ" class="nowrap">{{ o.total|fanum }}</td><td data-l="وضعیت" class="small">{{ o.get_status_display }}</td><td data-l="تاریخ" class="small nowrap">{{ o.created_at|jdmy }}</td>
+      <td>{% if o.invoice_no %}<a class="btn btn-ghost btn-sm" href="/billing/invoices/{{ o.pk }}/">فاکتور</a>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>{% if not orders %}<p class="card-b muted small">سفارشی ثبت نشده است.</p>{% endif %}</section>
+  <section class="card card-b col gap8"><h2 style="font-size:17px">دوره‌ها و تاریخچه</h2>
+    {% for p in periods %}<div class="small">{{ p.get_kind_display }}{% if p.plan %} · {{ p.plan.name }}{% endif %} · {{ p.starts_at|jdmy }} تا {{ p.ends_at|jdmy }} · {{ p.max_agents|fa }} مشاور</div>{% endfor %}
+    {% for e in events %}<div class="xs muted">{{ e.at|jdmy }} · {{ e.text }}{% if e.actor %} · {{ e.actor }}{% endif %}</div>{% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

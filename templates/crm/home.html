@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}خانه · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack-lg anim">
+  <div class="page-h" style="gap:14px">
+    <div class="ttl gap4"><span class="row gap6 small muted">{% icon 'cal' 16 %} {{ date }}</span><h1 style="font-size:24px">{{ greet }}</h1></div>
+    <div class="seg solid" role="group" aria-label="بازه زمانی">{% for n in periods %}<a href="?period={{ n }}" class="{% if n == period %}on{% endif %}">{{ n|fa }} روز</a>{% endfor %}</div>
+  </div>
+
+  <div class="grid-auto" style="--min:220px">
+    {% for k in kpis %}
+    <a class="kpi" href="{{ k.href }}"{% if k.tip %} title="{{ k.tip }}"{% endif %}>
+      <span class="k"><span class="grow">{{ k.label }}</span>{% if k.tip %}<span aria-label="{{ k.tip }}" class="muted">{% icon 'info' 16 %}</span>{% endif %}<span style="color:var(--color-neutral-500)">‹</span></span>
+      <b class="v">{% if k.raw %}{{ k.val }}{% else %}{{ k.val|fa }}{% endif %}</b><span class="s">{{ k.sub }}</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="grid-auto" style="--min:420px;--gap:16px;align-items:start">
+    <section class="card sh">
+      <div class="card-h"><span class="tile">{% icon 'clock' %}</span><h2>{{ t1 }}</h2><span class="pill acc">{{ tasks|length|fa }}</span><a href="/calendar/?mode=agenda" class="small" style="text-decoration:none">تقویم ‹</a></div>
+      {% for t in tasks %}
+      <div class="li">
+        <span style="width:52px;flex:none;text-align:center;padding:4px 0;border-radius:8px;background:var(--color-neutral-100);font-size:12.5px;font-weight:700" class="{% if t.late %}red{% endif %}">{{ t.time }}</span>
+        <span class="tile tone t-{{ t.tone }}" style="width:36px;height:36px;border-radius:50%">{% icon t.icon 16 %}</span>
+        <a class="li-btn" href="{{ t.href }}"><span class="t">{{ t.title }}</span><span class="s{% if t.late %} red{% endif %}">{{ t.sub }}</span></a>
+        {% if t.case %}<form method="post" action="/cases/{{ t.case.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-icon btn-ghost" aria-label="تماس">{% icon 'phone' %}</button></form>{% endif %}
+        <form method="post" action="/activities/{{ t.a.pk }}/status/">{% csrf_token %}<input type="hidden" name="status" value="done"><button class="btn btn-icon btn-secondary" aria-label="انجام شد" title="انجام شد">{% icon 'check' %}</button></form>
+      </div>
+      {% empty %}
+      <div class="empty" style="padding:28px 16px"><b>برای امروز کاری باقی نمانده</b><span>کارهای فردا در تقویم دیده می‌شوند.</span></div>
+      {% endfor %}
+    </section>
+
+    <div class="col gap16">
+      <section class="card">
+        <div class="card-h"><span class="tile">{% icon 'inbox' %}</span><h2>{{ t2 }}</h2><span class="pill{% if lead_count %} red{% endif %}">{{ lead_count|fa }}</span><a href="/leads/" class="small" style="text-decoration:none">سرنخ‌ها ‹</a></div>
+        {% for l in leads %}
+        <div class="li"><span class="grow"><span class="t">{{ l.name }}</span><span class="s">{{ l.src_label }}{% if l.channel %} · {{ l.channel }}{% endif %}{% if l.property %} · {{ l.property.code|fa }}{% endif %}</span></span>
+          <b class="small {{ l.wait_tone }}">{{ l.at|ago }}</b>
+          <form method="post" action="/leads/{{ l.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-icon btn-ghost" aria-label="تماس">{% icon 'phone' %}</button></form></div>
+        {% empty %}<div class="muted" style="padding:18px 14px;font-size:13px">سرنخ منتظری نیست.</div>{% endfor %}
+      </section>
+      <section class="card">
+        <div class="card-h"><span class="tile">{% icon 'kanban' %}</span><h2>{{ c3_title }}</h2><span class="pill">{{ c3|length|fa }}</span></div>
+        {% for x in c3 %}
+        <div class="li"><a class="li-btn" href="{{ x.href }}"><span class="t">{{ x.title }}</span><span class="s">{{ x.sub }}</span></a>
+          {% if x.case %}<form method="post" action="/cases/{{ x.case.pk }}/follow/">{% csrf_token %}<button class="btn btn-secondary btn-sm">＋ پیگیری فردا</button></form>
+          {% else %}<a class="btn btn-secondary btn-sm" href="{{ x.act_href }}">{{ x.act_label }}</a>{% endif %}</div>
+        {% empty %}<div class="muted" style="padding:18px 14px;font-size:13px">{{ c3_empty }}</div>{% endfor %}
+      </section>
+      <section class="card">
+        <div class="card-h"><span class="tile">{% icon 'building' %}</span><h2>فایل‌های راکد · بیش از ۳۰ روز</h2><span class="pill">{{ stale|length|fa }}</span></div>
+        {% for p in stale %}
+        <div class="li"><a class="li-btn" href="/files/{{ p.pk }}/"><span class="t">{{ p.code|fa }} · {{ p.title }}</span><span class="s amber">{{ p.days|fa }} روز بدون به‌روزرسانی{% if not me.is_agent %} · {{ p.agent.name }}{% endif %}</span></a>
+          <form method="post" action="/files/{{ p.pk }}/fresh/">{% csrf_token %}<button class="btn btn-secondary btn-sm">تأیید به‌روز بودن</button></form></div>
+        {% empty %}<div class="muted" style="padding:18px 14px;font-size:13px">همه فایل‌ها به‌روز هستند.</div>{% endfor %}
+      </section>
+    </div>
+  </div>
+
+  {% if rp %}
+  <div class="row" style="margin-top:6px;gap:12px"><h2 style="font-size:18px">نمای مدیر</h2><span class="grow" style="height:1px;background:var(--color-divider)"></span><a href="/reports/" class="small" style="text-decoration:none">گزارش کامل ‹</a></div>
+  {% include "crm/_manager.html" %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% load ui %}
+{# «ثبت با ویس» on the property file form: record or pick a voice, review what was read, apply it. Behaviour: static/js/components/voice-intake.js #}
+<section class="card vi" data-voice data-voice-url="/files/voice/" data-voice-max="{{ max }}" aria-labelledby="vi-h">
+  <div class="vi-head">
+    <span class="vi-ic" aria-hidden="true">{% icon 'mic' 22 %}</span>
+    <div class="grow">
+      <h2 id="vi-h">ثبت سریع با ویس</h2>
+      <span class="sub">مشخصات ملک را بگویید؛ فرم پر می‌شود و قبل از ذخیره همه را می‌بینید.</span>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm vi-help-t" aria-expanded="false" aria-controls="vi-help" data-voice-help>{% icon 'info' 16 %} چه بگویم؟</button>
+  </div>
+
+  <div class="vi-help" id="vi-help" hidden>
+    <p>به همین ترتیب و با لحن عادی خودتان بگویید؛ لازم نیست همه را بگویید:</p>
+    <ul>
+      <li><b>نوع معامله و ملک:</b> «آپارتمان فروشی»، «رهن و اجاره واحد…»، «مغازه»، «کلنگی»</li>
+      <li><b>مشخصات:</b> «صد و بیست متر، سه خوابه، طبقه سوم از پنج، سال ساخت نود و هشت»</li>
+      <li><b>محل:</b> نام محله، مثل «سعادت‌آباد». آدرس دقیق فقط در بخش خصوصی ثبت می‌شود.</li>
+      <li><b>قیمت:</b> «قیمت هشت میلیارد و پونصد»، «کف قیمت هشت»، «ودیعه چهارصد میلیون، اجاره بیست و پنج»</li>
+      <li><b>امکانات:</b> «پارکینگ و انباری داره، آسانسور نداره»</li>
+      <li><b>مالک:</b> «مالک آقای رضایی، شماره صفر نهصد و دوازده…» (خصوصی می‌ماند)</li>
+    </ul>
+    <p class="xs muted">برای اصلاح، یک ویس دیگر بفرستید: «قیمت رو بکن هفت میلیارد».</p>
+  </div>
+
+  {# idle #}
+  <div class="vi-state" data-vs="idle">
+    <div class="vi-actions">
+      <button type="button" class="btn btn-primary vi-rec" data-voice-start>{% icon 'mic' 18 %} شروع ضبط</button>
+      <label class="btn btn-soft vi-file">{% icon 'upload' 18 %} انتخاب فایل ویس<input type="file" accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav,.webm,.amr" data-voice-file hidden></label>
+      <span class="xs muted">حداکثر {{ max_min }} دقیقه · ویس واتساپ و تلگرام هم پذیرفته می‌شود</span>
+    </div>
+    <div class="note-box warn small" data-voice-nomic hidden>مرورگر اجازه دسترسی به میکروفن را نداد یا از ضبط پشتیبانی نمی‌کند. می‌توانید ویس را با گوشی ضبط کنید و «انتخاب فایل ویس» را بزنید.</div>
+  </div>
+
+  {# recording #}
+  <div class="vi-state" data-vs="rec" hidden>
+    <div class="vi-recbar" role="status" aria-live="polite">
+      <span class="vi-dot" aria-hidden="true"></span>
+      <b class="vi-time ltr" data-voice-time>۰:۰۰</b>
+      <span class="vi-levels" aria-hidden="true" data-voice-levels>{% for i in "0123456789012345678901234" %}<i></i>{% endfor %}</span>
+      <span class="xs muted" data-voice-left></span>
+    </div>
+    <div class="vi-actions">
+      <button type="button" class="btn btn-primary" data-voice-stop>{% icon 'check' 18 %} پایان و تحلیل</button>
+      <button type="button" class="btn btn-soft" data-voice-cancel>{% icon 'x' 18 %} لغو</button>
+    </div>
+  </div>
+
+  {# working #}
+  <div class="vi-state" data-vs="busy" hidden>
+    <div class="vi-busy" role="status" aria-live="polite">
+      <span class="vi-spin" aria-hidden="true"></span>
+      <div class="grow">
+        <b data-voice-busy>در حال تبدیل ویس به متن…</b>
+        <div class="meter vi-meter"><i data-voice-progress style="width:0"></i></div>
+        <span class="xs muted" data-voice-eta></span>
+      </div>
+    </div>
+  </div>
+
+  {# review #}
+  <div class="vi-state" data-vs="review" hidden>
+    <div class="note-box warn small" data-voice-lowconf hidden><b>کیفیت صدا پایین بود.</b> متن را با دقت بیشتری بررسی کنید.</div>
+    <div class="vi-review">
+      <div class="vi-col">
+        <label class="lbl" for="vi-text">متنی که شنیده شد</label>
+        <textarea id="vi-text" class="input vi-text" rows="6" data-voice-text></textarea>
+        <div class="row gap8 wrap">
+          <button type="button" class="btn btn-soft btn-sm" data-voice-reread>{% icon 'refresh' 16 %} تحلیل دوباره متن</button>
+          <span class="xs muted">اگر کلمه‌ای اشتباه شنیده شده، متن را اصلاح کنید و دوباره تحلیل کنید.</span>
+        </div>
+      </div>
+      <div class="vi-col">
+        <div class="row gap8 between"><span class="lbl">موارد خوانده‌شده</span><label class="check xs"><input type="checkbox" data-voice-all checked> همه</label></div>
+        <ul class="vi-fields" data-voice-fields></ul>
+        <div class="vi-missing" data-voice-missing hidden></div>
+      </div>
+    </div>
+    <div class="vi-actions vi-foot">
+      <button type="button" class="btn btn-primary" data-voice-apply>{% icon 'check' 18 %} اعمال در فرم</button>
+      <button type="button" class="btn btn-secondary" data-voice-more>{% icon 'mic' 18 %} ویس تکمیلی</button>
+      <button type="button" class="btn btn-ghost" data-voice-reset>شروع دوباره</button>
+    </div>
+  </div>
+
+  <div class="note-box err small" data-voice-err hidden role="alert"></div>
+</section>

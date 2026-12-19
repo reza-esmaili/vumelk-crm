@@ -1,0 +1,4 @@
+{# One gallery photo. cover: data-cover key (ad:<url> | old:<pk> | new:<i>); box_name/box_value: the keep / delete checkbox, if any. #}
+<{% if box_name %}label{% else %}div{% endif %} class="ptile{% if off %} off{% endif %}"{% if cover %} data-cover="{{ cover }}"{% endif %}><img src="{{ src }}" alt=""{% if remote %} referrerpolicy="no-referrer" loading="lazy"{% endif %}>
+  {% if box_name %}<input type="checkbox" name="{{ box_name }}" value="{{ box_value }}" aria-label="{{ box_label }}"{% if box_checked %} checked{% endif %}><span class="ptile-x" title="حذف">{% icon 'trash' 14 %}</span>{% else %}<button type="button" class="ptile-x" aria-label="حذف">{% icon 'trash' 14 %}</button><span class="ptile-new">جدید</span>{% endif %}
+  <button type="button" class="ptile-main" aria-label="انتخاب به‌عنوان تصویر شاخص">{% icon 'star' 14 %}</button></{% if box_name %}label{% else %}div{% endif %}>

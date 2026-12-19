@@ -1,0 +1,14 @@
+<div class="tl-i">
+  <span class="tile tone t-{{ a.tone }}">{% icon a.icon 16 %}</span>
+  <div class="tl-c">
+    <div class="h"><b style="font-size:13.5px">{{ a.label }}{% if a.title != a.label %} · {{ a.title }}{% endif %}</b>
+      {% if a.status != 'planned' %}<span class="badge plain t-{% if a.status == 'done' %}green{% elif a.status == 'missed' %}red{% else %}neutral{% endif %}">{{ a.get_status_display }}</span>{% elif a.late %}<span class="badge plain t-red">عقب‌افتاده</span>{% endif %}
+      <span class="grow"></span><span class="xs muted nowrap">{{ a.at|rel }} · {{ a.at|hm }}</span></div>
+    {% if a.note %}<div class="note">{{ a.note }}</div>{% endif %}
+    {% if a.status == 'planned' %}<div class="row wrap gap6" style="margin-top:6px">
+      <form method="post" action="/activities/{{ a.pk }}/status/">{% csrf_token %}<input type="hidden" name="status" value="done"><button class="btn btn-secondary btn-sm">{% icon 'check' 14 %} انجام شد</button></form>
+      <form method="post" action="/activities/{{ a.pk }}/status/">{% csrf_token %}<input type="hidden" name="status" value="missed"><button class="btn btn-ghost btn-sm">انجام نشد</button></form>
+      <form method="post" action="/activities/{{ a.pk }}/status/">{% csrf_token %}<input type="hidden" name="status" value="canceled"><button class="btn btn-ghost btn-sm btn-danger">لغو</button></form>
+      <a class="btn btn-ghost btn-sm" href="/calendar/?mode=day&d={{ a.at|date:'Y-m-d' }}">تقویم</a></div>{% endif %}
+  </div>
+</div>

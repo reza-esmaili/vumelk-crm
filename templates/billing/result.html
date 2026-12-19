@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}نتیجه پرداخت · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:560px">
+  <div class="page-h"><div class="ttl"><h1>{% if order.status == "paid" %}پرداخت موفق بود{% elif order.status == "pending" %}در انتظار نتیجه پرداخت{% else %}پرداخت انجام نشد{% endif %}</h1><span class="sub">سفارش {{ order.pk|fa }} · {{ order.plan.name }}</span></div></div>
+  <section class="card card-b col gap8">
+    <div class="row"><span class="grow">مبلغ</span><b>{{ order.total|fanum }} تومان</b></div>
+    {% if last.rrn %}<div class="row"><span class="grow">شماره مرجع</span><b class="ltr">{{ last.rrn }}</b></div>{% endif %}
+    {% if order.status == "paid" %}<p class="small">اشتراک آژانس تا {{ st.ends_at|jdmy }} فعال است.</p><div class="row gap8"><a class="btn btn-primary" href="/">ورود به CRM</a><a class="btn btn-ghost" href="/billing/invoices/{{ order.pk }}/">فاکتور</a></div>
+    {% elif order.status == "pending" %}<p class="small">اگر مبلغ از حساب شما کم شده، نتیجه تا چند دقیقه دیگر خودکار ثبت می‌شود. در غیر این صورت بانک آن را ظرف ۷۲ ساعت برمی‌گرداند.</p><a class="btn btn-ghost" href="/billing/orders/{{ order.pk }}/">بررسی دوباره</a>
+    {% else %}<p class="small">{% if last.error %}{{ last.error }}. {% endif %}اگر مبلغی کم شده باشد، بانک آن را ظرف ۷۲ ساعت برمی‌گرداند.</p><a class="btn btn-primary" href="/billing/">بازگشت به اشتراک</a>{% endif %}
+  </section>
+</div>
+{% endblock %}

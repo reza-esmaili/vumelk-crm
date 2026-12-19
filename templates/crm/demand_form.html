@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if d %}ویرایش خواسته‌ها{% else %}فایل متقاضی جدید{% endif %} · CRM ویوملک{% endblock %}
+{% block content %}
+<form method="post" class="stack anim" id="df" style="max-width:860px" novalidate>{% csrf_token %}
+  <div class="crumbs"><a href="/demands/">متقاضیان</a><span>‹</span>{% if d %}<a href="/demands/{{ d.pk }}/">{{ d.code|fa }}</a><span>‹</span><span>ویرایش</span>{% else %}<span>فایل متقاضی جدید</span>{% endif %}</div>
+  <h1>{% if d %}ویرایش خواسته‌های {{ d.contact.name }}{% else %}فایل متقاضی جدید{% endif %}</h1>
+
+  <section class="card sh card-b col gap16">
+    <h2 style="font-size:16px">متقاضی</h2>
+    <div class="chips"><label class="chip"><input type="radio" name="contact_mode" value="pick"{% if v.contact_mode != "new" %} checked{% endif %}>انتخاب از مخاطبان</label><label class="chip"><input type="radio" name="contact_mode" value="new"{% if v.contact_mode == "new" %} checked{% endif %}>مخاطب جدید</label></div>
+    <div data-mode="pick" class="field{% if errors.contact %} has-err{% endif %}"><label for="contact">مخاطب</label><select id="contact" class="input" name="contact"><option value="">— انتخاب کنید —</option>{% for c in contacts %}<option value="{{ c.pk }}"{% if v.contact|stringformat:"s" == c.pk|stringformat:"s" %} selected{% endif %}>{{ c.name }} · {{ c.mobile|mask }}</option>{% endfor %}</select>{% if errors.contact %}<span class="err">{{ errors.contact }}</span>{% endif %}</div>
+    <div data-mode="new" class="grid-auto" style="--min:240px">
+      <div class="field{% if errors.cname %} has-err{% endif %}"><label for="cname">نام و نام خانوادگی</label><input id="cname" class="input" name="cname" value="{{ v.cname }}">{% if errors.cname %}<span class="err">{{ errors.cname }}</span>{% endif %}</div>
+      <div class="field{% if errors.cmob %} has-err{% endif %}"><label for="cmob">موبایل</label><input id="cmob" class="input ltr" name="cmob" value="{{ v.cmob }}" inputmode="numeric" maxlength="11" data-lookup="#cmob-dup" data-lookup-use="1">{% if errors.cmob %}<span class="err">{{ errors.cmob }}</span>{% endif %}<div id="cmob-dup" class="note-box warn small" hidden></div></div>
+    </div>
+    <div class="grid-auto" style="--min:220px">
+      {% if perm.demands == "all" %}<div class="field"><label class="lbl" for="d-agent">مشاور مسئول</label><select id="d-agent" class="input" name="agent">{% for a in agents %}<option value="{{ a.pk }}"{% if v.agent|stringformat:"s" == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }}{% if a.role == "agent" %} · {{ a.get_deal_scope_display }}{% endif %}</option>{% endfor %}</select>
+        {% if not d %}<div data-route data-route-kind="demand" style="margin-top:6px"><span class="xs muted">با انتخاب معامله و منطقه، پیشنهاد ارجاع نمایش داده می‌شود.</span></div>{% endif %}</div>{% endif %}
+      {% if not d %}<label class="field"><span class="lbl">منبع</span><select class="input" name="source">{% for s in sources %}<option value="{{ s.key }}"{% if v.source == s.key %} selected{% endif %}>{{ s.label }}</option>{% endfor %}<option value="vumelk"{% if v.source == 'vumelk' %} selected{% endif %}>ویوملک</option></select></label>{% endif %}
+    </div>
+  </section>
+
+  <section class="card sh card-b col gap16">
+    <h2 style="font-size:16px">خواسته‌ها</h2>
+    <div class="field"><span class="lbl">نوع معامله</span><div class="chips"><label class="chip"><input type="radio" name="deal" value="sale"{% if v.deal == "sale" %} checked{% endif %}>خرید</label><label class="chip"><input type="radio" name="deal" value="rent"{% if v.deal == "rent" %} checked{% endif %}>اجاره</label></div></div>
+    <div class="grid-auto" style="--min:200px">
+      <label class="field{% if errors.city %} has-err{% endif %}"><span class="lbl">استان</span><select class="input" name="prov" data-l="prov"></select></label>
+      <label class="field{% if errors.city %} has-err{% endif %}"><span class="lbl">شهر</span><select class="input" name="city" data-l="city"></select>{% if errors.city %}<span class="err">{{ errors.city }}</span>{% endif %}</label>
+    </div>
+    <div class="field{% if errors.dists %} has-err{% endif %}" data-l="rp-wrap" hidden>
+      <div class="rp-head"><span class="lbl grow">منطقه و محله‌های مورد نظر <span class="muted xs">اختیاری</span></span><span class="rp-sum" data-rp-summary>کل شهر</span></div>
+      <span class="help">بدون انتخاب، کل شهر در نظر گرفته می‌شود. تیک منطقه یعنی همه‌ی محله‌های آن؛ برای محدودتر کردن، منطقه را باز کنید و محله‌ها را جدا انتخاب کنید.</span>
+      <div data-region-picker></div>
+      {% if errors.dists %}<span class="err">{{ errors.dists }}</span>{% endif %}</div>
+    <div class="note-box small" data-l="note" hidden>برای این شهر هنوز منطقه و محله کافی ثبت نشده است؛ متقاضی روی کل شهر تطبیق داده می‌شود.</div>
+    <div data-deal="sale" class="grid-auto" style="--min:220px">
+      <div class="field{% if errors.budget_min %} has-err{% endif %}"><label for="bmin">حداقل بودجه (تومان)</label><input id="bmin" class="input" name="budget_min" value="{{ v.budget_min }}" inputmode="numeric" data-words="#bmin-w"><span class="help" id="bmin-w"></span>{% if errors.budget_min %}<span class="err">{{ errors.budget_min }}</span>{% endif %}</div>
+      <div class="field{% if errors.budget_max %} has-err{% endif %}"><label for="bmax">سقف بودجه (تومان) *</label><input id="bmax" class="input" name="budget_max" value="{{ v.budget_max }}" inputmode="numeric" data-words="#bmax-w"><span class="help" id="bmax-w"></span>{% if errors.budget_max %}<span class="err">{{ errors.budget_max }}</span>{% endif %}</div>
+    </div>
+    <div data-deal="rent" class="grid-auto" style="--min:220px">
+      <div class="field{% if errors.deposit_max %} has-err{% endif %}"><label for="dmax">سقف ودیعه (تومان)</label><input id="dmax" class="input" name="deposit_max" value="{{ v.deposit_max }}" inputmode="numeric" data-words="#dmax-w"><span class="help" id="dmax-w"></span>{% if errors.deposit_max %}<span class="err">{{ errors.deposit_max }}</span>{% endif %}</div>
+      <div class="field"><label for="rmax">سقف اجاره ماهانه (تومان)</label><input id="rmax" class="input" name="rent_max" value="{{ v.rent_max }}" inputmode="numeric" data-words="#rmax-w"><span class="help" id="rmax-w"></span></div>
+    </div>
+    <div class="grid-auto" style="--min:150px">
+      <div class="field{% if errors.size_min %} has-err{% endif %}"><label for="smin">حداقل متراژ</label><input id="smin" class="input" name="size_min" value="{{ v.size_min }}" inputmode="numeric">{% if errors.size_min %}<span class="err">{{ errors.size_min }}</span>{% endif %}</div>
+      <div class="field"><label for="smax">حداکثر متراژ</label><input id="smax" class="input" name="size_max" value="{{ v.size_max }}" inputmode="numeric"></div>
+      <div class="field"><label for="rmin">حداقل خواب</label><select id="rmin" class="input" name="rooms_min">{% for n in "01234" %}<option value="{{ n }}"{% if v.rooms_min|stringformat:"s" == n %} selected{% endif %}>{{ n|fa }}+</option>{% endfor %}</select></div>
+    </div>
+    <div class="field"><span class="lbl">ویژگی‌های الزامی</span><div class="chips">{% for x in features %}<label class="chip"><input type="checkbox" name="musts" value="{{ x }}"{% if x in v.musts %} checked{% endif %}>{{ x }}</label>{% endfor %}</div><span class="help">فایلی که یک الزامی را نداشته باشد حداکثر ۶۰٪ امتیاز می‌گیرد.</span></div>
+    <div class="field"><label for="note">یادداشت</label><textarea id="note" class="input" name="note">{{ v.note }}</textarea></div>
+  </section>
+  <div class="row wrap gap8"><a class="btn btn-secondary" href="{% if d %}/demands/{{ d.pk }}/{% else %}/demands/{% endif %}">انصراف</a><span class="grow"></span><button class="btn btn-primary btn-lg">ذخیره و دیدن فایل‌های منطبق</button></div>
+</form>
+{{ loc_tree|json_script:"loc-tree" }}{{ v.dists|json_script:"v-dists" }}{{ v.hoods|json_script:"v-hoods" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/components/region-picker.js' %}?v={{ asset_v }}"></script>
+<script>
+(function(){
+  const f=document.getElementById('df'),$=s=>f.querySelector('[data-l="'+s+'"]'),J=id=>JSON.parse(document.getElementById(id).textContent);
+  const tree=J('loc-tree');let dists=new Set(J('v-dists').map(String)),hoods=new Set(J('v-hoods').map(String));
+  const mode=()=>f.querySelector('[name=contact_mode]:checked').value,syncMode=()=>f.querySelectorAll('[data-mode]').forEach(x=>x.hidden=x.dataset.mode!==mode());
+  f.querySelectorAll('[name=contact_mode]').forEach(r=>r.onchange=syncMode);syncMode();
+  document.addEventListener('vm:use-contact',e=>{f.querySelector('[name=contact_mode][value=pick]').checked=true;f.querySelector('[name=contact]').value=e.detail.id;syncMode();toast('مخاطب «'+e.detail.name+'» انتخاب شد')});
+  const deal=()=>f.querySelector('[name=deal]:checked').value,syncDeal=()=>f.querySelectorAll('[data-deal]').forEach(x=>x.hidden=x.dataset.deal!==deal());
+  f.querySelectorAll('[name=deal]').forEach(r=>r.onchange=syncDeal);syncDeal();
+  const opt=(items,ph,val)=>'<option value="">'+ph+'</option>'+items.map(x=>'<option value="'+x.id+'"'+(String(x.id)===String(val)?' selected':'')+'>'+vm.esc(x.name)+'</option>').join('');
+  const P=()=>tree.find(x=>String(x.id)===$('prov').value),C=()=>((P()||{}).cities||[]).find(x=>String(x.id)===$('city').value);
+  const rp=vmRegionPicker(f.querySelector('[data-region-picker]'),{dists:[...dists],hoods:[...hoods]});
+  // a city with districts or neighborhoods gets the picker; one without gets a note
+  function renderD(keep){const c=C(),has=!!c&&(c.dists.length>0||c.hoods.length>0);$('rp-wrap').hidden=!has;$('note').hidden=!c||has;rp.setCity(has?c:null,keep)}
+  $('prov').innerHTML=opt(tree,'انتخاب استان','{{ v.prov }}');
+  const fillCity=val=>{const p=P();$('city').innerHTML=opt(p?p.cities:[],'انتخاب شهر',val);$('city').disabled=!p};fillCity('{{ v.city }}');renderD(true);
+  $('prov').onchange=()=>{fillCity('');renderD()};
+  $('city').onchange=()=>renderD();
+})();
+</script>
+{% endblock %}

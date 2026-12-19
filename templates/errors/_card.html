@@ -1,0 +1,18 @@
+{% comment %} The body of the «no access» and «not found» pages. {% endcomment %}
+<div class="err-card{% if denied %} is-denied{% endif %}" role="alert" aria-live="polite">
+  <span class="err-ic">{% if denied %}{% icon 'lock' 28 %}{% else %}{% icon 'search' 28 %}{% endif %}</span>
+  <span class="err-code">{% if denied %}دسترسی محدود{% else %}صفحه پیدا نشد{% endif %} · خطای {{ status|fa }}</span>
+  <h1>{{ title }}</h1>
+  <p class="err-text">{{ text }}</p>
+  {% if me %}<dl class="err-meta">
+    <div><dt>نقش شما</dt><dd>{{ me.get_role_display }}</dd></div>
+    <div><dt>آژانس</dt><dd>{{ me.agency.name }}</dd></div>
+    <div><dt>نشانی</dt><dd class="ltr" title="{{ path }}">{{ path }}</dd></div>
+  </dl>{% endif %}
+  <div class="err-act">
+    {% if back_list %}<a class="btn btn-primary" href="{{ back_list.0 }}">{{ back_list.1 }}</a>{% endif %}
+    <a class="btn {% if back_list %}btn-secondary{% else %}btn-primary{% endif %}" href="/">{% icon 'home' 16 %} صفحه خانه</a>
+    {% if back %}<a class="btn btn-ghost" href="{{ back }}">{% icon 'chevR' 16 %} بازگشت به صفحه قبل</a>{% endif %}
+  </div>
+  {% if denied and manager %}<p class="err-help">{% icon 'info' 16 %}<span>اگر برای کارتان به این بخش نیاز دارید، از {{ manager.name }} (مدیر آژانس) بخواهید سطح دسترسی نقش شما را در «تنظیمات › جدول دسترسی» بررسی کند.</span></p>{% endif %}
+</div>

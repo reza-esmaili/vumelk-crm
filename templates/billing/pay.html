@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}پرداخت · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:560px">
+  <div class="page-h"><div class="ttl"><h1>پرداخت سفارش {{ order.pk|fa }}</h1><span class="sub">{{ order.plan.name }} · {{ order.get_kind_display }}</span></div></div>
+  <form method="post" class="card card-b col gap8">{% csrf_token %}
+    <div class="row" style="font-size:18px"><span class="grow">مبلغ</span><b>{{ order.total|fanum }} تومان</b></div>
+    {% if order.method == "wallet" %}<p class="small">این مبلغ از کیف پول ویوملک شما کم می‌شود.</p><button class="btn btn-primary">پرداخت از کیف پول</button>
+    {% elif order.method == "free" %}<button class="btn btn-primary">فعال‌سازی</button>
+    {% else %}<p class="small">به درگاه پرداخت نوین (شاپرک) می‌روید و پس از پرداخت به CRM برمی‌گردید.</p><button class="btn btn-primary">رفتن به درگاه</button>{% endif %}
+  </form>
+</div>
+{% endblock %}

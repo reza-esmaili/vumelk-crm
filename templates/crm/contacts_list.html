@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}مخاطبان · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>مخاطبان</h1><span class="sub">هر شخص یک ردیف دارد؛ نقش‌ها و ارتباط‌هایش کنار نامش است.</span></div></div>
+  <section class="card">
+    <form method="get" class="row wrap gap8" style="padding:10px 12px;border-bottom:1px solid var(--color-divider)">
+      <input class="input" name="q" value="{{ q }}" placeholder="جستجوی نام یا موبایل" style="width:240px;max-width:100%;height:38px"><input type="hidden" name="role" value="{{ role }}">
+      <div class="seg"><a href="{% qs role='all' %}" class="{% if role == 'all' %}on{% endif %}">همه</a><a href="{% qs role='owner' %}" class="{% if role == 'owner' %}on{% endif %}">مالک</a><a href="{% qs role='demand' %}" class="{% if role == 'demand' %}on{% endif %}">متقاضی</a><a href="{% qs role='lead' %}" class="{% if role == 'lead' %}on{% endif %}">سرنخ</a></div>
+      <span class="grow"></span><span class="small muted">{{ rows|length|fa }} مخاطب</span>
+    </form>
+    <div class="tbl-wrap"><table class="tbl cards">
+      <thead><tr><th>مخاطب</th><th>نقش‌ها</th><th>ارتباط‌ها</th><th>ثبت</th><th style="width:1%"></th></tr></thead>
+      <tbody>{% for r in rows %}<tr class="link" data-href="/contacts/{{ r.c.pk }}/">
+        <td><b>{{ r.c.name }}</b><span class="xs muted ltr" style="display:block;text-align:right">{{ r.masked }}</span></td>
+        <td data-l="نقش‌ها"><div class="row wrap gap4">{% for t, tone in r.roles %}<span class="badge plain t-{{ tone }}">{{ t }}</span>{% empty %}<span class="muted">—</span>{% endfor %}</div></td>
+        <td data-l="ارتباط‌ها" class="small"><span class="row wrap gap6"><span class="tag">{{ r.c.n_files|fa }} فایل</span><span class="tag">{{ r.c.n_dem|fa }} متقاضی</span><span class="tag">{{ r.n_cases|fa }} پرونده</span></span></td>
+        <td data-l="ثبت" class="small muted nowrap">{{ r.c.created_at|jdmy }}</td>
+        <td><form method="post" action="/contacts/{{ r.c.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-icon btn-ghost" aria-label="تماس">{% icon 'phone' %}</button></form></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% if not rows %}{% include "components/empty_state.html" with icon="users" title="مخاطبی پیدا نشد" text="مخاطبان با ثبت سرنخ، فایل ملک یا فایل متقاضی خودکار ساخته می‌شوند." only %}{% endif %}
+  </section>
+</div>
+{% endblock %}

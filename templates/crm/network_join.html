@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}قوانین شبکه همکاران · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" style="max-width:760px">
+  <div class="page-h"><div class="ttl"><h1>شبکه همکاران ویوملک</h1><span class="sub">همکاری سراسری آژانس‌ها روی فایل‌ها. عضویت با پذیرش این قوانین است.</span></div></div>
+  <section class="card sh card-b col gap16">
+    <h2 style="font-size:16px">قوانین شبکه · نسخه {{ version|fa }}</h2>
+    <ol class="nw-terms">{% for t in terms %}<li>{{ t }}</li>{% endfor %}</ol>
+    {% if member %}
+    <div class="note-box ok small">{% icon 'check' 16 %} آژانس شما عضو شبکه است.</div>
+    <div class="row wrap gap8"><a class="btn btn-primary" href="/network/">رفتن به شبکه</a>
+      {% if me.is_manager %}<form method="post" action="/network/leave/" data-confirm="فایل‌های شبکه آژانس به سطح «آژانس» برمی‌گردند و درخواست‌های در انتظار لغو می‌شوند." data-confirm-title="خروج از شبکه" data-confirm-ok="خروج" data-confirm-danger="1">{% csrf_token %}<button class="btn btn-ghost btn-danger">خروج از شبکه</button></form>{% endif %}</div>
+    {% elif me.is_manager %}
+    <form method="post" class="col gap12">{% csrf_token %}
+      <label class="check"><input type="checkbox" name="accept" value="1" required><span>قوانین بالا را از طرف آژانس {{ me.agency.name }} می‌پذیرم.</span></label>
+      <div><button class="btn btn-primary">عضویت در شبکه</button></div></form>
+    {% else %}<div class="note-box small">عضویت را مدیر آژانس انجام می‌دهد. تا آن موقع شبکه برای آژانس شما بسته است.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

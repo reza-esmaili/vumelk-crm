@@ -1,0 +1,5 @@
+{% load static %}{% if me.is_agent or can_route %}<a href="/intake/" role="menuitem">{% icon 'inbox' %} ثبت سرنخ و ارجاع</a>{% endif %}
+{% if perm.files_edit != "none" %}<a href="/files/new/" role="menuitem">{% icon 'building' %} فایل ملک</a>{% endif %}
+<a href="/demands/new/" role="menuitem">{% icon 'target' %} فایل متقاضی</a>
+<a href="/calendar/?new=1" role="menuitem">{% icon 'cal' %} فعالیت در تقویم</a>
+{% if me.is_manager %}<a href="/settings/members/?invite=1" role="menuitem">{% icon 'users' %} دعوت عضو</a>{% endif %}

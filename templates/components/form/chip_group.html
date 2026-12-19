@@ -1,0 +1,4 @@
+{# Single choice as chips. choices: [(value, label)]; the first is picked when nothing is saved and pick_first is set. #}
+<div class="field{% if error %} has-err{% endif %}"><span class="lbl">{{ label }}{% if required %} *{% endif %}</span>
+  <div class="chips" role="radiogroup" aria-label="{{ label }}">{% for v, l in choices %}<label class="chip"><input type="radio" name="{{ name }}" value="{{ v }}"{% if value|stringformat:"s" == v|stringformat:"s" or pick_first and not value and forloop.first %} checked{% endif %}>{{ l }}</label>{% endfor %}</div>
+  {% if error %}<span class="err">{{ error }}</span>{% endif %}</div>

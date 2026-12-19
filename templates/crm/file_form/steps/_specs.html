@@ -1,0 +1,28 @@
+<section class="card pf-pane" data-pane="1">
+  {% include "components/form/step_header.html" with title="مشخصات ملک" step=2 only %}
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="نوع ملک" hint="نوع معامله، کاربری و نوع ملک را انتخاب کنید" vis="public" only %}
+    <div class="field"><span class="lbl">نوع معامله *</span><div class="chips" role="radiogroup" aria-label="نوع معامله"><label class="chip"><input type="radio" name="deal" value="sale"{% if d.deal == "sale" %} checked{% endif %}>فروش</label><label class="chip"><input type="radio" name="deal" value="rent"{% if d.deal == "rent" %} checked{% endif %}>اجاره</label></div></div>
+    {% include "components/form/chip_group.html" with label="نوع کاربری" name="utype" choices=usage_types value=d.utype error=errors.utype required=True pick_first=True only %}
+    {% include "components/form/chip_group.html" with label="نوع ملک" name="etype" choices=estate_types value=d.etype error=errors.etype required=True pick_first=True only %}
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="ابعاد و ساختمان" hint="عدد را بدون واحد وارد کنید" vis="public" only %}
+    <div class="pf-cols three">
+      {% include "components/form/affix_input.html" with id="size" name="size" label="متراژ" unit="متر" value=d.size placeholder="مثلاً ۱۴۰" error=errors.size required=True only %}
+      <div class="field{% if errors.year %} has-err{% endif %}"><label for="year">سال ساخت</label><input id="year" class="input" name="year" value="{{ d.year }}" inputmode="numeric" placeholder="مثلاً ۱۳۹۸">{% if errors.year %}<span class="err">{{ errors.year }}</span>{% endif %}</div>
+      <div class="field"><label for="floor">طبقه</label><input id="floor" class="input" name="floor" value="{{ d.floor }}" placeholder="مثلاً ۳ از ۵"></div>
+    </div>
+    <div class="pf-cols three">
+      {% include "components/form/counter.html" with id="rooms" name="rooms" label="اتاق خواب" value=d.rooms error=errors.rooms only %}
+    </div>
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="امکانات" hint="موارد موجود در ملک را علامت بزنید" vis="public" only %}
+    {% include "components/form/feature_checks.html" with name="feats" items=features selected=d.feats only %}
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="توضیحات آگهی" hint="شماره تماس یا لینک خارجی در توضیحات باعث رد آگهی می‌شود" vis="public" only %}
+    <div class="field"><label for="desc" class="sr">توضیحات آگهی</label><textarea id="desc" class="input" name="desc" maxlength="1000" data-char-count="#desc-n">{{ d.desc }}</textarea><span class="help ltr" id="desc-n" style="text-align:left"></span></div>
+  </div>
+</section>

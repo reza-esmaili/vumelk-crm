@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{% if denied %}دسترسی محدود{% else %}صفحه پیدا نشد{% endif %} · CRM ویوملک{% endblock %}
+{% block body %}
+<div class="login err-bare">
+  <div class="err-page"><div class="col gap16" style="align-items:center"><img src="{% static 'img/vumelk-logo.svg' %}" alt="VUMELK" style="height:44px">{% include "errors/_card.html" %}</div></div>
+</div>
+{% endblock %}

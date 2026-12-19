@@ -1,0 +1,23 @@
+<section class="card pf-pane" data-pane="0">
+  {% include "components/form/step_header.html" with title="مالک" step=1 only %}
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="اطلاعات مالک" hint="مالک را از مخاطبان انتخاب کنید یا مخاطب جدید بسازید" vis="private" vis_text="خصوصی · شماره مالک هرگز در آگهی نمایش داده نمی‌شود" only %}
+    <div class="seg" role="radiogroup"><label><input type="radio" name="owner_mode" value="pick"{% if d.owner_mode == "pick" %} checked{% endif %}>انتخاب از مخاطبان</label><label><input type="radio" name="owner_mode" value="new"{% if d.owner_mode == "new" %} checked{% endif %}>مخاطب جدید</label></div>
+    <div data-mode="pick" class="field{% if errors.owner %} has-err{% endif %}"><label for="owner">مالک *</label>
+      <select id="owner" class="input" name="owner" data-combo data-combo-placeholder="جستجوی نام، نام خانوادگی یا شماره موبایل…" data-combo-empty="مخاطبی با این مشخصات نیست؛ «مخاطب جدید» را انتخاب کنید"><option value="">انتخاب کنید</option>{% for c in contacts %}<option value="{{ c.pk }}" data-sub="{{ c.mobile|mask }}"{% if d.owner|stringformat:"s" == c.pk|stringformat:"s" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+      {% if errors.owner %}<span class="err">{{ errors.owner }}</span>{% endif %}</div>
+    <div data-mode="new" class="pf-cols">
+      <div class="field{% if errors.oname %} has-err{% endif %}"><label for="oname">نام و نام خانوادگی مالک *</label><input id="oname" class="input" name="oname" value="{{ d.oname }}">{% if errors.oname %}<span class="err">{{ errors.oname }}</span>{% endif %}</div>
+      <div class="field{% if errors.omob %} has-err{% endif %}"><label for="omob">موبایل مالک *</label><input id="omob" class="input ltr" name="omob" value="{{ d.omob }}" inputmode="numeric" maxlength="11" data-lookup="#omob-dup" data-lookup-use="1">{% if errors.omob %}<span class="err">{{ errors.omob }}</span>{% endif %}<div id="omob-dup" class="note-box warn small" hidden></div></div>
+    </div>
+  </div>
+  <div class="pf-sec">
+    {% include "components/form/section_header.html" with title="منبع فایل" hint="از کجا با این ملک آشنا شدید" vis="private" only %}
+    <div class="pf-cols">
+      <div class="field"><label for="src">منبع فایل</label><select id="src" class="input" name="src">{% for s in sources %}<option value="{{ s.key }}"{% if d.src == s.key %} selected{% endif %}>{{ s.label }}</option>{% endfor %}</select></div>
+      <div class="field{% if not p %} wide{% endif %}{% if errors.src_url %} has-err{% endif %}"><label for="src_url">لینک آگهی منبع (دیوار، شیپور…)</label>{% if p %}<input id="src_url" class="input ltr" name="src_url" value="{{ d.src_url }}" placeholder="https://divar.ir/v/…">{% else %}<div class="row gap8"><input id="src_url" class="input ltr grow" name="src_url" value="{{ d.src_url }}" placeholder="https://divar.ir/v/…"><button type="button" class="btn btn-secondary" data-ad-fetch>{% icon 'download' 16 %} دریافت اطلاعات</button></div><span class="hint xs muted">با لینک آگهی دیوار یا شیپور، مشخصات، قیمت، موقعیت و عکس‌های آن در فرم وارد می‌شود.</span>{% endif %}{% if errors.src_url %}<span class="err">{{ errors.src_url }}</span>{% endif %}
+        {% if d.ad_dup %}<div class="note-box err small"><b>{{ d.ad_dup }}</b></div>{% endif %}
+        {% if d.ad_notes %}<div class="note-box warn small">{% for n in d.ad_notes %}{{ n }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}</div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}گزارش‌ها · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>گزارش‌ها</h1><span class="sub">عملکرد مشاوران، منبع سرنخ‌ها و فایل‌های راکد · {{ rp.rate_tip }}</span></div>
+    <div class="seg solid">{% for n in rp.periods %}<a href="?period={{ n }}" class="{% if n == rp.period %}on{% endif %}">{{ n|fa }} روز</a>{% endfor %}</div></div>
+  {% include "crm/_manager.html" %}
+</div>
+{% endblock %}

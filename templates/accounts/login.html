@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}ورود · CRM ویوملک{% endblock %}
+{% block body %}
+<div class="login">
+  <div class="login-art" aria-hidden="true">
+    <div class="login-art-in">
+      <img src="{% static 'img/vumelk-logo.svg' %}" alt="">
+      <b>CRM مشاوران و آژانس‌های ویوملک</b>
+      <ul>
+        <li>{% icon 'inbox' 20 %}<span>سرنخ‌های تماس، چت و بازدید آگهی‌ها در یک صندوق</span></li>
+        <li>{% icon 'target' 20 %}<span>تطبیق زنده متقاضیان با فایل‌های ملک</span></li>
+        <li>{% icon 'kanban' 20 %}<span>پرونده، تقویم و قرارداد تا آخرین قدم</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="login-pane"><div class="login-box">
+    <img src="{% static 'img/vumelk-logo.svg' %}" alt="VUMELK">
+    {% if step == "login" %}
+      <div><h1>ورود به CRM ویوملک</h1><p class="muted">با همان حساب ویوملک وارد شوید؛ آگهی‌ها و پروفایل شما خودکار متصل می‌شوند.</p></div>
+      {% if failed %}<div class="card" role="alert" style="padding:12px 14px;font-size:13px"><b>ورود انجام نشد</b><span class="muted" style="display:block;margin-top:4px">ویوملک ورود را تأیید نکرد یا در دسترس نبود. چند لحظه بعد دوباره تلاش کنید؛ اگر تکرار شد با پشتیبانی ویوملک تماس بگیرید.</span></div>{% endif %}
+      <a class="btn btn-primary btn-lg" href="/accounts/sso/start/">{% if failed %}تلاش دوباره با حساب ویوملک{% else %}ورود با حساب ویوملک{% endif %}</a>
+      <div class="muted" style="font-size:12px;text-align:center">حساب ویوملک ندارید؟ <a href="{{ conf.SIGNUP_URL }}" rel="noopener">ثبت‌نام در vumelk.ir</a></div>
+    {% elif step == "mock" %}
+      <a class="btn btn-ghost" href="/accounts/login/" style="align-self:flex-start;padding-inline:0">‹ بازگشت</a>
+      <div><h1>حساب ویوملک</h1><p class="muted">ورود ویوملک در این نصب شبیه‌سازی می‌شود. شماره موبایل حساب را وارد کنید.</p></div>
+      <form method="post" action="/accounts/sso/mock/" class="col gap12">{% csrf_token %}
+        <div class="field"><label for="mob">موبایل حساب ویوملک</label><input id="mob" name="mobile" class="input ltr" inputmode="numeric" maxlength="11" placeholder="09121234567" required autofocus></div>
+        <button class="btn btn-primary btn-lg">ادامه</button>
+      </form>
+      {% if members %}<div class="col gap4"><span class="lbl">اعضای نمونه</span>
+        {% for m in members %}<form method="post" action="/accounts/sso/mock/">{% csrf_token %}<input type="hidden" name="mobile" value="{{ m.mobile }}"><button class="li link login-member"><span class="grow"><span class="t">{{ m.name }}</span><span class="s">{{ m.get_role_display }} · {{ m.agency.name }}</span></span><span class="ltr muted small">{{ m.mobile|mask }}</span></button></form>{% endfor %}
+      </div>{% endif %}
+    {% else %}
+      <a class="btn btn-ghost" href="/accounts/login/" style="align-self:flex-start;padding-inline:0">‹ بازگشت</a>
+      <div><h1>کد تأیید</h1><p class="muted">کد ۵ رقمی به <span class="ltr">{{ masked }}</span> پیامک شد.</p></div>
+      {% if demo_code %}<div class="demo-note">نسخه آزمایشی · کد: <b style="letter-spacing:2px">{{ demo_code|fa }}</b></div>{% endif %}
+      <form method="post" class="col gap12">{% csrf_token %}
+        <div class="field{% if err %} has-err{% endif %}"><label for="otp">کد تأیید</label><input id="otp" name="code" class="input ltr otp" inputmode="numeric" autocomplete="one-time-code" maxlength="5" required autofocus>{% if err %}<span class="err" role="alert">{{ err }}</span>{% endif %}</div>
+        <button class="btn btn-primary btn-lg">تأیید و ورود</button>
+      </form>
+      <form method="post">{% csrf_token %}<button class="btn btn-ghost" name="resend" value="1" style="width:100%">ارسال دوباره کد</button></form>
+    {% endif %}
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block title %}تنظیمات · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>تنظیمات</h1><span class="sub">{{ me.agency.name }}{% if me.agency.branch %} · {{ me.agency.branch }}{% endif %}{% if not can_edit %} · فقط مدیر آژانس می‌تواند تغییر دهد{% endif %}</span></div></div>
+  <div class="settings">
+    <nav class="set-nav card" style="padding:6px">{% for k, l, i in sections %}<a href="/settings/{{ k }}/" class="{% if k == section %}on{% endif %}">{% icon i 16 %} {{ l }}</a>{% endfor %}</nav>
+    <section class="card card-b col gap16" style="min-width:0">
+    {% if section == "members" %}
+      <div class="row wrap gap8"><h2 class="grow" style="font-size:17px">اعضا و نقش‌ها</h2>{% if can_edit and members_here %}<button class="btn btn-primary" data-open="#dlg-invite">{% icon 'plus' 16 %} دعوت عضو</button>{% elif can_edit %}<a class="btn btn-primary" href="{{ team_url }}">{% icon 'users' 16 %} مدیریت اعضا در ویوملک</a>{% endif %}</div>
+      {% if not members_here %}<p class="small muted">افزودن مشاور و منشی، تغییر نقش و جدا کردن عضو در پنل ویوملک انجام می‌شود و چند ثانیه بعد اینجا دیده می‌شود. حوزه کاری و محله‌های تخصصی هر مشاور را اینجا تنظیم کنید.</p>{% endif %}
+      <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>نام</th><th>موبایل</th><th>نقش</th><th>حوزه کاری و محله‌های تخصصی</th><th>وضعیت</th><th></th></tr></thead><tbody>
+        {% for m in members %}<tr><td><b>{{ m.name }}</b>{% if m.pk == me.pk %} <span class="badge plain t-green">شما</span>{% endif %}</td><td data-l="موبایل" class="ltr small" style="text-align:right">{{ m.mobile|mask }}</td>
+          <td data-l="نقش">{% if can_edit and members_here and m.pk != me.pk %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="role"><input type="hidden" name="id" value="{{ m.pk }}"><select class="input" name="role" data-autosubmit style="width:auto;height:36px;font-size:12.5px">{% for k, l in roles %}<option value="{{ k }}"{% if m.role == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>{% else %}{{ m.get_role_display }}{% endif %}</td>
+          <td data-l="حوزه کاری" class="small">{% if m.role == "agent" %}<span class="badge plain t-{% if m.deal_scope == 'sale' %}green{% elif m.deal_scope == 'rent' %}info{% else %}purple{% endif %}">{{ m.get_deal_scope_display }}</span>
+            <span class="xs muted">{% for r in m.regions.all|slice:":3" %}{{ r.name }}{% if not forloop.last %}، {% endif %}{% empty %}بدون محله تخصصی{% endfor %}{% if m.regions.count > 3 %} +{{ m.regions.count|add:"-3"|fa }}{% endif %}</span>
+            {% if can_edit %}<a class="xs" href="/settings/members/{{ m.pk }}/">ویرایش</a>{% endif %}{% else %}—{% endif %}</td>
+          <td data-l="وضعیت"><span class="row gap6 small"><i class="dot" style="background:{% if m.pending %}var(--amber-solid){% elif m.active %}var(--color-accent){% else %}var(--color-neutral-400){% endif %}"></i>{% if m.pending %}دعوت در انتظار{% elif m.active %}فعال{% else %}جدا از آژانس{% endif %}</span></td>
+          <td>{% if can_edit and members_here and m.pk != me.pk %}<form method="post" data-confirm="{% if m.active %}دسترسی {{ m.name }} به CRM آژانس قطع می‌شود.{% else %}{{ m.name }} دوباره عضو فعال می‌شود.{% endif %}" data-confirm-ok="{% if m.active %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}"{% if m.active %} data-confirm-danger="1"{% endif %}>{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ m.pk }}"><button class="btn btn-ghost btn-sm{% if m.active %} btn-danger{% endif %}">{% if m.active %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}</button></form>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% elif section == "access" %}
+      <div class="row wrap gap8"><h2 class="grow" style="font-size:17px">جدول دسترسی</h2>
+        {% if can_edit and customized %}<form method="post" data-confirm="دسترسی مشاور و منشی به حالت پیش‌فرض CRM برمی‌گردد." data-confirm-ok="بازگشت به پیش‌فرض">{% csrf_token %}<input type="hidden" name="action" value="reset"><button class="btn btn-ghost btn-sm">بازگشت به پیش‌فرض</button></form>{% endif %}</div>
+      <p class="small muted">{% if can_edit %}سطح دسترسی هر نقش را انتخاب کنید و ذخیره بزنید. تغییر برای همه اعضای آن نقش بلافاصله اعمال و در سوابق دسترسی ثبت می‌شود. مدیر آژانس همیشه همه دسترسی‌ها را دارد تا آژانس هیچ‌وقت قفل نشود.{% else %}فقط مدیر آژانس می‌تواند این جدول را تغییر دهد.{% endif %}</p>
+      <form method="post" id="perm-form">{% csrf_token %}<input type="hidden" name="action" value="save"></form>
+      <div class="tbl-wrap"><table class="tbl cards perm"><thead><tr><th>اقدام</th>{% for r, l in roles %}<th>{{ l }}</th>{% endfor %}<th>مدیر آژانس</th></tr></thead><tbody>
+        {% for row in rows %}<tr><td><b style="font-weight:600">{{ row.label }}</b></td>
+          {% for role, cur, changed in row.cells %}<td class="small" data-l="{% if forloop.first %}{{ roles.0.1 }}{% else %}{{ roles.1.1 }}{% endif %}">{% if can_edit %}<select class="input" form="perm-form" name="{{ role }}__{{ row.key }}" aria-label="{{ row.label }}" style="width:auto;min-width:150px;height:36px;font-size:12.5px{% if changed %};border-color:var(--color-accent){% endif %}">{% for v, l in row.opts %}<option value="{{ v }}"{% if v == cur %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% else %}{% for v, l in row.opts %}{% if v == cur %}{{ l }}{% endif %}{% endfor %}{% endif %}{% if changed %} <span class="badge plain t-green" title="با پیش‌فرض فرق دارد">تغییر یافته</span>{% endif %}</td>{% endfor %}
+          <td class="small" data-l="مدیر آژانس">{{ row.full }}</td></tr>{% endfor %}
+        <tr><td><b style="font-weight:600">قراردادها</b><div class="small muted">ثبت فقط در ویوملک</div></td>{% for r, l in roles %}<td class="small" data-l="{{ l }}">—</td>{% endfor %}<td class="small" data-l="مدیر آژانس">مشاهده و بررسی</td></tr>
+        <tr><td><b style="font-weight:600">اشتراک و پرداخت</b></td>{% for r, l in roles %}<td class="small" data-l="{{ l }}">—</td>{% endfor %}<td class="small" data-l="مدیر آژانس">خرید و تمدید</td></tr>
+        <tr><td><b style="font-weight:600">تنظیمات آژانس</b></td>{% for r, l in roles %}<td class="small" data-l="{{ l }}">مشاهده</td>{% endfor %}<td class="small" data-l="مدیر آژانس">ویرایش</td></tr>
+      </tbody></table></div>
+      {% if can_edit %}<div class="row gap8"><button class="btn btn-primary" form="perm-form">ذخیره دسترسی‌ها</button></div>{% endif %}
+      <div class="note-box small">{% icon 'shield' 16 %} شماره مالک همیشه پوشیده نمایش داده می‌شود؛ تماس یک‌کلیکی بدون نمایش شماره کار می‌کند و هر نمایش شماره با دلیل در سوابق دسترسی ثبت می‌شود.</div>
+    {% elif section == "routing" %}
+      <h2 style="font-size:17px">ارجاع هوشمند</h2>
+      <p class="small muted">وقتی منشی متقاضی یا ملک جدیدی ثبت می‌کند، به هر مشاور هم‌حوزه امتیازی داده می‌شود. وزن هر عامل را اینجا تعیین کنید؛ وزن‌ها نسبت به هم سنجیده می‌شوند و لازم نیست جمعشان ۱۰۰ باشد.</p>
+      <form method="post" class="col gap12" style="max-width:520px">{% csrf_token %}<input type="hidden" name="action" value="save">
+        {% for k, label, w in factors %}<div class="row gap12"><label class="grow" for="w-{{ k }}">{{ label }}</label><input id="w-{{ k }}" class="input ltr" name="{{ k }}" value="{{ w }}" inputmode="numeric" style="width:90px"{% if not can_edit %} disabled{% endif %}></div>{% endfor %}
+        <span class="help">تطبیق: بهترین فایل یا مشتری منطبق مشاور · تجربه محله: محله تخصصی یا فایل‌های قبلی در همان محدوده · حجم کار: سرنخ بی‌پاسخ و پرونده باز کمتر · عملکرد: قراردادهای هم‌نوع در ۶ ماه اخیر</span>
+        {% if can_edit %}<div class="row gap8"><button class="btn btn-primary">ذخیره وزن‌ها</button><button class="btn btn-ghost" name="action" value="reset">پیش‌فرض</button></div>{% endif %}</form>
+      <div class="note-box small">{% if routed %}در ۹۰ روز اخیر {{ routed|fa }} ارجاع ثبت شده و در {{ followed|fa }} مورد پیشنهاد اول سیستم انتخاب شده است.{% else %}هنوز ارجاعی با پیشنهاد سیستم ثبت نشده است.{% endif %}
+        {% if unscoped %} {{ unscoped|fa }} مشاور هنوز محله تخصصی ندارند؛ از «اعضا و نقش‌ها» تعیین کنید.{% endif %}</div>
+    {% elif section == "pipeline" %}
+      <div class="row wrap gap8"><h2 class="grow" style="font-size:17px">مراحل پرونده</h2>{% if can_edit %}<form method="post" data-confirm="مراحل به پیش‌فرض برمی‌گردد و پرونده‌های مراحل سفارشی به «جدید» منتقل می‌شوند." data-confirm-ok="بازگشت به پیش‌فرض">{% csrf_token %}<input type="hidden" name="action" value="reset"><button class="btn btn-ghost btn-sm">بازگشت به پیش‌فرض</button></form>{% endif %}</div>
+      <p class="small muted">«جدید» همیشه مرحله اول است و «قرارداد» و «بسته‌شده» همیشه آخر می‌مانند. تغییرات بلافاصله روی برد پرونده‌ها اعمال می‌شود.</p>
+      <form method="post" id="pl-save">{% csrf_token %}<input type="hidden" name="action" value="save"></form>
+      <div class="col gap8">
+        {% for s in stages %}<div class="row wrap gap8 t-{{ s.tone }}" style="padding:8px 10px;border:1px solid var(--color-divider);border-radius:12px">
+          <span class="dot"></span><b class="xs muted" style="width:20px">{{ forloop.counter|fa }}</b>
+          <input class="input grow" form="pl-save" name="label_{{ s.pk }}" value="{{ s.label }}"{% if not can_edit %} disabled{% endif %} style="min-width:140px">
+          <select class="input" form="pl-save" name="tone_{{ s.pk }}" style="width:auto"{% if not can_edit %} disabled{% endif %}>{% for k, l in tones %}<option value="{{ k }}"{% if s.tone == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+          <span class="xs muted nowrap">{{ s.n|fa }} پرونده</span>
+          {% if can_edit and s.key != "new" %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="up"><input type="hidden" name="id" value="{{ s.pk }}"><button class="btn btn-icon btn-ghost btn-sm" aria-label="بالا"{% if forloop.counter0 <= 1 %} disabled{% endif %}>↑</button></form>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="down"><input type="hidden" name="id" value="{{ s.pk }}"><button class="btn btn-icon btn-ghost btn-sm" aria-label="پایین"{% if forloop.last %} disabled{% endif %}>↓</button></form>
+            <form method="post" data-confirm="مرحله «{{ s.label }}» حذف می‌شود و {{ s.n|fa }} پرونده آن به مرحله قبلی منتقل می‌شود." data-confirm-ok="حذف مرحله" data-confirm-danger="1">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ s.pk }}"><button class="btn btn-icon btn-ghost btn-sm btn-danger" aria-label="حذف">{% icon 'x' 16 %}</button></form>
+          {% else %}<span class="badge plain t-outline">ثابت</span>{% endif %}
+        </div>{% endfor %}
+        <div class="row wrap gap8" style="padding:8px 10px;border:1px dashed var(--color-divider);border-radius:12px;opacity:.75"><span class="dot" style="background:var(--color-accent-800)"></span><b class="grow">قرارداد</b><span class="badge plain t-outline">ثابت</span></div>
+        <div class="row wrap gap8" style="padding:8px 10px;border:1px dashed var(--color-divider);border-radius:12px;opacity:.75"><span class="dot"></span><b class="grow">بسته‌شده</b><span class="badge plain t-outline">ثابت</span></div>
+      </div>
+      {% if can_edit %}<div class="row wrap gap8"><button class="btn btn-primary" form="pl-save">ذخیره نام و رنگ‌ها</button><span class="grow"></span>
+        <form method="post" class="row gap8">{% csrf_token %}<input type="hidden" name="action" value="add"><input class="input" name="label" placeholder="مرحله جدید، مثلاً بررسی مدارک" required style="width:240px"><select class="input" name="tone" style="width:auto">{% for k, l in tones %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select><button class="btn btn-secondary">{% icon 'plus' 16 %} افزودن</button></form></div>{% endif %}
+    {% elif section == "types" %}
+      <h2 style="font-size:17px">انواع فعالیت</h2><p class="small muted">نوع جدید بلافاصله در فرم «افزودن فعالیت» ظاهر می‌شود.</p>
+      <div class="chips">{% for t in types %}<span class="chip{% if t.system %} on{% endif %}" style="cursor:default">{{ t.label }}{% if t.system %}<span class="xs muted">سیستمی</span>{% elif can_edit %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ t.pk }}"><button class="btn btn-icon btn-ghost btn-sm" style="width:24px;min-height:24px" aria-label="حذف">{% icon 'x' 14 %}</button></form>{% endif %}</span>{% endfor %}</div>
+      {% if can_edit %}<form method="post" class="row gap8">{% csrf_token %}<input type="hidden" name="action" value="add"><input class="input" name="label" placeholder="مثلاً جلسه با مالک" required style="max-width:280px"><button class="btn btn-secondary">{% icon 'plus' 16 %} افزودن نوع</button></form>{% endif %}
+    {% elif section == "sources" %}
+      <h2 style="font-size:17px">منابع سرنخ</h2><p class="small muted">ویوملک منبع سیستمی است (سرنخ‌هایش خودکار می‌آیند) و حذف نمی‌شود. با حذف منبع دستی، برچسب سرنخ‌های قبلی حفظ می‌شود.</p>
+      <div class="col gap8">{% for s in sources %}
+        <div class="row wrap gap8 t-{{ s.tone }}" style="padding:8px 10px;border:1px solid var(--color-divider);border-radius:12px">
+          <span class="tile tone">{% icon s.icon 16 %}</span>
+          {% if can_edit %}<form method="post" class="row gap8 grow" style="min-width:220px">{% csrf_token %}<input type="hidden" name="action" value="save"><input type="hidden" name="id" value="{{ s.pk }}"><input class="input grow" name="label" value="{{ s.label }}"><select class="input" name="tone" style="width:auto" data-autosubmit>{% for k, l in tones %}<option value="{{ k }}"{% if s.tone == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+          {% else %}<b class="grow">{{ s.label }}</b>{% endif %}
+          <span class="xs muted nowrap">{{ s.n|fa }} سرنخ · {% if s.system %}سیستمی{% else %}دستی{% endif %}</span>
+          {% if can_edit %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ s.pk }}"><button class="toggle{% if s.active %} on{% endif %}" aria-label="روشن/خاموش" aria-pressed="{{ s.active|yesno:'true,false' }}"></button></form>
+            {% if not s.system %}<form method="post" data-confirm="منبع «{{ s.label }}» حذف شود؟" data-confirm-ok="حذف" data-confirm-danger="1">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ s.pk }}"><button class="btn btn-icon btn-ghost btn-sm btn-danger" aria-label="حذف">{% icon 'x' 16 %}</button></form>{% endif %}{% endif %}
+        </div>{% endfor %}</div>
+      {% if can_edit %}<form method="post" class="row wrap gap8">{% csrf_token %}<input type="hidden" name="action" value="add"><input class="input" name="label" placeholder="مثلاً اینستاگرام یا تابلو ملک" required style="max-width:260px"><select class="input" name="tone" style="width:auto">{% for k, l in tones %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select><select class="input" name="icon" style="width:auto">{% for i in icons %}<option value="{{ i }}">{{ i }}</option>{% endfor %}</select><button class="btn btn-secondary">{% icon 'plus' 16 %} تعریف منبع</button></form>{% endif %}
+    {% elif section == "sms" %}
+      <h2 style="font-size:17px">قالب‌های پیامک</h2>
+      <p class="small muted">متغیرها: {% for v in vars %}<code class="tag">{{ "{" }}{{ v }}{{ "}" }}</code> {% endfor %}</p>
+      <div class="col gap12">{% for t in templates %}
+        <div class="col gap8" style="padding:12px;border:1px solid var(--color-divider);border-radius:12px">
+          <div class="row gap8"><b class="grow">{{ t.label }}</b><span class="xs muted">{{ t.event }}</span>{% if can_edit %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ t.pk }}"><button class="toggle{% if t.on %} on{% endif %}" aria-label="روشن/خاموش" aria-pressed="{{ t.on|yesno:'true,false' }}"></button></form>{% endif %}</div>
+          {% if can_edit %}<form method="post" class="col gap8">{% csrf_token %}<input type="hidden" name="action" value="save"><input type="hidden" name="id" value="{{ t.pk }}"><textarea class="input" name="body" style="min-height:64px">{{ t.body }}</textarea><div><button class="btn btn-secondary btn-sm">ذخیره متن</button></div></form>{% endif %}
+          <div class="sms-prev"><span class="xs muted" style="display:block">پیش‌نمایش</span>{{ t.preview }}</div>
+        </div>{% endfor %}</div>
+    {% elif section == "regions" %}
+      <div class="col gap16" id="regions-main" data-swap data-swap-part>
+      <div class="row wrap gap12" style="align-items:flex-start">
+        <div class="grow" style="min-width:240px"><h2 style="font-size:17px">منطقه‌های تحت پوشش</h2>
+          <p class="small muted" style="margin-top:4px;text-wrap:pretty">محله‌هایی که آژانس در آن‌ها فعال است. ارجاع هوشمند و انتخاب محله‌های تخصصی مشاوران از همین فهرست استفاده می‌کنند. هر شهر جدا نمایش داده می‌شود: شهر را انتخاب کنید و محله‌هایش را علامت بزنید.</p></div>
+        <div class="rg-sum"><span><b>{{ covered|length|fa }}</b> شهر</span><span><b>{{ picked_n|fa }}</b> محله</span></div>
+      </div>
+      <div class="rg">
+        <div class="rg-side">
+          <div class="rg-side-h">شهرهای تحت پوشش</div>
+          <nav class="rg-cities">
+            {% for c in covered %}<a href="?city={{ c.id }}" class="rg-city{% if cur and c.id == cur.id %} on{% endif %}">
+              <span class="rg-city-t"><b>{{ c.name }}</b><span class="xs muted">{{ c.province }}</span></span>
+              <span class="rg-city-n">{{ c.n|fa }}<span class="muted">/{{ c.total|fa }}</span></span>
+              <span class="rg-bar"><i style="width:{% widthratio c.n c.total 100 %}%"></i></span></a>
+            {% empty %}<p class="xs muted" style="padding:6px 4px">هنوز شهری انتخاب نشده است.</p>{% endfor %}
+          </nav>
+          <form method="get" class="rg-add">
+            <span class="lbl">{% icon 'plus' 14 %} افزودن شهر</span>
+            <select class="input" data-rg-prov aria-label="استان"><option value="">استان…</option>{% for pid, p in picker %}<option value="{{ pid }}"{% if cur and pid == cur.province_id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+            <select class="input" name="city" data-rg-city aria-label="شهر" required><option value="">شهر…</option></select>
+            <button class="btn btn-secondary">نمایش محله‌ها</button>
+          </form>
+          {{ picker_js|json_script:"rg-picker" }}
+        </div>
+        <div class="rg-main">
+          {% if cur %}
+          <form method="post" action="/settings/regions/" class="rg-form" data-rg-form>{% csrf_token %}<input type="hidden" name="city" value="{{ cur.id }}">
+            <div class="rg-head">
+              <div class="grow"><h3>{{ cur.name }}</h3><span class="xs muted">{{ cur.province }}{% if cur.dists|length > 1 %} · {{ cur.dists|length|fa }} منطقه{% endif %} · {% if cur.agents %}{{ cur.agents|fa }} مشاور متخصص{% else %}بدون مشاور متخصص{% endif %}</span></div>
+              <span class="rg-count"><b data-rg-count>{{ cur.n|fa }}</b> از {{ cur.total|fa }} محله</span>
+            </div>
+            <div class="rg-tools">
+              <span class="rg-q">{% icon 'search' 16 %}<input class="input" type="search" data-rg-q placeholder="جستجوی محله در {{ cur.name }}" aria-label="جستجوی محله"></span>
+              {% if can_edit %}<button type="button" class="btn btn-ghost btn-sm" data-rg-set="1">انتخاب همه</button><button type="button" class="btn btn-ghost btn-sm" data-rg-set="0">پاک کردن</button>{% endif %}
+            </div>
+            <div class="rg-dists">
+              {% for d in cur.dists %}
+              <div class="rg-dist{% if d.n or cur.dists|length == 1 %} open{% endif %}" data-rg-dist>
+                <div class="rg-dist-h">
+                  <input type="checkbox" data-rg-all aria-label="همه محله‌های {{ d.name }}"{% if d.n and d.n == d.hoods|length %} checked{% endif %}{% if not can_edit %} disabled{% endif %}>
+                  <button type="button" class="rg-dist-t" data-rg-toggle aria-expanded="{% if d.n or cur.dists|length == 1 %}true{% else %}false{% endif %}"><b>{{ d.name }}</b><span class="rg-dist-n{% if d.n %} on{% endif %}" data-rg-n>{{ d.n|fa }} از {{ d.hoods|length|fa }}</span>{% icon 'chevD' 16 %}</button>
+                </div>
+                <div class="chips rg-chips">{% for h in d.hoods %}<label class="chip" data-rg-name="{{ h.name }}"><input type="checkbox" name="hoods" value="{{ h.id }}"{% if h.id in picked %} checked{% endif %}{% if not can_edit %} disabled{% endif %}>{{ h.name }}</label>{% endfor %}</div>
+              </div>
+              {% endfor %}
+              <p class="small muted" data-rg-none hidden>محله‌ای با این نام در {{ cur.name }} پیدا نشد.</p>
+            </div>
+            {% if can_edit %}<div class="rg-foot">
+              <span class="xs muted grow" data-rg-dirty hidden>{% icon 'alert' 14 %} تغییرات هنوز ذخیره نشده است</span>
+              {% if cur.n %}<button class="btn btn-ghost btn-sm btn-danger" form="rg-remove">{% icon 'trash' 16 %} حذف {{ cur.name }} از پوشش</button>{% endif %}
+              <button class="btn btn-primary" name="action" value="save">ذخیره محله‌های {{ cur.name }}</button>
+            </div>{% endif %}
+          </form>
+          {% if can_edit and cur.n %}<form method="post" action="/settings/regions/" id="rg-remove" hidden data-confirm="همه محله‌های {{ cur.name }} از منطقه‌های تحت پوشش آژانس برداشته می‌شوند. محله‌های تخصصی مشاوران تغییری نمی‌کند." data-confirm-title="حذف {{ cur.name }}" data-confirm-ok="حذف شهر" data-confirm-danger="1">{% csrf_token %}<input type="hidden" name="city" value="{{ cur.id }}"><input type="hidden" name="action" value="remove"></form>{% endif %}
+          {% else %}
+          {% include "components/empty_state.html" with icon="pin" title="شهری انتخاب نشده" text="از بخش «افزودن شهر»، استان و شهر را انتخاب کنید تا محله‌هایش برای علامت زدن نمایش داده شود." only %}
+          {% endif %}
+        </div>
+      </div>
+      </div>
+    {% elif section == "commission" %}
+      <h2 style="font-size:17px">کمیسیون</h2>
+      <form method="post" class="col gap12" style="max-width:460px">{% csrf_token %}
+        <div class="field"><label for="cs">فروش · درصد از مبلغ معامله، از هر طرف</label><input id="cs" class="input" name="comm_sale" value="{{ s.comm_sale|floatformat:'-2'|fa }}" inputmode="decimal"{% if not can_edit %} disabled{% endif %}><span class="help">مثال: معامله ۱۳٫۸ میلیاردی با ۰٫۵٪ ← حدود ۶۹ میلیون از هر طرف</span></div>
+        <div class="field"><label for="cr">اجاره · درصد از اجاره معادل ماهانه (اجاره + ۳٪ ودیعه)، از هر طرف</label><input id="cr" class="input" name="comm_rent" value="{{ s.comm_rent|floatformat:'-2'|fa }}" inputmode="decimal"{% if not can_edit %} disabled{% endif %}></div>
+        <span class="help">درصد پیش‌فرض در فرم ثبت قرارداد قابل ویرایش است.</span>
+        {% if can_edit %}<div><button class="btn btn-primary">ذخیره</button></div>{% endif %}</form>
+    {% elif section == "recs" %}
+      <h2 style="font-size:17px">پیشنهاد فایل جایگزین</h2><p class="small muted">بعد از بستن پرونده، فایل‌های جایگزین از روی خواسته‌های متقاضی پیشنهاد می‌شوند. منبع پیشنهادها:</p>
+      <form method="post" class="col gap8" style="max-width:520px">{% csrf_token %}
+        <label class="type" style="align-items:flex-start;text-align:right;padding:12px"><input type="radio" name="rec_scope" value="own"{% if s.rec_scope == 'own' %} checked{% endif %}{% if not can_edit %} disabled{% endif %} data-autosubmit><b>فقط فایل‌های همان مشاور</b><span class="xs muted">مشاور فقط فایل‌های خودش را پیشنهاد می‌دهد.</span></label>
+        <label class="type" style="align-items:flex-start;text-align:right;padding:12px"><input type="radio" name="rec_scope" value="agency"{% if s.rec_scope == 'agency' %} checked{% endif %}{% if not can_edit %} disabled{% endif %} data-autosubmit><b>همه فایل‌های آژانس</b><span class="xs muted">فایل‌های همکاران (به‌جز خصوصی) با برچسب نام مشاور نمایش داده می‌شوند.</span></label>
+      </form>
+    {% elif section == "numbering" %}
+      <div><h2 style="font-size:17px">کدگذاری اسناد</h2>
+        <p class="small muted" style="margin-top:4px;text-wrap:pretty">کد هر سند از پیشوند، سال (اختیاری) و شماره ساخته می‌شود. تغییرها از سند بعدی اعمال می‌شوند و کد سندهای قبلی عوض نمی‌شود. با تغییر پیشوند یا افزودن سال، شماره‌گذاری از «شماره شروع» آغاز می‌شود؛ وقتی سال در کد باشد، شماره‌ها هر سال از نو شروع می‌شوند.</p></div>
+      <form method="post" class="col gap12" data-codes data-yy="{{ jyear.yy }}" data-yyyy="{{ jyear.yyyy }}">{% csrf_token %}
+        <div class="tbl-wrap"><table class="tbl cards codes-tbl"><thead><tr><th>سند</th><th>پیشوند</th><th>جداکننده</th><th>سال</th><th>رقم‌های شماره</th><th>شماره شروع</th><th>نمونه کد</th></tr></thead><tbody>
+          {% for x in code_rows %}<tr data-code-row>
+            <td><b>{{ x.label }}</b></td>
+            <td data-l="پیشوند"><input class="input ltr" name="{{ x.kind }}__prefix" value="{{ x.r.prefix }}" maxlength="6" aria-label="پیشوند {{ x.label }}"{% if not can_edit %} disabled{% endif %}></td>
+            <td data-l="جداکننده"><select class="input" name="{{ x.kind }}__sep" aria-label="جداکننده {{ x.label }}"{% if not can_edit %} disabled{% endif %}>{% for k, l in code_opts.seps %}<option value="{{ k }}"{% if x.r.sep == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></td>
+            <td data-l="سال"><select class="input" name="{{ x.kind }}__year" aria-label="سال در کد {{ x.label }}"{% if not can_edit %} disabled{% endif %}>{% for k, l in code_opts.years %}<option value="{{ k }}"{% if x.r.year == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></td>
+            <td data-l="رقم شماره"><select class="input" name="{{ x.kind }}__digits" aria-label="تعداد رقم شماره {{ x.label }}"{% if not can_edit %} disabled{% endif %}>{% for k, l in code_opts.digits %}<option value="{{ k }}"{% if x.r.digits == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></td>
+            <td data-l="شماره شروع"><input class="input ltr" name="{{ x.kind }}__start" value="{{ x.r.start }}" inputmode="numeric" maxlength="7" aria-label="شماره شروع {{ x.label }}"{% if not can_edit %} disabled{% endif %}></td>
+            <td data-l="نمونه کد"><span class="code-preview ltr" data-code-preview>{{ x.preview|fa }}</span></td>
+          </tr>{% endfor %}
+        </tbody></table></div>
+        {% if can_edit %}<div class="row gap8"><button class="btn btn-primary">ذخیره کدگذاری</button><span class="xs muted">در سوابق دسترسی ثبت می‌شود.</span></div>{% endif %}
+      </form>
+      <script>
+      (function(){
+        const f=document.querySelector('[data-codes]');if(!f)return;
+        const yy=f.dataset.yy,yyyy=f.dataset.yyyy;
+        const draw=tr=>{
+          const v=n=>tr.querySelector('[name$="__'+n+'"]').value;
+          const prefix=v('prefix').trim(),sep=v('sep'),y=v('year')==='yy'?yy:v('year')==='yyyy'?yyyy:'';
+          const start=(vm.toEn(v('start')).replace(/\D/g,'')||'1'),digits=+v('digits')||0;
+          const code=prefix+(prefix?sep:'')+(y?y+sep:'')+start.padStart(digits,'0');
+          tr.querySelector('[data-code-preview]').textContent=vm.fa(code);
+        };
+        f.querySelectorAll('[data-code-row]').forEach(tr=>{tr.addEventListener('input',()=>draw(tr));tr.addEventListener('change',()=>draw(tr));});
+      })();
+      </script>
+    {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if section == "regions" %}
+<script>
+(function(){
+  if(vm.regionsWired)return;vm.regionsWired=true;
+  const norm=s=>String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌\s]+/g,'').toLowerCase();
+  const form=()=>document.querySelector('[data-rg-form]');
+  let dirty=false;
+  function count(){
+    const f=form();if(!f)return;
+    let all=0;
+    f.querySelectorAll('[data-rg-dist]').forEach(d=>{
+      const boxes=[...d.querySelectorAll('[name=hoods]')],on=boxes.filter(b=>b.checked).length,a=d.querySelector('[data-rg-all]');
+      all+=on;a.checked=on>0&&on===boxes.length;a.indeterminate=on>0&&on<boxes.length;
+      const n=d.querySelector('[data-rg-n]');n.textContent=vm.fa(on)+' از '+vm.fa(boxes.length);n.classList.toggle('on',on>0);
+    });
+    f.querySelector('[data-rg-count]').textContent=vm.fa(all);
+    const m=f.querySelector('[data-rg-dirty]');if(m)m.hidden=!dirty;
+  }
+  function filter(q){
+    const f=form(),n=norm(q);let any=false;
+    f.querySelectorAll('[data-rg-dist]').forEach(d=>{
+      let shown=0;d.querySelectorAll('[data-rg-name]').forEach(c=>{const ok=!n||norm(c.dataset.rgName).includes(n);c.hidden=!ok;shown+=ok;});
+      d.hidden=!shown;any=any||shown>0;
+      if(n&&shown){d.classList.add('open');d.querySelector('[data-rg-toggle]').setAttribute('aria-expanded','true');}
+    });
+    f.querySelector('[data-rg-none]').hidden=any;
+  }
+  function cities(){
+    const p=document.querySelector('[data-rg-prov]'),c=document.querySelector('[data-rg-city]');if(!p||!c)return;
+    const data=JSON.parse(document.getElementById('rg-picker').textContent||'{}'),cur=(form()||{city:{}}).city;
+    c.length=1;(data[p.value]||[]).forEach(([id,name,total])=>{const o=new Option(name+' · '+vm.fa(total)+' محله',id);c.add(o);});
+    if(cur&&cur.value&&[...c.options].some(o=>o.value===cur.value))c.value=cur.value;
+  }
+  document.addEventListener('change',e=>{
+    const t=e.target;
+    if(t.matches('[data-rg-form] [name=hoods]')){dirty=true;count();}
+    else if(t.matches('[data-rg-all]')){t.closest('[data-rg-dist]').querySelectorAll('[data-rg-name]:not([hidden]) [name=hoods]').forEach(b=>{b.checked=t.checked;});dirty=true;count();}
+    else if(t.matches('[data-rg-prov]'))cities();
+  });
+  document.addEventListener('input',e=>{if(e.target.matches('[data-rg-q]'))filter(e.target.value);});
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-rg-toggle]');if(!t)return;
+    const d=t.closest('[data-rg-dist]'),on=!d.classList.contains('open');d.classList.toggle('open',on);t.setAttribute('aria-expanded',on);
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-rg-set]');if(!b)return;
+    form().querySelectorAll('[data-rg-name]:not([hidden]) [name=hoods]').forEach(x=>{x.checked=b.dataset.rgSet==='1';});dirty=true;count();
+  });
+  // leaving a city with unsaved choices asks first
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('#regions-main a.rg-city');
+    if(a&&dirty&&!confirm('تغییرات این شهر ذخیره نشده است. بدون ذخیره ادامه می‌دهید؟')){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  document.addEventListener('submit',e=>{
+    if(e.target.matches('#regions-main .rg-add')&&dirty&&!confirm('تغییرات این شهر ذخیره نشده است. بدون ذخیره ادامه می‌دهید؟')){e.preventDefault();e.stopImmediatePropagation();return;}
+    if(e.target.matches('[data-rg-form], #regions-main .rg-add'))dirty=false;
+  },true);
+  document.addEventListener('vm:swapped',()=>{dirty=false;cities();count();});
+  window.addEventListener('beforeunload',e=>{if(dirty&&form()){e.preventDefault();e.returnValue='';}});
+  cities();count();
+})();
+</script>
+{% endif %}
+{% endblock %}
+{% block modals %}
+{% if can_edit and section == "members" %}
+<dialog class="dlg" id="dlg-invite" data-autoopen="invite" style="--w:440px"><form method="post">{% csrf_token %}<input type="hidden" name="action" value="invite">
+  <div class="dlg-h"><h2>دعوت عضو جدید<span class="sub">دعوت‌نامه پیامک می‌شود؛ عضو با حساب ویوملک همین شماره وارد می‌شود.</span></h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b"><div class="field"><label for="iv-n">نام</label><input id="iv-n" class="input" name="name" required></div>
+    <div class="field"><label for="iv-m">موبایل</label><input id="iv-m" class="input ltr" name="mobile" inputmode="numeric" maxlength="11" required></div>
+    <div class="field"><span class="lbl">نقش</span><div class="chips">{% for k, l in roles %}<label class="chip"><input type="radio" name="role" value="{{ k }}"{% if k == 'agent' %} checked{% endif %}>{{ l }}</label>{% endfor %}</div></div></div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">ارسال دعوت</button></div>
+</form></dialog>
+{% endif %}
+{% endblock %}

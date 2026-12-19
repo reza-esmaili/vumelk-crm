@@ -1,0 +1,27 @@
+/* Empty state component. */
+
+.empty {
+  padding: 48px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.empty b {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.empty span {
+  font-size: 14px;
+  color: var(--color-neutral-700);
+  max-width: 380px;
+  text-wrap: pretty;
+}
+
+.empty.dashed {
+  border: 1.5px dashed var(--color-neutral-300);
+  border-radius: var(--r);
+}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}دسترسی · CRM ویوملک{% endblock %}
+{% block body %}
+<div class="login"><div class="login-box">
+  <img src="{% static 'img/vumelk-logo.svg' %}" alt="VUMELK">
+  <span class="tile xl" style="background:var(--color-neutral-200);color:var(--color-neutral-800)">{% icon 'lock' 24 %}</span>
+  {% if kind == "seat" %}<div><h1 style="font-size:21px">ظرفیت اشتراک آژانس پر است</h1><p class="muted" style="margin-top:6px;font-size:13.5px">اشتراک فعلی {{ me_.agency.name }} برای {% if me_.is_secretary %}{{ st.max_secretaries|fa }} منشی{% else %}{{ st.max_agents|fa }} مشاور{% endif %} است. مدیر آژانس می‌تواند طرح بزرگ‌تری بخرد یا عضو دیگری را غیرفعال کند.</p></div>
+  {% elif st.code == "none" %}<div><h1 style="font-size:21px">اشتراک آژانس هنوز فعال نشده</h1><p class="muted" style="margin-top:6px;font-size:13.5px">مدیر {{ me_.agency.name }} باید یک بار وارد CRM شود و دوره آزمایشی یا اشتراک را فعال کند.</p></div>
+  {% else %}<div><h1 style="font-size:21px">اشتراک آژانس به پایان رسیده</h1><p class="muted" style="margin-top:6px;font-size:13.5px">دسترسی به CRM پس از تمدید اشتراک توسط مدیر {{ me_.agency.name }} برمی‌گردد. اطلاعات شما محفوظ است.</p></div>{% endif %}
+  <form method="post" action="/accounts/logout/">{% csrf_token %}<button class="btn btn-ghost">خروج</button></form>
+</div></div>
+{% endblock %}

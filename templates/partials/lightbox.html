@@ -1,0 +1,7 @@
+{% load fa %}{% if photos %}<dialog class="pd-lb" id="pd-lb" aria-label="عکس‌ها">
+  <button type="button" class="pd-lb-x" data-lb="close" aria-label="بستن">{% icon 'x' %}</button>
+  <button type="button" class="pd-lb-n pd-lb-prev" data-lb="-1" aria-label="عکس قبلی">{% icon 'chevR' 24 %}</button>
+  <img alt="{{ title }}">
+  <button type="button" class="pd-lb-n pd-lb-next" data-lb="1" aria-label="عکس بعدی">{% icon 'chevL' 24 %}</button>
+  <span class="pd-lb-c"></span>
+</dialog>{% endif %}

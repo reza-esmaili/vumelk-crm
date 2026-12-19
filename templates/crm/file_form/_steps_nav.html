@@ -1,0 +1,6 @@
+{% load ui %}{# Right column: progress and the six steps. #}
+<aside class="pf-steps card" aria-label="مراحل ثبت فایل">
+  <div class="pf-steps-h"><b>مراحل ثبت فایل</b><div class="row gap8"><div class="meter grow"><i data-progress style="width:16%"></i></div><span class="xs green" data-progress-n></span></div></div>
+  {% include "components/vertical_steps.html" with steps=steps subtitles="شماره و نام مالک|نوع، ابعاد و امکانات|آدرس و نقطه روی نقشه|قیمت کل و متری|تصویر شاخص و گالری|خصوصی یا انتشار"|split:"|" only %}
+  <div class="pf-steps-f">{% icon 'info' 16 %} با «ذخیره خصوصی» هر زمان ذخیره کنید؛ انتشار در ویوملک در مرحله آخر است.</div>
+</aside>

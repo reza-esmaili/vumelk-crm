@@ -1,0 +1,49 @@
+/* List item component. */
+
+.li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-divider);
+  flex-wrap: wrap;
+  transition: background .15s;
+}
+
+.li:last-child {
+  border-bottom: 0;
+}
+
+.li.link {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.li.link:hover {
+  background: var(--color-neutral-100);
+}
+
+.li .t {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.li .s {
+  display: block;
+  font-size: 12px;
+  color: var(--color-neutral-700);
+}
+
+.li-btn {
+  flex: 1;
+  min-width: 160px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  text-align: right;
+  color: var(--color-text);
+  text-decoration: none;
+}

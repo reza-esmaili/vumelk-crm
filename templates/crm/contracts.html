@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}قراردادها · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>قراردادها</h1><span class="sub">قراردادهای ثبت‌شده با کد رهگیری کاتب (فروش) و خودنویس (اجاره)</span></div>
+    <div class="seg solid">{% for n in periods %}<a href="?period={{ n }}" class="{% if n == period %}on{% endif %}">{{ n|fa }} روز</a>{% endfor %}</div></div>
+  <div class="grid-auto" style="--min:200px">
+    <div class="kpi"><span class="k">تعداد قرارداد</span><b class="v">{{ rows|length|fa }}</b><span class="s">در {{ period|fa }} روز اخیر</span></div>
+    <div class="kpi"><span class="k">جمع کمیسیون</span><b class="v">{{ total|money }}</b><span class="s">تومان</span></div>
+    <div class="kpi"><span class="k">سهم من</span><b class="v green">{{ mine|money }}</b><span class="s">تومان</span></div>
+  </div>
+  <section class="card"><div class="tbl-wrap"><table class="tbl cards">
+    <thead><tr><th>قرارداد</th><th>طرفین و ملک</th><th>مبلغ</th><th>کمیسیون</th><th>سهم مشاوران</th><th>تاریخ</th><th class="hide-t" style="width:1%"></th></tr></thead>
+    <tbody>{% for k in rows %}<tr class="link" data-href="/cases/{{ k.case.pk }}/">
+      <td><b>{{ k.code|fa }}</b> {% badge k.system "dark" %}<span class="xs muted ltr" style="display:block;text-align:right">{{ k.tracking_code|fa }}</span></td>
+      <td data-l="طرفین"><b style="font-weight:600">{{ k.case.demand.contact.name }}</b><span class="xs muted" style="display:block">{{ k.case.property.title }}</span></td>
+      <td data-l="مبلغ" class="nowrap">{{ k.amount|money }}{% if k.rent %}<span class="xs muted" style="display:block">اجاره {{ k.rent|money }}</span>{% endif %}</td>
+      <td data-l="کمیسیون"><b class="green nowrap">{{ k.commission|money }}</b></td>
+      <td data-l="سهم" class="small">{% for s in k.shares.all %}<span style="display:block">{{ s.member.name }} · {{ s.percent|fa }}٪ ({{ s.amount|money }})</span>{% endfor %}</td>
+      <td data-l="تاریخ" class="small nowrap">{{ k.date|jdmy }}</td><td class="hide-t muted">‹</td></tr>{% endfor %}</tbody>
+    {% if rows %}<tfoot><tr><td colspan="3">جمع</td><td colspan="4">{{ total|money }} تومان</td></tr></tfoot>{% endif %}
+  </table></div>
+  {% if not rows %}{% include "components/empty_state.html" with icon="file" title="قراردادی در این بازه ثبت نشده" text="قرارداد از صفحه پرونده و با کد رهگیری ثبت می‌شود." action_url="/cases/" action_label="پرونده‌ها" action_style="secondary" only %}{% endif %}</section>
+</div>
+{% endblock %}

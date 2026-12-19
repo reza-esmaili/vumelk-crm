@@ -1,0 +1,68 @@
+/* Popover component. */
+
+.pop {
+  position: absolute;
+  z-index: 30;
+  background: var(--surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 240px;
+  max-height: min(70vh,520px);
+  overflow-y: auto;
+  animation: vmIn .15s ease-out;
+}
+
+.pop .grp {
+  padding: 8px 12px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-neutral-500);
+}
+
+.pop a,
+.pop button.mi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  text-align: right;
+  cursor: pointer;
+  color: var(--color-text);
+  font-size: 14px;
+  text-decoration: none;
+  width: 100%;
+}
+
+.pop a:hover,
+.pop button.mi:hover {
+  background: var(--color-neutral-100);
+}
+
+.pop a .ic,
+.pop button.mi .ic {
+  color: var(--color-neutral-700);
+}
+
+.pop .sep {
+  height: 1px;
+  background: var(--color-divider);
+  margin: 4px 0;
+}
+
+.pop .danger,
+.pop .danger .ic {
+  color: var(--red);
+}
+
+.pop .danger:hover {
+  background: var(--red-bg);
+}

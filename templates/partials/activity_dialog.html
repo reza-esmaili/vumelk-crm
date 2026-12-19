@@ -1,0 +1,29 @@
+{# Add-activity dialog: icon tiles for the type, a Jalali month calendar, hour/minute pickers. #}
+<dialog class="dlg" id="dlg-activity" data-actdlg data-autoopen="new" style="--w:760px"><form method="post" action="/activities/new/">{% csrf_token %}
+  {% if c %}<input type="hidden" name="case" value="{{ c.pk }}">{% endif %}
+  <div class="dlg-h"><h2>افزودن فعالیت{% if c %}<span class="sub">{{ c.code|fa }} · {{ c.demand.contact.name }} ← {{ c.property.title }}</span>{% endif %}</h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">
+    {% if not c and cases %}<label class="field"><span class="lbl">پرونده (اختیاری)</span><select class="input" name="case"><option value="">بدون پرونده · فعالیت شخصی</option>{% for x in cases %}<option value="{{ x.pk }}">{{ x.code|fa }} · {{ x.demand.contact.name }} ← {{ x.property.title }}</option>{% endfor %}</select></label>{% endif %}
+    <div class="field"><span class="lbl">نوع فعالیت</span>
+      <div class="types">{% for t in act_types %}<label class="type"><input type="radio" name="type" value="{{ t.key }}"{% if forloop.first %} checked{% endif %}>
+        <span class="tile tone t-{% if t.key == 'call' %}info{% elif t.key == 'follow' %}amber{% elif t.key == 'visit' %}green{% elif t.key == 'inspection' or t.key == 'negotiate' %}purple{% else %}neutral{% endif %}">{% if t.key == 'call' %}{% icon 'phone' %}{% elif t.key == 'follow' %}{% icon 'repeat' %}{% elif t.key == 'visit' %}{% icon 'visit' %}{% elif t.key == 'inspection' %}{% icon 'clip' %}{% elif t.key == 'negotiate' %}{% icon 'swap' %}{% elif t.key == 'note' %}{% icon 'pen' %}{% else %}{% icon 'spark' %}{% endif %}</span>{{ t.label }}</label>{% endfor %}</div></div>
+    <div class="grid-auto" style="--min:300px;--gap:16px;align-items:start">
+      <div class="col gap8"><span class="lbl">تاریخ</span><input type="hidden" name="date" id="act-date" value="">
+        <div class="jcal" data-jcal data-input="#act-date" data-min="today"></div>
+        <div class="chips"><button type="button" class="chip" data-qd="0">امروز</button><button type="button" class="chip" data-qd="1">فردا</button><button type="button" class="chip" data-qd="2">پس‌فردا</button><button type="button" class="chip" data-qd="7">هفته بعد</button></div></div>
+      <div class="col gap12"><span class="lbl">ساعت</span>
+        <div class="row gap8"><select class="input" name="hour" aria-label="ساعت">{% for h in 6|upto:22 %}<option value="{{ h }}"{% if h == 10 %} selected{% endif %}>{{ h|two }}</option>{% endfor %}</select><b>:</b>
+          <select class="input" name="minute" aria-label="دقیقه"><option value="00">۰۰</option><option value="15">۱۵</option><option value="30">۳۰</option><option value="45">۴۵</option></select></div>
+        <div class="chips"><button type="button" class="chip" data-qt="09:00">۰۹:۰۰</button><button type="button" class="chip" data-qt="10:00">۱۰:۰۰</button><button type="button" class="chip" data-qt="12:00">۱۲:۰۰</button><button type="button" class="chip" data-qt="15:00">۱۵:۰۰</button><button type="button" class="chip" data-qt="17:00">۱۷:۰۰</button><button type="button" class="chip" data-qt="19:00">۱۹:۰۰</button></div>
+        <div class="field"><span class="lbl">وضعیت</span><div class="seg"><label><input type="radio" name="status" value="planned" checked>برنامه‌ریزی‌شده</label><label><input type="radio" name="status" value="done">انجام‌شده</label></div></div>
+      </div>
+    </div>
+    <div class="grid-auto" style="--min:240px">
+      <div class="field"><label for="act-t">عنوان (اختیاری)</label><input id="act-t" class="input" name="title" placeholder="مثلاً تماس برای هماهنگی کلید"></div>
+      <div class="field"><label for="act-n">توضیحات</label><input id="act-n" class="input" name="note"></div>
+    </div>
+    {% if c %}<label class="check" data-visit-only hidden><input type="checkbox" name="sms_confirm" value="1" checked> ارسال پیامک تأیید بازدید به {{ c.demand.contact.first }}</label>{% endif %}
+    <div class="note-box ok small row gap8">{% icon 'cal' 16 %}<span data-summary></span></div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">ثبت فعالیت</button></div>
+</form></dialog>

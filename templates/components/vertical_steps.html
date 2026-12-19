@@ -1,0 +1,2 @@
+{% load ui %}{# Vertical wizard steps; the page script toggles on / done / bad. steps: names; subtitles: one per step. #}
+<div class="vsteps" role="tablist" aria-label="مراحل">{% for name, sub in steps|zip_with:subtitles %}<button type="button" role="tab" data-step="{{ forloop.counter0 }}"><span class="n"><span class="no">{{ forloop.counter|fa }}</span>{% icon 'check' 16 %}</span><span class="t"><b>{{ name }}</b><span>{{ sub }}</span></span></button>{% endfor %}</div>

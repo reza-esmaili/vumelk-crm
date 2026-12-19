@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}سرنخ‌ها · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim" id="leads-main" data-swap data-swap-part>
+  <div class="page-h"><div class="ttl"><h1>سرنخ‌ها</h1><span class="sub">تماس، چت و درخواست بازدید آگهی‌های ویوملک خودکار اینجا می‌آیند.</span></div>
+    {% if me.is_agent or can_route %}<a class="btn btn-primary" href="/intake/">{% icon 'plus' %} ثبت سرنخ و ارجاع</a>{% endif %}</div>
+
+  <div class="grid-auto" style="--min:180px;--gap:10px">
+    {% for k in kpis %}
+    {% if k.key %}{% with href="?tab="|add:k.key %}{% include "components/stat_card.html" with label=k.label value=k.value|fa icon=k.icon tone=k.tone alert=k.value href=href active=tab|eq:k.key only %}{% endwith %}
+    {% else %}{% include "components/stat_card.html" with label=k.label value=k.value icon=k.icon tone=k.tone alert=k.value only %}{% endif %}
+    {% endfor %}
+  </div>
+
+  <section class="card" style="overflow:visible">
+    <form class="row wrap gap8" style="padding:10px 12px;border-bottom:1px solid var(--color-divider)" method="get">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <div class="seg" role="tablist">{% for k, l, n in tabs %}<a role="tab" href="{% qs tab=k %}" class="{% if k == tab %}on{% endif %}" aria-selected="{% if k == tab %}true{% else %}false{% endif %}">{{ l }}<span class="n">{{ n|fa }}</span></a>{% endfor %}</div>
+      <span class="grow"></span>
+      <input class="input" name="q" value="{{ q }}" placeholder="جستجوی نام، موبایل یا متن" aria-label="جستجو" style="width:220px;max-width:100%;height:38px">
+      <select class="input" name="src" data-autosubmit aria-label="منبع" style="width:auto;height:38px;font-size:12.5px"><option value="all">همه منابع</option>{% for s in src_opts %}<option value="{{ s.key }}"{% if s.key == src %} selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+      {% if perm.leads == "all" %}<select class="input" name="agent" data-autosubmit aria-label="مشاور" style="width:auto;height:38px;font-size:12.5px"><option value="all">همه مشاوران</option><option value="none"{% if agent == "none" %} selected{% endif %}>تخصیص‌نیافته</option>{% for a in agents %}<option value="{{ a.pk }}"{% if agent == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>{% endif %}
+    </form>
+    <div class="rows lead-rows">
+      <div class="rh"><span>مخاطب</span><span>منبع</span><span>درخواست</span><span>انتظار</span><span>مسئول</span><span class="ld-h-act">اقدام‌ها</span></div>
+      {% for l in items %}
+      <div class="r{% if l.wait_tone %} wait-{{ l.wait_tone }}{% endif %}">
+        <div class="ld-who"><b>{{ l.name }}</b>
+          <span class="row gap6 wrap xs muted"><span class="ltr">{{ l.mobile|mask }}</span><span class="pill ld-role">{{ l.role }}</span></span></div>
+        <div class="ld-src"><span class="badge plain t-{{ l.src.tone|default:'neutral' }}">{% icon l.src.icon|default:'spark' 13 %} {{ l.src.label|default:l.source }}</span>
+          {% if l.channel %}<span class="xs muted">{{ l.channel }}</span>{% endif %}</div>
+        <div class="ld-req">{% if l.property %}<a href="/files/{{ l.property.pk }}/" class="ld-file">{% icon 'building' 13 %} فایل <span class="ltr">{{ l.property.code|fa }}</span></a>{% endif %}
+          {% if l.about %}<span class="ld-about" title="{{ l.about }}">{{ l.about }}</span>{% elif not l.property %}<span class="xs muted">بدون توضیح</span>{% endif %}</div>
+        <div class="ld-wait"><span class="badge plain t-{{ l.wait_tone|default:'neutral' }}">{% icon 'clock' 13 %} {{ l.at|ago }}</span><span class="xs muted">{% if l.answered %}پاسخ داده شد{% elif l.status == 'open' %}بی‌پاسخ{% endif %}</span></div>
+        <div class="ld-who-to">{% if l.assignee %}<span>{{ l.assignee.name }}</span>{% else %}<span class="badge t-red">تخصیص‌نیافته</span>{% endif %}</div>
+        <div class="ld-act">
+          {% if l.status == "open" %}
+            <form method="post" action="/leads/{{ l.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-icon btn-secondary" aria-label="تماس با {{ l.name }}" title="تماس یک‌کلیکی">{% icon 'phone' %}</button></form>
+            {% if not l.assignee and perm.lead_assign == "yes" %}<button class="btn btn-primary ld-main" data-open="#dlg-assign" data-action="/leads/{{ l.pk }}/assign/" data-t-name="{{ l.name }}" data-lead="{{ l.pk }}">{% icon 'users' 16 %} تخصیص</button>
+            {% else %}<form method="post" action="/leads/{{ l.pk }}/{% if l.property %}case{% else %}convert{% endif %}/">{% csrf_token %}<button class="btn btn-primary ld-main">{% if l.property %}{% icon 'kanban' 16 %} ساخت پرونده{% else %}{% icon 'target' 16 %} تبدیل به متقاضی{% endif %}</button></form>{% endif %}
+            <button class="btn btn-icon btn-ghost ld-more" data-pop="#more-{{ l.pk }}" aria-label="اقدام‌های بیشتر" aria-haspopup="menu">⋯</button>
+            <div class="pop" id="more-{{ l.pk }}" role="menu" hidden>
+              {% if perm.lead_assign == "yes" %}<button class="mi" data-open="#dlg-assign" data-action="/leads/{{ l.pk }}/assign/" data-t-name="{{ l.name }}" data-lead="{{ l.pk }}">{% icon 'users' %} تخصیص / جابه‌جایی</button>{% endif %}
+              <form method="post" action="/leads/{{ l.pk }}/convert/">{% csrf_token %}<button class="mi">{% icon 'target' %} تبدیل به فایل متقاضی</button></form>
+              {% if l.property %}<form method="post" action="/leads/{{ l.pk }}/case/">{% csrf_token %}<button class="mi">{% icon 'kanban' %} ساخت پرونده</button></form>{% endif %}
+              <a href="/files/new/?lead={{ l.pk }}">{% icon 'building' %} ثبت فایل ملک (مالک)</a>
+              <div class="sep"></div>
+              <form method="post" action="/leads/{{ l.pk }}/spam/">{% csrf_token %}<button class="mi danger">{% icon 'ban' %} علامت اسپم</button></form>
+            </div>
+          {% elif l.status == "spam" %}
+            <form method="post" action="/leads/{{ l.pk }}/spam/">{% csrf_token %}<button class="btn btn-secondary ld-main ld-wide">{% icon 'refresh' 16 %} بازگردانی</button></form>
+          {% elif l.demand %}<a class="btn btn-secondary ld-main ld-wide ld-done" href="/demands/{{ l.demand.pk }}/">{% icon 'check' 16 %} متقاضی <span class="ltr">{{ l.demand.code|fa }}</span></a>
+          {% elif l.converted_property %}<a class="btn btn-secondary ld-main ld-wide ld-done" href="/files/{{ l.converted_property.pk }}/">{% icon 'check' 16 %} فایل <span class="ltr">{{ l.converted_property.code|fa }}</span></a>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      {% include "components/empty_state.html" with icon="inbox" title="سرنخی در این فهرست نیست" text="تماس‌ها، چت‌ها و درخواست‌های بازدید آگهی‌های ویوملک خودکار اینجا می‌آیند." action_url="/intake/" action_label="ثبت سرنخ و ارجاع" action_style="primary" action_icon="plus" only %}
+      {% endfor %}
+    </div>
+  </section>
+  <div class="legend"><span><i class="dot" style="background:var(--amber-solid)"></i>انتظار بیش از ۳۰ دقیقه</span><span><i class="dot" style="background:var(--red-solid)"></i>انتظار بیش از ۱ ساعت</span></div>
+</div>
+{% endblock %}
+{% block modals %}
+<dialog class="dlg" id="dlg-assign" style="--w:440px"><form method="post">{% csrf_token %}
+  <div class="dlg-h"><h2>تخصیص سرنخ<span class="sub" data-text="name"></span></h2><button class="btn btn-icon btn-ghost" data-close type="button" aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b">
+    <div class="field"><span class="lbl">پیشنهاد سیستم</span><div data-route-lead><span class="xs muted">در حال محاسبه…</span></div></div>
+    <div class="field"><label for="as-agent">مشاور</label><select id="as-agent" class="input" name="agent" required><option value="">انتخاب کنید…</option>{% for a in agents %}<option value="{{ a.pk }}">{{ a.name }} · {{ a.get_deal_scope_display }}</option>{% endfor %}</select></div>
+    <label class="check"><input type="checkbox" name="notify" value="1" checked> اطلاع پیامکی به مشاور</label>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">تخصیص</button></div>
+</form></dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const dlg=document.getElementById('dlg-assign');if(!dlg||vm.leadsWired)return;vm.leadsWired=true;
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-lead][data-open="#dlg-assign"]');if(!b)return;
+    const old=dlg.querySelector('[data-route]'),box=old||dlg.querySelector('[data-route-lead]');
+    box.setAttribute('data-route','');box.dataset.routeQuery='lead='+b.dataset.lead;dlg.querySelector('[name=agent]').value='';
+    if(box.routeLoad)box.routeLoad();else vm.routePanel(box);});
+})();
+</script>
+{% endblock %}

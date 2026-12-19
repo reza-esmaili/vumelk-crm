@@ -1,0 +1,55 @@
+/* Settings page styles. */
+
+.set-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: calc(var(--hdr) + 24px);
+  padding: 12px;
+  background: var(--surface);
+  border-radius: var(--r);
+}
+
+.set-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  color: var(--color-neutral-800);
+  font-size: 13.5px;
+}
+
+.set-nav a:hover {
+  background: var(--color-neutral-100);
+}
+
+.set-nav a.on {
+  background: var(--color-accent-100);
+  color: var(--color-accent-900);
+  font-weight: 700;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: 250px minmax(0,1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width:1199px) {
+  .settings {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .set-nav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .set-nav a {
+    flex: none;
+  }
+}

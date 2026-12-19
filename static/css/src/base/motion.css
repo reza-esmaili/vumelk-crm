@@ -1,0 +1,32 @@
+/* Keyframes and the entrance animation; honours prefers-reduced-motion. */
+
+.anim {
+  animation: vmIn .2s ease-out;
+}
+
+@keyframes vmIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vmUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  * {
+    animation: none!important;
+    transition: none!important;
+  }
+}

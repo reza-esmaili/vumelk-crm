@@ -1,0 +1,4 @@
+{# Phone bottom bar; «بیشتر» opens every section. #}
+<nav class="bnav" aria-label="منوی پایین">
+  {% for n in mnav %}{% if n.key == "quick" %}<button class="plus" data-open="#dlg-quick" aria-label="ثبت سریع">{% icon 'plus' 24 %}</button>{% elif n.key == "more" %}<button data-open="#dlg-more" data-nav="more" class="{% if n.on %}on{% endif %}" aria-haspopup="dialog">{% icon n.icon 22 %}<span>{{ n.label }}</span>{% if n.badge %}<i class="bnav-dot" aria-label="{{ n.badge|fa }} مورد تازه"></i>{% endif %}</button>{% else %}<a href="{{ n.href }}" data-nav="{{ n.key }}" class="{% if n.on %}on{% endif %}">{% icon n.icon 22 %}<span>{{ n.label }}</span></a>{% endif %}{% endfor %}
+</nav>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}تقویم · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h" style="align-items:center">
+    <div class="ttl"><h1>تقویم</h1><span class="sub">{{ title }}</span></div>
+    <div class="row gap6"><a class="btn btn-icon btn-secondary" href="?mode={{ mode }}&d={{ prev|date:'Y-m-d' }}" aria-label="قبلی" title="قبلی">{% icon 'chevR' %}</a><a class="btn btn-secondary" href="?mode={{ mode }}">امروز</a><a class="btn btn-icon btn-secondary" href="?mode={{ mode }}&d={{ next|date:'Y-m-d' }}" aria-label="بعدی" title="بعدی">{% icon 'chevL' %}</a></div>
+    <div class="seg"><a href="?mode=agenda&d={{ day|date:'Y-m-d' }}" class="{% if mode == 'agenda' %}on{% endif %}">فهرست</a><a href="?mode=day&d={{ day|date:'Y-m-d' }}" class="{% if mode == 'day' %}on{% endif %}">روز</a><a href="?mode=week&d={{ day|date:'Y-m-d' }}" class="{% if mode == 'week' %}on{% endif %} hide-m">هفته</a><a href="?mode=month&d={{ day|date:'Y-m-d' }}" class="{% if mode == 'month' %}on{% endif %}">ماه</a></div>
+    {% if not me.is_secretary or act_types %}<button class="btn btn-primary" data-open="#dlg-activity">{% icon 'plus' %} فعالیت</button>{% endif %}
+  </div>
+  <div class="legend">{% for k, l, t in legend %}<span class="t-{{ t }}"><i class="dot" style="background:var(--solid)"></i>{{ l }}</span>{% endfor %}<span class="hide-m">· رویداد را بکشید تا زمانش عوض شود (گام ۳۰ دقیقه) · روی جای خالی کلیک کنید تا فعالیت بسازید</span></div>
+
+  {% if mode == "day" or mode == "week" %}
+  <div class="cal" data-cal data-h0="{{ h0 }}" data-h1="{{ h1 }}" style="--hh:56px;--rows:{{ hours|length }}">
+    <div class="cal-hours"><div style="height:52px;border-bottom:1px solid var(--color-divider)"></div>{% for h in hours %}<div class="hh">{{ h|two }}:۰۰</div>{% endfor %}</div>
+    <div class="cal-days" style="--n:{{ cols|length }}">
+      {% for c in cols %}<div class="cal-dh{% if c.today %} today{% endif %}{% if c.fri %} fri{% endif %}"><span>{{ c.wd }}</span><b>{{ c.dm }}</b></div>{% endfor %}
+      {% for c in cols %}<div class="cal-col{% if c.today %} today{% endif %}" data-date="{{ c.date|date:'Y-m-d' }}">
+        {% if c.today and now_top >= 0 and now_top <= 100 %}<div class="now-line" style="top:{{ now_top|floatformat:2 }}%"></div>{% endif %}
+        {% for e in c.items %}<a class="ev t-{{ e.tone }}{% if e.short %} short{% endif %}{% if e.a.status == 'done' %} done{% endif %}{% if e.late %} late{% endif %}" href="{{ e.href|default:'#' }}" draggable="true" data-id="{{ e.a.pk }}" data-at="{{ e.a.at|date:'Y-m-d\TH:i' }}" data-label="{{ e.label }}"
+          style="--top:{{ e.top|floatformat:3 }}%;--h:{{ e.height|floatformat:3 }}%;--col:{{ e.col }};--ncol:{{ e.ncol }}" aria-label="{{ e.label }} · {{ e.time }} تا {{ e.end_time }}{% if e.who %} · {{ e.who }}{% endif %}"><span class="ev-t"><b>{{ e.time }}</b><span>{{ e.label }}</span>{% if e.short and e.who %}<span class="ev-w">· {{ e.who }}</span>{% endif %}</span>{% if not e.short %}<span class="ev-w">{{ e.who|default:e.subtitle }}</span>{% endif %}{% include "partials/ev_tip.html" %}</a>{% endfor %}
+      </div>{% endfor %}
+    </div>
+  </div>
+  {% elif mode == "month" %}
+  <div class="month">
+    {% for w in wds %}<div class="wd">{{ w }}</div>{% endfor %}
+    {% for c in cells %}<a class="cell{% if not c.in %} out{% endif %}{% if c.today %} today{% endif %}{% if c.fri %} fri{% endif %}" href="?mode=day&d={{ c.date|date:'Y-m-d' }}"><span class="n">{{ c.n }}</span>
+      {% for e in c.items %}<span class="mev t-{{ e.tone }}{% if e.late %} late{% endif %}{% if e.a.status == 'done' %} done{% endif %}"><b>{{ e.time }}</b> {{ e.label }}{% include "partials/ev_tip.html" with tip_hint="کلیک: نمای همین روز" %}</span>{% endfor %}{% if c.more %}<span class="xs muted">+{{ c.more|fa }} مورد</span>{% endif %}</a>{% endfor %}
+  </div>
+  {% else %}
+  <div class="col gap12">
+    {% if late %}<section class="card"><div class="card-h"><span class="tile tone t-red">{% icon 'alert' %}</span><h2>عقب‌افتاده</h2><span class="pill red">{{ late|length|fa }}</span></div>
+      {% for e in late %}{% include "partials/agenda_row.html" %}{% endfor %}</section>{% endif %}
+    <section class="card"><div class="card-h"><span class="tile">{% icon 'cal' %}</span><h2>{% if day == today %}امروز{% else %}{{ title }}{% endif %}</h2><span class="pill acc">{{ items|length|fa }}</span></div>
+      {% for e in items %}{% include "partials/agenda_row.html" %}{% empty %}<div class="empty" style="padding:28px"><b>برنامه‌ای برای این روز نیست</b><button class="btn btn-primary" data-open="#dlg-activity">{% icon 'plus' %} فعالیت</button></div>{% endfor %}</section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block modals %}{% include "partials/activity_dialog.html" %}{% endblock %}
+{% block scripts %}<script>if(window.innerWidth<768&&!location.search.includes('mode=')){location.replace('?mode=agenda')}</script>
+<script>
+// a card with the event's details on hover or keyboard focus; touch screens open the event instead
+(function(){
+  if(!matchMedia('(hover:hover)').matches)return;
+  const tip=document.createElement('div');tip.className='ev-tip';tip.setAttribute('role','tooltip');document.body.append(tip);
+  let cur=null,timer=0;
+  function show(el){
+    const src=el.querySelector('.ev-tip-src');if(!src)return;
+    cur=el;tip.innerHTML=src.innerHTML;tip.classList.remove('on');
+    const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,gap=10;
+    // beside the event, on whichever side has room (left first, the reading direction)
+    let x=r.left-w-gap;if(x<12)x=r.right+gap;if(x+w>innerWidth-12)x=Math.max(12,Math.min(innerWidth-w-12,r.left));
+    let y=r.top;if(y+h>innerHeight-12)y=innerHeight-h-12;if(y<12)y=12;
+    if(x<r.right&&x+w>r.left){y=r.bottom+gap;if(y+h>innerHeight-12)y=Math.max(12,r.top-h-gap);}
+    tip.style.left=x+'px';tip.style.top=y+'px';
+    requestAnimationFrame(()=>tip.classList.add('on'));
+  }
+  function hide(){clearTimeout(timer);cur=null;tip.classList.remove('on');}
+  const pick=e=>e.target.closest&&e.target.closest('.ev,.mev');
+  document.addEventListener('mouseover',e=>{const el=pick(e);if(!el||el===cur)return;clearTimeout(timer);timer=setTimeout(()=>show(el),120);});
+  document.addEventListener('mouseout',e=>{const el=pick(e);if(el&&!el.contains(e.relatedTarget))hide();});
+  document.addEventListener('focusin',e=>{const el=pick(e);if(el)show(el);});
+  document.addEventListener('focusout',hide);
+  ['scroll','dragstart','mousedown'].forEach(t=>document.addEventListener(t,hide,true));
+})();
+</script>{% endblock %}

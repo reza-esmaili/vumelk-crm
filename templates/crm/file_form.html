@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% comment %}
+  Property file form (فرم فایل ملک) — layout only. Each step is its own template in
+  crm/file_form/steps/, shared pieces are in templates/components/, and the behaviour
+  is in static/js/pages/file-form.js plus the reusable static/js/components/*.
+{% endcomment %}
+{% block title %}{% if p %}ویرایش {{ p.code }}{% else %}فایل ملک جدید{% endif %} · CRM ویوملک{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="stack anim pf" id="pf" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="step" value="{{ d.step }}"><input type="hidden" name="version" value="{{ d.version }}"><input type="hidden" name="lead" value="{{ d.lead }}"><input type="hidden" name="prospect" value="{{ d.prospect }}"><input type="hidden" name="ad_images" value="{{ d.ad_images }}">
+  <div class="page-h">
+    <div class="ttl">
+      <div class="crumbs"><a href="/files/">فایل‌های ملک</a><span>‹</span>{% if p %}<a href="/files/{{ p.pk }}/">{{ p.code|fa }}</a><span>‹</span><span>ویرایش</span>{% else %}<span>فایل جدید</span>{% endif %}</div>
+      <h1>{% if p %}ویرایش فایل {{ p.code|fa }}{% else %}ثبت فایل ملک{% endif %}</h1>
+      <span class="sub">اطلاعات را مرحله به مرحله وارد کنید؛ هر زمان خواستید «ذخیره خصوصی» بزنید.</span>
+    </div>
+    <a class="btn btn-soft" href="{% if p %}/files/{{ p.pk }}/{% else %}/files/{% endif %}">انصراف</a>
+    <button class="btn btn-secondary" name="save" value="private">{% icon 'lock' 18 %} ذخیره خصوصی</button>
+  </div>
+
+  {% if conflict %}{% include "crm/file_form/_conflict.html" %}{% endif %}
+  {% if voice_on %}{% include "components/voice_intake.html" with max=voice_max max_min=voice_max_min only %}{% endif %}
+
+  <div class="pf-grid">
+    {% include "crm/file_form/_steps_nav.html" %}
+    <div class="pf-panes">
+      {% include "crm/file_form/steps/_owner.html" %}
+      {% include "crm/file_form/steps/_specs.html" %}
+      {% include "crm/file_form/steps/_location.html" %}
+      {% include "crm/file_form/steps/_price.html" %}
+      {% include "crm/file_form/steps/_media.html" %}
+      {% include "crm/file_form/steps/_visibility.html" %}
+      {% include "crm/file_form/_action_bar.html" %}
+    </div>
+  </div>
+</form>
+{{ loc_tree|json_script:"loc-tree" }}{{ errors|json_script:"pf-err" }}{% if neshan %}{{ neshan|json_script:"neshan-cfg" }}{% endif %}
+{% endblock %}
+{% block head %}{% if neshan %}{% include "partials/neshan_css.html" %}{% endif %}{% endblock %}
+{% block scripts %}
+{% if neshan %}{% include "partials/neshan_js.html" %}{% endif %}
+<script src="{% static 'js/components/counter.js' %}?v={{ asset_v }}"></script>
+<script src="{% static 'js/components/char-count.js' %}?v={{ asset_v }}"></script>
+<script src="{% static 'js/components/file-label.js' %}?v={{ asset_v }}"></script>
+<script src="{% static 'js/components/photo-gallery.js' %}?v={{ asset_v }}"></script>
+<script src="{% static 'js/components/combo-select.js' %}?v={{ asset_v }}"></script>
+<script src="{% static 'js/pages/file-form.js' %}?v={{ asset_v }}"></script>
+{% if voice_on %}<script src="{% static 'js/components/voice-intake.js' %}?v={{ asset_v }}"></script>{% endif %}
+{% endblock %}

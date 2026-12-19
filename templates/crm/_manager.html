@@ -1,0 +1,26 @@
+<div class="col gap16">
+  {% if rp.un %}
+  <div class="alert-bar"><span class="tile lg t-red tone">{% icon 'alert' %}</span><span class="grow col" style="min-width:200px;gap:1px"><b class="red">{{ rp.un|fa }} سرنخ تخصیص‌نیافته</b><span class="small" style="color:var(--color-neutral-800)">قدیمی‌ترین: {{ rp.un_old }}</span></span><a class="btn btn-primary" href="/leads/?tab=unassigned">تخصیص سرنخ‌ها</a></div>
+  {% endif %}
+  <section class="card">
+    <div class="card-h"><span class="tile">{% icon 'chart' %}</span><h2>عملکرد مشاوران</h2>
+      <div class="seg" role="group">{% for n in rp.periods %}<a href="?period={{ n }}" class="{% if n == rp.period %}on{% endif %}">{{ n|fa }} روز</a>{% endfor %}</div></div>
+    <div class="tbl-wrap"><table class="tbl cards">
+      <thead><tr><th>مشاور</th><th>سرنخ</th><th>پرونده فعال</th><th>قرارداد</th><th title="{{ rp.rate_tip }}">نرخ تبدیل ⓘ</th><th>کمیسیون (تومان)</th></tr></thead>
+      <tbody>{% for r in rp.rows %}<tr><td><b>{{ r.name }}</b></td><td data-l="سرنخ">{{ r.leads|fa }}</td><td data-l="پرونده فعال">{{ r.act|fa }}</td><td data-l="قرارداد">{{ r.k|fa }}</td><td data-l="نرخ تبدیل"><span class="badge t-green plain">{{ r.rate|pct }}</span></td><td data-l="کمیسیون"><b class="green">{{ r.comm|money }}</b></td></tr>{% endfor %}</tbody>
+    </table></div>
+    <div class="card-f" style="justify-content:space-between;font-size:13px"><span>جمع کمیسیون بازه</span><b style="color:var(--color-text)">{{ rp.tot|money }} تومان</b></div>
+  </section>
+  <div class="grid-auto" style="--min:340px;--gap:16px;align-items:start">
+    <section class="card"><div class="card-h"><span class="tile">{% icon 'inbox' %}</span><h2>منبع سرنخ‌ها</h2></div>
+      <div style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:16px;font-size:13px">
+        {% for s in rp.src %}<span>{{ s.l }}</span><span class="meter"><i style="width:{{ s.w }}%"></i></span><b>{{ s.n|fa }}</b>{% endfor %}
+      </div></section>
+    <section class="card"><div class="card-h"><span class="tile">{% icon 'clock' %}</span><h2>فایل‌های راکد · جابه‌جایی به مشاور دیگر</h2></div>
+      {% for p in rp.stale %}
+      <div class="li"><a class="li-btn" href="/files/{{ p.pk }}/"><b style="font-size:13.5px">{{ p.code|fa }} · {{ p.title }}</b><span class="s amber">{{ p.days|fa }} روز بدون به‌روزرسانی</span></a>
+        <form method="post" action="/files/{{ p.pk }}/agent/">{% csrf_token %}<select class="input" name="agent" data-autosubmit aria-label="مشاور مسئول" style="width:auto;height:40px;font-size:13px">{% for a in rp.agents %}<option value="{{ a.pk }}"{% if a.pk == p.agent_id %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select></form></div>
+      {% empty %}<div class="muted" style="padding:16px 14px;font-size:13px">فایل راکدی نیست.</div>{% endfor %}
+    </section>
+  </div>
+</div>

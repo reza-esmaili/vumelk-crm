@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}پنل ویوملک · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:40px auto;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+  <img src="{% static 'img/vumelk-logo.svg' %}" alt="" style="height:36px;width:auto">
+  <h1 style="font-size:20px">به پنل مشاور ویوملک منتقل می‌شوید…</h1>
+  <p class="muted" style="font-size:13.5px;text-wrap:pretty">با همین نشست و بدون ورود دوباره به پنل ویوملک می‌روید.</p>
+  <div class="row gap8"><a class="btn btn-primary" href="{{ url }}" id="go">رفتن به پنل ویوملک</a><a class="btn btn-secondary" href="/">بازگشت به CRM</a></div>
+</div>
+{% endblock %}
+{% block scripts %}{% if not mock %}<script>setTimeout(()=>{location.href=document.getElementById('go').href},800)</script>{% endif %}{% endblock %}

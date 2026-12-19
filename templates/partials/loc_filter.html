@@ -1,0 +1,20 @@
+      <div class="row gap8"><span class="tile" style="width:28px;height:28px;border-radius:8px">{% icon 'pin' 16 %}</span><b style="font-size:14px">موقعیت</b><span class="xs muted">{{ loc.path }}</span><span class="grow"></span>
+        {% if loc.prov %}<a class="btn btn-ghost btn-sm" href="{{ loc_clear }}">حذف فیلتر موقعیت</a>{% endif %}</div>
+      {% if loc.note %}<div class="note-box small">{{ loc.note }}</div>{% endif %}
+      <div class="grid-auto" style="--min:180px">
+        <label class="field"><span class="lbl">استان</span><select class="input" name="prov" data-autosubmit data-reset="city,dist,hood"><option value="">همه استان‌ها</option>{% for p in loc.provs %}<option value="{{ p.pk }}"{% if loc.prov.pk == p.pk %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
+        <label class="field"><span class="lbl">شهر</span><select class="input" name="city" data-autosubmit data-reset="dist,hood"{% if not loc.prov %} disabled{% endif %}><option value="">همه شهرها</option>{% for c in loc.cities %}<option value="{{ c.pk }}"{% if loc.city.pk == c.pk %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+        <div class="field" style="position:relative"><span class="lbl">منطقه</span>
+          <button type="button" class="input row" data-pop="#pop-dist" aria-haspopup="listbox"{% if not loc.dists %} disabled{% endif %} style="text-align:right;cursor:pointer"><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ loc.dist_label }}</span><span class="xs muted">▼</span></button>
+          <div class="pop" id="pop-dist" role="listbox" aria-multiselectable="true" hidden style="top:calc(100% + 6px);right:0;width:max(100%,260px)">
+            {% for d in loc.dists %}<label class="check" style="padding:0 10px;border-radius:8px"><input type="checkbox" name="dist" value="{{ d.pk }}"{% if d.on %} checked{% endif %}><span class="grow">{{ d.name }}</span><span class="xs muted">{{ d.n|fa }}</span></label>{% endfor %}
+            <div class="row" style="justify-content:space-between;padding:8px 6px 4px;border-top:1px solid var(--color-divider);position:sticky;bottom:-6px;background:var(--surface)"><button type="button" class="btn btn-ghost btn-sm" data-uncheck="dist">پاک کردن</button><button class="btn btn-primary btn-sm">تأیید</button></div>
+          </div></div>
+        <div class="field" style="position:relative"><span class="lbl">محله</span>
+          <button type="button" class="input row" data-pop="#pop-hood" aria-haspopup="listbox"{% if not loc.groups %} disabled{% endif %} style="text-align:right;cursor:pointer"><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ loc.hood_label }}</span><span class="xs muted">▼</span></button>
+          <div class="pop" id="pop-hood" role="listbox" aria-multiselectable="true" hidden style="top:calc(100% + 6px);right:0;width:max(100%,260px)">
+            {% for d, hs in loc.groups %}<div class="grp">{{ d.name }}</div>{% for h in hs %}<label class="check" style="padding:0 10px;border-radius:8px"><input type="checkbox" name="hood" value="{{ h.pk }}"{% if h.on %} checked{% endif %}><span class="grow">{{ h.name }}</span><span class="xs muted">{{ h.n|fa }}</span></label>{% endfor %}{% endfor %}
+            <div class="row" style="justify-content:space-between;padding:8px 6px 4px;border-top:1px solid var(--color-divider);position:sticky;bottom:-6px;background:var(--surface)"><button type="button" class="btn btn-ghost btn-sm" data-uncheck="hood">پاک کردن</button><button class="btn btn-primary btn-sm">تأیید</button></div>
+          </div></div>
+      </div>
+      {% if loc.chips %}<div class="chips">{% for c in loc.chips %}<span class="chip on" style="padding-left:4px">{{ c.label }}<a href="{{ c.url }}" class="btn btn-icon btn-ghost btn-sm" style="width:24px;min-height:24px;border-radius:50%" aria-label="حذف">{% icon 'x' 14 %}</a></span>{% endfor %}</div>{% endif %}

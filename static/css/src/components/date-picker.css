@@ -1,0 +1,70 @@
+/* Date picker component. */
+
+.jcal {
+  border: 1px solid var(--color-divider);
+  border-radius: var(--r-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jcal-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jcal-h b {
+  flex: 1;
+  text-align: center;
+}
+
+.jcal-g {
+  display: grid;
+  grid-template-columns: repeat(7,1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.jcal-g .w {
+  font-size: 11px;
+  color: var(--color-neutral-600);
+  padding: 4px 0;
+}
+
+.jcal-g .w:last-child {
+  color: var(--red);
+}
+
+.jcal-g button {
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.jcal-g button:hover:not(:disabled) {
+  background: var(--color-neutral-100);
+}
+
+.jcal-g button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.jcal-g button.fri {
+  color: var(--red);
+}
+
+.jcal-g button.today {
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+
+.jcal-g button.sel {
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 700;
+}

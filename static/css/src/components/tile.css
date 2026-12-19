@@ -1,0 +1,29 @@
+/* Tile component. */
+
+.tile {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  background: var(--color-accent-100);
+  color: var(--color-accent);
+}
+
+.tile.lg {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-md);
+}
+
+.tile.xl {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r);
+}
+
+.tile.tone {
+  background: var(--bg);
+  color: var(--solid,var(--fg));
+}

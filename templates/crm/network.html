@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}شبکه همکاران · CRM ویوملک{% endblock %}
+{% block head %}{% if neshan %}{% include "partials/neshan_css.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>شبکه همکاران</h1><span class="sub">فایل‌هایی که آژانس‌های عضو در سراسر کشور برای همکاری باز کرده‌اند. مالک، آدرس و کف قیمت نزد صاحب فایل می‌ماند.</span></div>
+    <div class="row gap8">
+      <div class="seg"><a href="{% qs view='list' page=None %}" class="{% if view == 'list' %}on{% endif %}">فهرست</a><a href="{% qs view='map' page=None %}" class="{% if view == 'map' %}on{% endif %}">نقشه</a></div>
+      <a class="btn btn-secondary" href="/network/requests/">درخواست‌ها{% if pending %} <span class="pill acc">{{ pending|fa }}</span>{% endif %}</a>
+      <a class="btn btn-ghost" href="/network/join/">قوانین</a>
+    </div></div>
+
+  <section class="card sh" style="overflow:visible">
+    <form method="get" class="col gap12" style="padding:16px" id="ff">
+      <input type="hidden" name="view" value="{{ view }}">
+      {% include "partials/loc_filter.html" %}
+      <div class="grid-auto" style="--min:150px">
+        <label class="field"><span class="lbl">نوع معامله</span><select class="input" name="deal" data-autosubmit>{% for k, l in deals %}<option value="{{ k }}"{% if f.deal == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+        <label class="field"><span class="lbl">قیمت / ودیعه</span><select class="input" name="price" data-autosubmit>{% for k, l in prices %}<option value="{{ k }}"{% if f.price == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      </div>
+      <span class="small"><b>{{ total|fa }}</b> فایل در شبکه</span>
+    </form>
+  </section>
+
+  {% if view == "map" and neshan %}
+  <div class="col gap8"><div class="nfmap" id="nfmap" hidden></div>
+    <div class="row wrap gap12 xs muted"><span class="row gap4"><i class="dot" style="background:var(--color-accent-800)"></i>فروش</span><span class="row gap4"><i class="dot" style="background:oklch(0.55 0.13 250)"></i>اجاره</span><span class="grow"></span><span>موقعیت‌ها تقریبی و در حد محله است</span></div></div>
+  {% elif not cards %}
+  {% include "components/empty_state.html" with title="فایلی با این فیلتر در شبکه نیست" text="فیلترها را تغییر دهید یا بعداً سر بزنید." dashed=True only %}
+  {% else %}
+  <div class="nw-grid">{% for c in cards %}
+    <a class="nw-card" href="{{ c.url }}">
+      <span class="nw-img">{% if c.photos %}<img src="{{ c.photos.0 }}" alt="" loading="lazy">{% else %}{% icon 'home' 28 %}{% endif %}<span class="deal-tag {{ c.deal }}">{{ c.deal_label }}</span></span>
+      <span class="nw-b"><b>{{ c.price }}</b><span class="small">{{ c.title }}</span><span class="xs muted">{{ c.size|fa }} متر · {{ c.rooms|fa }} خواب{% if c.city %} · {{ c.city }}{% endif %}</span>
+        <span class="nw-who">{% if c.own %}<span class="badge plain t-green">آژانس شما</span>{% else %}{{ c.agency }} · {{ c.agent }}{% endif %}</span></span>
+    </a>{% endfor %}</div>
+  {% if shown.has_other_pages %}<nav class="row gap8" style="justify-content:center" aria-label="صفحه‌ها">
+    {% if shown.has_previous %}<a class="btn btn-secondary btn-sm" href="{% qs page=shown.previous_page_number %}">قبلی</a>{% endif %}
+    <span class="small muted" style="align-self:center">صفحه {{ shown.number|fa }} از {{ shown.paginator.num_pages|fa }}</span>
+    {% if shown.has_next %}<a class="btn btn-secondary btn-sm" href="{% qs page=shown.next_page_number %}">بعدی</a>{% endif %}
+  </nav>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{% include "partials/loc_filter_js.html" %}
+{% if neshan %}{% include "partials/neshan_js.html" %}{{ neshan|json_script:"neshan-cfg" }}{{ pins|json_script:"map-pins" }}{{ shape_query|json_script:"map-place" }}
+<script>
+(function(){
+  const box=document.getElementById('nfmap');if(!box||!window.L)return;
+  const read=id=>JSON.parse(document.getElementById(id).textContent);
+  vm.fileMap(box,read('map-pins'),read('neshan-cfg'),{place:read('map-place')});
+})();
+</script>{% endif %}
+{% endblock %}

@@ -1,0 +1,90 @@
+/* Dialog component. */
+
+dialog.dlg {
+  border: 0;
+  padding: 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  width: min(var(--w,480px),calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+dialog.dlg[open] {
+  display: flex;
+  flex-direction: column;
+  animation: vmIn .18s ease-out;
+}
+
+dialog.dlg::backdrop {
+  background: color-mix(in srgb,var(--color-neutral-900) 50%,transparent);
+}
+
+dialog.dlg>form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+}
+
+.dlg-h {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.dlg-h h2 {
+  font-size: 18px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.dlg-h .sub {
+  display: block;
+  font-size: 12.5px;
+  color: var(--color-neutral-700);
+  font-weight: 400;
+}
+
+.dlg-b {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dlg-f {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-neutral-100);
+}
+
+@media (max-width:767px) {
+  dialog.dlg {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh;
+  }
+  dialog.dlg[open] {
+    animation: vmUp .22s ease-out;
+  }
+  .dlg-f {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}

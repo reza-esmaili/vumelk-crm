@@ -1,0 +1,58 @@
+/* Timeline component. */
+
+.tl {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 20px 20px;
+}
+
+.tl-i {
+  display: flex;
+  gap: 12px;
+  position: relative;
+  padding-top: 12px;
+}
+
+.tl-i::before {
+  content: "";
+  position: absolute;
+  right: 17px;
+  top: 48px;
+  bottom: -12px;
+  width: 2px;
+  background: var(--color-neutral-200);
+}
+
+.tl-i:last-child::before {
+  display: none;
+}
+
+.tl-i .tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.tl-c {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--color-neutral-100);
+}
+
+.tl-c .h {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tl-c .note {
+  font-size: 14px;
+  color: var(--color-neutral-700);
+  margin-top: 4px;
+  white-space: pre-wrap;
+}

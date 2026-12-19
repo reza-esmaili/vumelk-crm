@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+/media/
+/staticfiles/
+.venv/
+venv/
+/var/
+/private/
+/data/
+/backups/
+.venv*/
+.vscode/
+debug.log
+stt/run_local.bat
+/tools/stt_eval/

@@ -1,0 +1,26 @@
+{% load static %}{
+  "name": "CRM مشاوران ویوملک",
+  "short_name": "CRM ویوملک",
+  "description": "مدیریت سرنخ، فایل ملک، متقاضی، پرونده و تقویم مشاوران املاک ویوملک",
+  "lang": "fa",
+  "dir": "rtl",
+  "id": "/?app=vumelk-crm",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f2f2f3",
+  "theme_color": "#2f9e5b",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "{% static 'pwa/icon.svg' %}", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "{% static 'pwa/maskable.svg' %}", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "صندوق سرنخ", "url": "/leads/" },
+    { "name": "تقویم امروز", "url": "/calendar/?mode=agenda" },
+    { "name": "پرونده‌ها", "url": "/cases/" },
+    { "name": "ثبت فایل ملک", "url": "/files/new/" }
+  ]
+}

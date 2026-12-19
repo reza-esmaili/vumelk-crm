@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}سوابق دسترسی · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>سوابق دسترسی</h1><span class="sub">چه کسی، چه زمانی، شماره کدام مالک را دیده، تماس گرفته یا خروجی گرفته است.</span></div>
+    {% if perm.export == "yes" %}<button class="btn btn-ghost" data-open="#dlg-export">{% icon 'download' %} خروجی با کد تأیید</button>{% endif %}</div>
+  <section class="card">
+    <div class="row wrap gap8" style="padding:10px 12px;border-bottom:1px solid var(--color-divider)">
+      <div class="seg">{% for k, l in tabs %}<a href="?af={{ k }}" class="{% if af == k %}on{% endif %}">{{ l }}{% if k == 'flag' and n_flag %}<span class="n" style="background:var(--red-solid);color:#fff">{{ n_flag|fa }}</span>{% endif %}</a>{% endfor %}</div>
+      <span class="grow"></span><span class="row gap6 xs muted"><i class="dot" style="background:var(--red-solid)"></i>غیرعادی: بیش از ۱۰ نمایش شماره در یک ساعت</span></div>
+    <div class="tbl-wrap"><table class="tbl cards">
+      <thead><tr><th>زمان</th><th>کاربر</th><th>اقدام</th><th>هدف</th><th>دلیل</th></tr></thead>
+      <tbody>{% for l in logs %}<tr class="{% if l.flag %}flag{% endif %}">
+        <td class="nowrap small">{{ l.at|rel }} · {{ l.at|hm }}</td><td data-l="کاربر"><b style="font-weight:600">{{ l.member.name|default:"—" }}</b></td>
+        <td data-l="اقدام"><span class="badge plain t-{{ l.tone }}">{{ l.get_action_display }}</span>{% if l.flag %} <span class="badge plain t-red">غیرعادی</span>{% endif %}</td>
+        <td data-l="هدف">{{ l.target }}</td><td data-l="دلیل" class="small muted">{{ l.reason|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+    {% if not logs %}{% include "components/empty_state.html" with title="سابقه‌ای در این دسته نیست" only %}{% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block modals %}
+<dialog class="dlg" id="dlg-export" style="--w:420px"><form method="post" action="/access/export/">{% csrf_token %}
+  <div class="dlg-h"><h2>خروجی سوابق دسترسی</h2><button type="button" class="btn btn-icon btn-ghost" data-close aria-label="بستن">{% icon 'x' %}</button></div>
+  <div class="dlg-b"><button type="button" class="btn btn-secondary" data-export-otp="#ax-hint">ارسال کد تأیید پیامکی</button><div class="note-box ok small" id="ax-hint" hidden></div>
+    <div class="field"><label for="ax-code">کد تأیید</label><input id="ax-code" class="input ltr otp" name="code" inputmode="numeric" maxlength="5" required></div></div>
+  <div class="dlg-f"><button type="button" class="btn btn-secondary" data-close>انصراف</button><button class="btn btn-primary">{% icon 'download' %} دریافت CSV</button></div>
+</form></dialog>
+{% endblock %}

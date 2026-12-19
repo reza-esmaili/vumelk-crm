@@ -1,0 +1,6 @@
+<script>
+(function(){
+  document.querySelectorAll('[data-reset]').forEach(s=>s.addEventListener('change',()=>{s.dataset.reset.split(',').forEach(n=>document.querySelectorAll('#ff [name='+n+']').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value=''}))},true));
+  document.querySelectorAll('[data-uncheck]').forEach(b=>b.addEventListener('click',()=>{b.closest('.pop').querySelectorAll('input[name='+b.dataset.uncheck+']').forEach(x=>x.checked=false)}));
+})();
+</script>

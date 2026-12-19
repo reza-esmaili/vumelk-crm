@@ -1,0 +1,42 @@
+/* Toggle component. */
+
+.toggle {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  border: 0;
+  background: var(--color-neutral-300);
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: right .15s;
+}
+
+.toggle.on {
+  background: var(--color-accent);
+}
+
+.toggle.on::after {
+  right: 21px;
+}
+
+@media (pointer:coarse) {
+  .toggle::before {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+}

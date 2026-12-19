@@ -1,0 +1,2 @@
+{# Where a field shows up. kind: "public" (in the vumelk.ir ad) or "private" (CRM only); text overrides the default label. #}
+<span class="vis-ic">{% if kind == "public" %}{% icon 'eye' 14 %} {{ text|default:"در آگهی عمومی نمایش داده می‌شود" }}{% else %}{% icon 'lock' 14 %} {{ text|default:"فقط داخل CRM" }}{% endif %}</span>

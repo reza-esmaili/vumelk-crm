@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ contact.name }} · متقاضی {{ d.code }} · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="crumbs"><a href="/demands/">متقاضیان</a><span>‹</span><span>{{ d.code|fa }}</span></div>
+  <section class="card sh">
+    <div class="row wrap" style="gap:16px;padding:18px;align-items:flex-start">
+      <div class="grow col gap4" style="min-width:220px">
+        <div class="row wrap gap8"><h1 style="font-size:21px">{{ contact.name }}</h1>
+          {% if d.status == 'active' %}{% badge "فعال" "green" %}{% elif d.status == 'done' %}{% badge "معامله‌کرده" "dark" %}{% else %}{% badge "غیرفعال" "neutral" %}{% endif %}
+          {% for r, t in roles %}<span class="badge plain t-{{ t }}">{{ r }}</span>{% endfor %}</div>
+        <div class="row wrap small muted" style="gap:4px 14px"><span class="ltr">{{ masked }}</span><span>{{ d.code|fa }}</span><span>مشاور: {{ d.agent.name }}</span><span>منبع: {{ src_label }}</span><span>ثبت {{ d.created_at|rel }}</span></div>
+      </div>
+      <div class="row wrap gap8">
+        <form method="post" action="/contacts/{{ contact.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-secondary">{% icon 'phone' 16 %} تماس</button></form>
+        <a class="btn btn-secondary" href="/demands/{{ d.pk }}/edit/">{% icon 'pen' 16 %} ویرایش خواسته‌ها</a>
+        {% if d.status != 'done' %}<form method="post" action="/demands/{{ d.pk }}/toggle/">{% csrf_token %}<button class="btn btn-ghost">{% if d.status == 'active' %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}</button></form>{% endif %}
+      </div>
+    </div>
+    <div class="grid-auto" style="--min:170px;--gap:8px;padding:0 18px 16px">
+      <div class="crit"><span class="h">{% icon 'swap' 15 %} نوع معامله</span><b>{% if d.deal == 'sale' %}خرید{% else %}اجاره{% endif %}</b></div>
+      <div class="crit"><span class="h">{% icon 'pin' 15 %} موقعیت</span><b style="font-size:13px">{{ regions }}</b><span class="w">{{ loc_path }}</span></div>
+      <div class="crit"><span class="h">{% icon 'wallet' 15 %} {% if d.deal == 'sale' %}بودجه{% else %}ودیعه و اجاره{% endif %}</span><b style="font-size:13px">{{ budget }}</b></div>
+      <div class="crit"><span class="h">{% icon 'ruler' 15 %} متراژ</span><b>{{ d.size_min|fa }}–{{ d.size_max|fa }} متر</b></div>
+      <div class="crit"><span class="h">{% icon 'bed' 15 %} خواب</span><b>{{ d.rooms_min|fa }}+ خواب</b></div>
+    </div>
+    {% if d.musts %}<div class="row wrap gap6" style="padding:0 18px 16px"><span class="xs muted">الزامی‌ها:</span>{% for m in d.musts %}<span class="badge plain t-green">{% icon 'check' 12 %} {{ m }}</span>{% endfor %}</div>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="tile">{% icon 'target' %}</span><h2>فایل‌های منطبق</h2>
+      <span class="xs muted" title="منطقه ۳۰ · بودجه ۳۰ (کف قیمت و ±۱۰٪) · متراژ ۲۰ · خواب ۱۰ · الزامی‌ها ۱۰ · نوع معامله شرط لازم · الزامیِ برآورده‌نشده سقف ۶۰٪">وزن‌ها ⓘ</span></div>
+    <form method="get" class="row wrap gap8" style="padding:10px 12px;border-bottom:1px solid var(--color-divider)">
+      <div class="seg">
+        <a href="{% qs cat='all' %}" class="{% if cat == 'all' %}on{% endif %}">همه<span class="n">{{ counts.all|fa }}</span></a>
+        <a href="{% qs cat='high' %}" class="{% if cat == 'high' %}on{% endif %}">تطبیق بالا<span class="n">{{ counts.high|fa }}</span></a>
+        <a href="{% qs cat='mid' %}" class="{% if cat == 'mid' %}on{% endif %}">متوسط<span class="n">{{ counts.mid|fa }}</span></a>
+        <a href="{% qs cat='low' %}" class="{% if cat == 'low' %}on{% endif %}">پایین<span class="n">{{ counts.low|fa }}</span></a></div>
+      <span class="grow"></span>
+      <input type="hidden" name="cat" value="{{ cat }}">
+      <select class="input" name="src" data-autosubmit style="width:auto;height:38px;font-size:12.5px"><option value="all">همه مشاوران</option><option value="own"{% if src == 'own' %} selected{% endif %}>فایل‌های مشاور مسئول</option><option value="others"{% if src == 'others' %} selected{% endif %}>فایل‌های همکاران</option></select>
+      <select class="input" name="sort" data-autosubmit style="width:auto;height:38px;font-size:12.5px"><option value="score">بیشترین تطبیق</option><option value="cheap"{% if sort == 'cheap' %} selected{% endif %}>ارزان‌ترین</option><option value="new"{% if sort == 'new' %} selected{% endif %}>جدیدترین</option></select>
+    </form>
+    <div class="legend" style="padding:10px 16px 0"><span><i class="dot" style="background:var(--color-accent)"></i>برآورده شده</span><span><i class="dot" style="background:var(--amber-solid)"></i>نزدیک</span><span><i class="dot" style="background:transparent;border:1.5px solid var(--color-neutral-400)"></i>برآورده نشده</span></div>
+    <div class="col gap12" style="padding:12px 16px 16px">
+      {% for m in matches %}{% with p=m.property %}
+      <article class="mcard">
+        <div class="mcard-h">
+          <span class="ring {{ m.level }}" style="--p:{{ m.score }}"><span>{{ m.score|fa }}٪</span></span>
+          <a class="grow" href="/files/{{ p.pk }}/" style="min-width:200px;text-decoration:none;color:var(--color-text)"><b style="font-size:14.5px;display:block">{{ p.title }}</b>
+            <span class="small muted">{{ p.code|fa }} · {% if p.deal == 'sale' %}{{ p.price|money }}{% else %}ودیعه {{ p.deposit|money }} · اجاره {{ p.rent|money }}{% endif %} · {{ p.size|fa }} متر · {{ p.rooms|fa }} خواب{% if p.agent_id != d.agent_id %} · فایل همکار: {{ p.agent.name }}{% endif %}</span></a>
+          <span class="col gap4" style="align-items:flex-end"><span class="badge plain {% if m.level == 'high' %}t-green{% elif m.level == 'mid' %}t-amber{% else %}t-neutral{% endif %}">تطبیق {% if m.level == 'high' %}بالا{% elif m.level == 'mid' %}متوسط{% else %}پایین{% endif %}</span><span class="xs muted">{{ m.met|fa }} از {{ m.criteria|length|fa }} شاخص</span></span>
+        </div>
+        <div class="crits">{% for c in m.criteria %}
+          <div class="crit {{ c.state }}"><span class="h">{% icon c.icon 15 %}{{ c.label }}<span class="mk">{% if c.state == 'on' %}{% icon 'check' 12 %}{% elif c.state == 'half' %}~{% else %}{% icon 'x' 12 %}{% endif %}</span></span>
+            <span class="w">خواسته: {{ c.want }}</span><span class="hv">فایل: {{ c.have }}</span></div>{% endfor %}</div>
+        <div class="mcard-f">
+          {% if m.met == m.criteria|length %}<span class="small green row gap4">{% icon 'check' 14 %} همه شاخص‌ها برآورده شده</span>{% endif %}<span class="grow"></span>
+          <a class="btn btn-ghost btn-sm" href="/files/{{ p.pk }}/">مشاهده فایل</a>
+          {% if m.case %}<form method="post" action="/cases/{{ m.case.pk }}/offer/">{% csrf_token %}<input type="hidden" name="property" value="{{ p.pk }}"><button class="btn btn-secondary btn-sm">{% icon 'msg' 14 %} پیامک معرفی</button></form>
+            <a class="btn btn-secondary btn-sm" href="/cases/{{ m.case.pk }}/">پرونده {{ m.case.code|fa }}</a>
+          {% elif can_case %}<form method="post" action="/files/{{ p.pk }}/case/">{% csrf_token %}<input type="hidden" name="demand" value="{{ d.pk }}"><button class="btn btn-primary btn-sm">ساخت پرونده</button></form>{% endif %}
+        </div>
+      </article>
+      {% endwith %}{% empty %}
+      <div class="empty">{% if counts.all %}<b>در این دسته فایلی نیست</b><a class="btn btn-secondary" href="{% qs cat='all' %}">نمایش همه</a>{% else %}<span class="tile xl">{% icon 'building' 24 %}</span><b>هنوز فایل منطبقی پیدا نشد</b><span>با ثبت فایل ملک جدید یا تغییر خواسته‌ها، تطبیق دوباره محاسبه می‌شود.</span><a class="btn btn-secondary" href="/demands/{{ d.pk }}/edit/">ویرایش خواسته‌ها</a>{% endif %}</div>
+      {% endfor %}
+      {% if hidden %}
+      <div class="col gap6" style="margin-top:4px"><b style="font-size:13.5px">فایل‌های شخصی همکاران</b>
+        <span class="xs muted">این فایل‌ها مشتری شخصی مشاوران دیگرند و مشخصاتشان فقط نزد خودشان است. برای کار روی آن‌ها درخواست همکاری بدهید.</span>
+        {% for h in hidden %}<div class="row wrap gap8" style="padding:10px 12px;border:1px dashed var(--color-divider);border-radius:12px">
+          <span class="col grow" style="gap:1px;min-width:200px"><b class="small">{% icon 'lock' 14 %} فایل شخصی {{ h.agent }}</b><span class="xs muted">{{ h.region }} · {{ h.size|fa }} متر · {{ h.rooms|fa }} خواب</span></span>
+          <span class="badge plain {% if h.score >= 75 %}t-green{% else %}t-amber{% endif %}">تطبیق {{ h.score|fa }}٪</span>
+          {% if h.request %}<span class="badge plain t-outline">{{ h.request.get_status_display }}</span>
+          {% else %}<form method="post" action="/coop/new/">{% csrf_token %}<input type="hidden" name="demand" value="{{ d.pk }}"><input type="hidden" name="property" value="{{ h.pid }}"><button class="btn btn-secondary btn-sm">درخواست همکاری</button></form>{% endif %}
+        </div>{% endfor %}</div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if cases %}<section class="card">
+    <div class="card-h"><span class="tile">{% icon 'kanban' %}</span><h2>پرونده‌ها</h2><span class="pill">{{ cases|length|fa }}</span></div>
+    <div class="grid-auto" style="--min:280px;padding:12px 16px 16px">{% for c in cases %}
+      <a href="/cases/{{ c.pk }}/" class="kcard" style="cursor:pointer"><span class="row gap6"><b class="small muted">{{ c.code|fa }}</b><span class="grow"></span>{% if c.st %}{% badge c.st.label c.st.tone %}{% endif %}</span>
+        <b style="font-size:13.5px">{{ c.property.title }}</b>
+        <div class="stepper">{% for on in c.steps %}<span class="{% if on %}on{% endif %}"></span>{% endfor %}</div>
+        {% if c.is_open %}{% if c.next %}<span class="nx{% if c.overdue %} bad{% endif %}">{% icon 'clock' 13 %} {{ c.next.title }} · {{ c.next.at|rel }} {{ c.next.at|hm }}</span>{% else %}<span class="nx bad">{% icon 'alert' 13 %} قدم بعدی تعیین نشده</span>{% endif %}
+        {% elif c.close_reason %}<span class="xs muted">{{ c.close_reason }}</span>{% endif %}</a>{% endfor %}</div>
+  </section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+{% comment %}App layout. The shell pieces live in partials/shell/; pages fill the content block.{% endcomment %}
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="application-name" content="CRM ویوملک">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CRM ویوملک">
+<meta name="format-detection" content="telephone=no">
+<title>{% block title %}CRM ویوملک{% endblock %}</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="{% static 'pwa/icon.svg' %}">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'pwa/apple-touch-icon.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ asset_v }}">
+{% block head %}{% endblock %}
+<script>try{if(localStorage.getItem("vm-side")==="mini")document.documentElement.classList.add("side-mini")}catch(e){}</script>
+</head>
+<body{% if me %} data-live="{{ live_v }}" data-live-n="{{ live_n }}"{% endif %}>
+{% block body %}
+{% include "partials/shell/_header.html" %}
+{% include "partials/shell/_user_menu.html" %}
+
+<div class="app">
+  {% include "partials/shell/_sidebar.html" %}
+  <div class="main">
+    {% include "partials/shell/_banners.html" %}
+    <main class="content" id="main">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+
+{% include "partials/shell/_bottom_nav.html" %}
+
+{% include "partials/shell/_dialogs.html" %}
+{% block modals %}{% endblock %}
+{% endblock %}
+
+{% include "partials/shell/_toasts.html" %}
+{% csrf_token %}
+<script src="{% static 'js/jalali.js' %}?v={{ asset_v }}"></script>
+<script src="{% static 'js/app.js' %}?v={{ asset_v }}"></script>
+<div data-swap-scripts hidden>{% block scripts %}{% endblock %}</div>
+</body>
+</html>

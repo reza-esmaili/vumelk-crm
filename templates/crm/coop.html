@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}درخواست‌های همکاری · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="page-h"><div class="ttl"><h1>درخواست‌های همکاری</h1><span class="sub">همکاری روی فایل‌های شخصی مشاوران. مشخصات مالک فقط نزد صاحب فایل می‌ماند و پرونده با مسئولیت او باز می‌شود.</span></div></div>
+
+  <section class="card">
+    <div class="card-h"><h2>درخواست‌هایی که برای فایل‌های شخصی شما آمده</h2></div>
+    <div class="col gap8" style="padding:12px 16px 16px">
+      {% for r in incoming %}
+      <div class="row wrap gap12" style="padding:10px 12px;border:1px solid var(--color-divider);border-radius:12px">
+        <span class="col grow" style="gap:2px;min-width:220px"><b>{{ r.requester.name }} · متقاضی {{ r.demand.contact.name }}</b>
+          <span class="xs muted">برای فایل شخصی {{ r.property.code|fa }} ({{ r.property.region }}) · {{ r.score|fa }}٪ تطبیق · {{ r.created_at|ago }}</span></span>
+        {% if r.status == "pending" %}
+          <form method="post" action="/coop/{{ r.pk }}/answer/" class="row gap6">{% csrf_token %}<button class="btn btn-primary btn-sm" name="accept" value="1">پذیرش و ساخت پرونده</button><button class="btn btn-ghost btn-sm">رد</button></form>
+        {% else %}<span class="badge plain t-{% if r.status == 'accepted' %}green{% else %}outline{% endif %}">{{ r.get_status_display }}</span>{% if r.case %}<a class="small" href="/cases/{{ r.case.pk }}/">پرونده {{ r.case.code|fa }}</a>{% endif %}{% endif %}
+      </div>
+      {% empty %}<span class="small muted">درخواستی نیامده است.</span>{% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>درخواست‌های شما</h2></div>
+    <div class="col gap8" style="padding:12px 16px 16px">
+      {% for r in outgoing %}
+      <div class="row wrap gap12" style="padding:10px 12px;border:1px solid var(--color-divider);border-radius:12px">
+        <span class="col grow" style="gap:2px;min-width:220px"><b>فایل شخصی {{ r.property.agent.name }} · {{ r.property.region }}</b>
+          <span class="xs muted">برای متقاضی <a href="/demands/{{ r.demand.pk }}/">{{ r.demand.contact.name }}</a> · {{ r.score|fa }}٪ تطبیق · {{ r.created_at|ago }}</span></span>
+        <span class="badge plain t-{% if r.status == 'accepted' %}green{% elif r.status == 'pending' %}amber{% else %}outline{% endif %}">{{ r.get_status_display }}</span>
+        {% if r.case %}<span class="xs muted">پرونده {{ r.case.code|fa }} نزد {{ r.property.agent.name }}</span>{% endif %}
+      </div>
+      {% empty %}<span class="small muted">از صفحه هر متقاضی، روی فایل‌های شخصی منطبق همکاران «درخواست همکاری» بزنید.</span>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

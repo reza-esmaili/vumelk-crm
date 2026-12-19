@@ -1,0 +1,16 @@
+{# Cover image preview (تصویر شاخص) with tips; filled by static/js/components/photo-gallery.js. #}
+<div class="cover">
+  <div class="cover-img" data-gallery-cover data-empty>
+    <img alt="تصویر شاخص" hidden>
+    <span class="cover-tag" data-cover-tag hidden>{% icon 'star' 14 %} تصویر شاخص</span>
+    <label class="cover-empty" for="{{ input_id }}">{% icon 'image' 32 %}<b>هنوز تصویری انتخاب نشده</b><span>از گالری یک تصویر را «شاخص» کنید یا تصویر جدید اضافه کنید</span></label>
+  </div>
+  <div class="cover-side">
+    <ul class="cover-tips">
+      <li>{% icon 'image' 18 %}<span>نسبت ۴:۳ یا ۱۶:۹، حداقل ۱۲۰۰ پیکسل عرض</span></li>
+      <li>{% icon 'star' 18 %}<span>نمای بیرونی یا نورگیرترین فضای ملک</span></li>
+      <li>{% icon 'info' 18 %}<span>بدون واترمارک، شماره تماس یا لوگوی دیگر</span></li>
+    </ul>
+    <div class="row wrap gap8"><label class="btn btn-secondary" for="{{ input_id }}">{% icon 'upload' 18 %} افزودن تصویر</label></div>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+/* Tone modifiers (.t-green, .t-red …) that set --bg / --fg / --solid for badges, tiles and events. */
+
+.t-info,
+.t-blue {
+  --bg: var(--info-bg);
+  --fg: var(--info);
+  --solid: var(--info-solid);
+}
+
+.t-amber {
+  --bg: var(--amber-bg);
+  --fg: var(--amber);
+  --solid: var(--amber-solid);
+}
+
+.t-green {
+  --bg: var(--color-accent-100);
+  --fg: var(--color-accent-700);
+  --solid: var(--color-accent);
+}
+
+.t-orange {
+  --bg: var(--orange-bg);
+  --fg: var(--orange-fg);
+  --solid: var(--orange);
+}
+
+.t-purple {
+  --bg: #f3effd;
+  --fg: #5b3fb8;
+  --solid: #7a5ce0;
+}
+
+.t-red {
+  --bg: var(--red-bg);
+  --fg: var(--red);
+  --solid: var(--red-solid);
+}
+
+.t-neutral {
+  --bg: var(--color-neutral-100);
+  --fg: var(--color-neutral-700);
+  --solid: var(--color-neutral-500);
+}
+
+.t-dark {
+  --bg: var(--color-accent-900);
+  --fg: #fff;
+  --solid: var(--color-accent-900);
+}
+
+.t-outline {
+  --bg: transparent;
+  --fg: var(--color-neutral-800);
+  --solid: var(--color-neutral-500);
+  --bd: 1px solid var(--color-neutral-300);
+}

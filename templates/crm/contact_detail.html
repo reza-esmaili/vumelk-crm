@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }} · مخاطبان · CRM ویوملک{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="crumbs"><a href="/contacts/">مخاطبان</a><span>‹</span><span>{{ c.name }}</span></div>
+  <section class="card sh">
+    <div class="row wrap" style="gap:16px;padding:18px">
+      <div class="grow col gap4" style="min-width:200px"><div class="row wrap gap8"><h1 style="font-size:21px">{{ c.name }}</h1>{% for r, t in roles %}<span class="badge plain t-{{ t }}">{{ r }}</span>{% endfor %}</div>
+        <span class="row wrap gap8 small muted"><span class="ltr" id="c-mob">{{ masked }}</span>{% if can_reveal %}<button class="btn btn-ghost btn-sm" data-reveal="/contacts/{{ c.pk }}/reveal/" data-reveal-out="#c-mob">{% icon 'eye' 14 %} نمایش</button>{% endif %}<span>اولین ثبت {{ c.created_at|jdmy }}</span></span></div>
+      <div class="row wrap gap8"><form method="post" action="/contacts/{{ c.pk }}/call/" data-call>{% csrf_token %}<button class="btn btn-secondary">{% icon 'phone' 16 %} تماس</button></form>
+        <a class="btn btn-secondary" href="/demands/new/?contact={{ c.pk }}">{% icon 'target' 16 %} فایل متقاضی</a></div>
+    </div>
+    <div class="stats"><div><span class="k">فایل ملک</span><b>{{ props|length|fa }}</b></div><div><span class="k">فایل متقاضی</span><b>{{ demands|length|fa }}</b></div><div><span class="k">پرونده</span><b>{{ cases|length|fa }}</b></div><div><span class="k">سرنخ</span><b>{{ leads|length|fa }}</b></div></div>
+  </section>
+  <div class="grid-auto" style="--min:340px;--gap:16px;align-items:start">
+    <section class="card"><div class="card-h"><span class="tile">{% icon 'building' %}</span><h2>فایل‌های ملک (مالک)</h2><span class="pill">{{ props|length|fa }}</span></div>
+      {% for p in props %}<a class="li link" href="/files/{{ p.pk }}/"><span class="grow"><span class="t">{{ p.title }}</span><span class="s">{{ p.code|fa }} · {% if p.deal == 'sale' %}{{ p.price|money }}{% else %}{{ p.deposit|money }}{% endif %}</span></span>{% badge p.get_status_display p.status_tone %}</a>{% empty %}<div class="li muted small">—</div>{% endfor %}</section>
+    <section class="card"><div class="card-h"><span class="tile">{% icon 'target' %}</span><h2>فایل‌های متقاضی</h2><span class="pill">{{ demands|length|fa }}</span></div>
+      {% for d in demands %}<a class="li link" href="/demands/{{ d.pk }}/"><span class="grow"><span class="t">{% if d.deal == 'sale' %}خرید{% else %}اجاره{% endif %} · {{ d.code|fa }}</span><span class="s">{{ d.agent.name }}</span></span>{% if d.status == 'active' %}{% badge "فعال" "green" %}{% elif d.status == 'done' %}{% badge "معامله‌کرده" "dark" %}{% else %}{% badge "غیرفعال" "neutral" %}{% endif %}</a>{% empty %}<div class="li muted small">—</div>{% endfor %}</section>
+    <section class="card"><div class="card-h"><span class="tile">{% icon 'kanban' %}</span><h2>پرونده‌ها</h2><span class="pill">{{ cases|length|fa }}</span></div>
+      {% for x in cases %}<a class="li link" href="/cases/{{ x.pk }}/"><span class="grow"><span class="t">{{ x.property.title }}</span><span class="s">{{ x.code|fa }} · {{ x.agent.name }}</span></span>{% if x.st %}{% badge x.st.label x.st.tone %}{% endif %}</a>{% empty %}<div class="li muted small">—</div>{% endfor %}</section>
+    <section class="card"><div class="card-h"><span class="tile">{% icon 'inbox' %}</span><h2>سرنخ‌ها</h2><span class="pill">{{ leads|length|fa }}</span></div>
+      {% for l in leads %}<div class="li"><span class="grow"><span class="t">{{ l.channel|default:l.source }}{% if l.property %} · {{ l.property.code|fa }}{% endif %}</span><span class="s">{{ l.at|rel }} · {{ l.get_status_display }}</span></span></div>{% empty %}<div class="li muted small">—</div>{% endfor %}</section>
+  </div>
+  <form method="post" class="card col gap8" style="padding:16px">{% csrf_token %}<label class="lbl" for="cn">{% icon 'lock' 14 %} یادداشت داخلی</label><textarea id="cn" class="input" name="note">{{ c.note }}</textarea><div><button class="btn btn-secondary">ذخیره یادداشت</button></div></form>
+</div>
+{% endblock %}
+{% block modals %}{% include "partials/reveal_dialog.html" %}{% endblock %}

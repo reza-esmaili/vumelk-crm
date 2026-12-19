@@ -1,0 +1,199 @@
+/* Leads list. */
+
+.lead-rows {
+  --ld-cols: minmax(130px,1fr) 128px minmax(140px,1.6fr) 100px 104px 220px;
+}
+
+.pr-rows {
+  --ld-cols: minmax(200px,2.2fr) 92px 118px 136px 100px 220px;
+}
+
+.lead-rows .rh,
+.lead-rows .r,
+.pr-rows .rh,
+.pr-rows .r {
+  grid-template-columns: var(--ld-cols);
+  column-gap: 12px;
+}
+
+.lead-rows .rh,
+.pr-rows .rh {
+  padding: 0 8px;
+}
+
+.lead-rows .r,
+.pr-rows .r {
+  padding: 14px 20px;
+}
+
+.lead-rows .ld-h-act,
+.pr-rows .ld-h-act {
+  text-align: left;
+}
+
+.ld-who,
+.ld-src,
+.ld-req,
+.ld-wait {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ld-src,
+.ld-wait {
+  align-items: flex-start;
+}
+
+.ld-who b {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ld-role {
+  height: 18px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ld-src .badge {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ld-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent-800);
+  text-decoration: none;
+}
+
+.ld-file:hover {
+  text-decoration: underline;
+}
+
+.ld-about {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-neutral-800);
+}
+
+.ld-who-to {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* call · main action · more: the same three slots on every row, so buttons line up */
+.ld-act {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px 132px 38px;
+  gap: 6px;
+  align-items: center;
+  justify-content: end;
+}
+
+.ld-act > form {
+  display: contents;
+}
+
+/* fixed slots, so a row without a call button keeps its main button in line */
+.ld-call,
+.ld-act > form:first-child > .btn-icon {
+  grid-column: 1;
+}
+
+.ld-main {
+  grid-column: 2;
+}
+
+.ld-more {
+  grid-column: 3;
+}
+
+.ld-act .btn-icon {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+}
+
+.ld-main {
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 10px;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+.ld-act .ld-wide,
+.ld-act > .ld-wide {
+  grid-column: 2 / 4;
+}
+
+.ld-done {
+  color: var(--color-accent-800);
+}
+
+.ld-more {
+  font-size: 18px;
+}
+
+.ld-act .pop {
+  top: calc(100% + 4px);
+  left: 0;
+  width: 230px;
+}
+
+/* the six columns need about 940px; narrower, each lead becomes a card like the other lists */
+@media (max-width:1279px) {
+  .lead-rows .rh,
+  .pr-rows .rh {
+    display: none;
+  }
+  .lead-rows .r,
+  .pr-rows .r {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ld-src {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ld-act {
+    grid-template-columns: 44px minmax(0,1fr) 44px;
+    justify-content: stretch;
+    margin-top: 2px;
+  }
+  .ld-act .btn-icon {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .ld-main {
+    height: 44px;
+    min-height: 44px;
+  }
+}

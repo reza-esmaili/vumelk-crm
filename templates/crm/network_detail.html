@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ c.code|fa }} · شبکه همکاران · CRM ویوملک{% endblock %}
+{% block head %}{% if neshan %}{% include "partials/neshan_css.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="stack anim">
+  <div class="crumbs"><a href="/network/">شبکه همکاران</a><span>‹</span><span>{{ c.code|fa }}</span></div>
+  <div class="pd">
+    <div class="pd-top">
+      {% include "partials/gallery.html" with title=c.title %}
+      <section class="card sh pd-head">
+        <div class="row gap6 wrap"><span class="deal-tag {{ c.deal }}">{{ c.deal_label }}</span><span class="badge plain t-outline">{% icon 'swap' 13 %} شبکه همکاران</span></div>
+        <h1>{{ c.title }}</h1>
+        <div class="pd-sub"><span class="row gap4">{% icon 'pin' 16 %} {% if c.city %}{{ c.city }}{% endif %}{% if c.hood %} › {{ c.hood }}{% endif %}</span><span>کد {{ c.code|fa }}</span></div>
+        <dl class="pd-facts">{% for ic, k, v in facts %}<div>{% icon ic 20 %}<dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+      </section>
+    </div>
+
+    <aside class="pd-side">
+      <section class="card sh pd-price"><span class="k">{% if c.deal == 'sale' %}قیمت اعلامی{% else %}ودیعه و اجاره{% endif %}</span><b class="v" style="font-size:22px">{{ c.price }}</b></section>
+      <section class="card pd-box pd-agent"><span class="av acc">{{ c.agent|slice:":1" }}</span><span class="col"><b>{{ c.agent }}</b><span class="xs muted">{{ c.agency }}</span></span></section>
+
+      <section class="card pd-box">
+        <h2>{% icon 'swap' 15 %} درخواست همکاری</h2>
+        {% for r in sent %}<div class="row gap6 small"><span class="grow">برای {{ r.demand.contact.name }}</span><span class="badge plain t-{{ r.tone }}">{{ r.get_status_display }}</span></div>{% endfor %}
+        {% if not can_ask %}<p class="small muted">برای درخواست همکاری، مدیر آژانس باید این دسترسی را به شما بدهد.</p>
+        {% elif demands %}
+        <form method="post" action="/network/{{ c.id }}/request/" class="col gap8">{% csrf_token %}
+          <div class="field"><label for="nw-d">برای کدام متقاضی شما؟</label><select id="nw-d" class="input" name="demand" required>{% for d in demands %}<option value="{{ d.id }}"{% if d.id == wanted %} selected{% endif %}>{{ d.name }} · {{ d.code|fa }} · {{ d.score|fa }}٪ تطبیق</option>{% endfor %}</select><span class="help">نام متقاضی برای صاحب فایل فرستاده نمی‌شود.</span></div>
+          <div class="field"><label for="nw-n">پیام به صاحب فایل (اختیاری)</label><textarea id="nw-n" class="input" name="note" maxlength="300" rows="3" placeholder="مشخصات مشتری را ننویسید"></textarea></div>
+          <button class="btn btn-primary btn-block">فرستادن درخواست</button>
+        </form>
+        {% else %}<p class="small muted">متقاضی فعالی با این نوع معامله ندارید.</p><a class="btn btn-secondary btn-block" href="/demands/new/">فایل متقاضی جدید</a>{% endif %}
+      </section>
+    </aside>
+
+    <div class="pd-body">
+      {% if neshan and spot %}<section class="card card-b"><div class="pd-sec"><h3>محدوده <span class="xs muted">در حد محله؛ نشانی دقیق نزد صاحب فایل است</span></h3><div class="pd-map" id="pd-map"></div></div></section>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block modals %}{% include "partials/reveal_dialog.html" %}{% include "partials/lightbox.html" with title=c.title %}{% endblock %}
+{% block scripts %}
+{% if neshan and spot %}{% include "partials/neshan_js.html" %}{{ neshan|json_script:"neshan-cfg" }}{{ spot|json_script:"pd-spot" }}{% endif %}
+{{ photo_urls|json_script:"pd-photos" }}
+<script>
+(function(){
+  vm.gallery();
+  const box=document.getElementById('pd-map');if(!box||!window.L)return;
+  const cfg=JSON.parse(document.getElementById('neshan-cfg').textContent),spot=JSON.parse(document.getElementById('pd-spot').textContent);
+  try{const m=new L.Map('pd-map',{key:cfg.key,maptype:'neshan',poi:false,traffic:false,center:[spot.lat,spot.lng],zoom:14,scrollWheelZoom:false});vm.outlines(m).show(spot.query,{fit:true})}catch(e){box.closest('section').hidden=true}
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+/* Visibility hint component. */
+
+.vis-ic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-neutral-600);
+  font-weight: 400;
+}
+
+.vis-ic.pub {
+  color: var(--color-neutral-600);
+}

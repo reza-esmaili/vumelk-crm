@@ -1,0 +1,4 @@
+{# Flash messages as toasts. #}
+<div class="toasts" id="toasts" aria-live="polite">
+  {% for m in messages %}{% with t=m.extra_tags %}<div class="toast{% if 'err' in t %} err{% endif %}" data-toast data-tags="{{ t }}"><span class="grow">{{ m }}</span><button class="x" aria-label="بستن">✕</button></div>{% endwith %}{% endfor %}
+</div>
