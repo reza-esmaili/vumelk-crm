@@ -2711,7 +2711,7 @@ class SharedSignInTests(TestCase):
         self.assertEqual(c.get("/accounts/sso/callback/?error=access_denied&state=x")["Location"], "/accounts/login/?failed=1")
         page = c.get("/accounts/login/?failed=1")
         self.assertEqual(page.status_code, 200)
-        self.assertIn("ورود با حساب ویوملک", page.content.decode())
+        self.assertIn("تلاش دوباره با حساب ویوملک", page.content.decode())
 
     def test_open_shared_session_is_checked_now_and_then(self):
         c = Client()
