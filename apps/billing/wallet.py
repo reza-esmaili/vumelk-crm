@@ -4,7 +4,7 @@ The Vumelk side checks that `sid` is an open shared sign-in session of that
 same user, so the CRM token alone can never spend anyone's money. Every debit
 carries an idempotency key: sending it twice charges once, and a lost answer
 is looked up by the same key. The contract for the Vumelk team is in
-docs/vumelk-integration.md, section 14.
+the Vumelk integration contract (wallet endpoints).
 """
 import requests
 from django.conf import settings

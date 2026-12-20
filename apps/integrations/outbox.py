@@ -2,7 +2,7 @@
 
 The CRM always tries to send a change straight away, inside the request. When
 that fails because vumelk.ir is slow or down, enqueue() records what to send
-and vumelk_worker (a long-running process, see docs/deploy.md) sends it again
+and vumelk_worker (a long-running process) sends it again
 after 5 s, 15 s, 1 min, 5 min, … and then hourly for a day. A conflict or a
 refusal that needs a person (NotReady) is not retried: the file keeps its
 «خطای همگام‌سازی» mark and the consultant decides.

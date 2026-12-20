@@ -1,4 +1,4 @@
-"""Webhooks from vumelk.ir; the full contract is docs/vumelk-integration.md.
+"""Webhooks from vumelk.ir.
 
 POST /integrations/vumelk/webhook/
 Headers  X-Vumelk-Timestamp: <unix seconds>

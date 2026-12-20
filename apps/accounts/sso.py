@@ -1,4 +1,4 @@
-"""Shared sign-in with Vumelk (docs/vumelk-sso.md).
+"""Shared sign-in with Vumelk.
 
 Vumelk owns the sign-in page and a shared session, kept in a cookie on
 vumelk.ir. The CRM never shows a sign-in form of its own:

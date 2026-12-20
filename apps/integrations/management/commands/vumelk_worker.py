@@ -1,6 +1,6 @@
 """Sends queued CRM changes to vumelk.ir as soon as they are due.
 
-Runs for good under systemd (docs/deploy.md); `--once` sends what is due and
+Runs for good (the worker service in docker-compose.yml); `--once` sends what is due and
 exits, for cron or a quick check. Several workers may run side by side: a job
 is locked while one of them sends it.
 """

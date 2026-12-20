@@ -132,7 +132,7 @@ MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
 # Property documents (deeds, contracts): never under MEDIA_ROOT, which is public.
 PRIVATE_MEDIA_ROOT = Path(env("DJANGO_PRIVATE_ROOT", BASE_DIR / "private"))
 # nginx internal location that serves PRIVATE_MEDIA_ROOT after Django has checked access
-# (docs/deploy.md); empty = Django sends the file itself.
+# (docker/nginx/crm.conf); empty = Django sends the file itself.
 PRIVATE_MEDIA_INTERNAL_URL = env("DJANGO_PRIVATE_INTERNAL_URL", "")
 DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
 
@@ -179,7 +179,7 @@ VUMELK = {
     # Server-to-server token issued by the Laravel side for the CRM.
     "API_TOKEN": env("VUMELK_API_TOKEN", ""),
     "TIMEOUT": float(env("VUMELK_API_TIMEOUT", "10")),
-    # Endpoint paths (relative to API_BASE); docs/vumelk-integration.md describes each one.
+    # Endpoint paths (relative to API_BASE).
     "PATHS": {
         "ads_list": env("VUMELK_PATH_ADS_LIST", "/integration/ads"),
         "ad_get": env("VUMELK_PATH_AD_GET", "/integration/ads/{ad_id}"),
@@ -218,7 +218,7 @@ VUMELK = {
     "SIGNUP_URL": env("VUMELK_SIGNUP_URL", "https://vumelk.ir/register"),
     # Platform amount = CRM amount (toman) × this; 10 if the platform stores rials.
     "AMOUNT_FACTOR": int(env("VUMELK_AMOUNT_FACTOR", "1")),
-    # Shared sign-in (docs/vumelk-sso.md). The page lives on vumelk.ir, where the shared session cookie is;
+    # Shared sign-in. The page lives on vumelk.ir, where the shared session cookie is;
     # signing out closes the shared session server to server (sso_revoke), not through a browser link.
     "SSO_AUTHORIZE_URL": env("VUMELK_SSO_AUTHORIZE_URL", env("VUMELK_SSO_LOGIN_URL", "https://vumelk.ir/sso/authorize")),
     "SSO_CLIENT_ID": env("VUMELK_SSO_CLIENT_ID", "crm"),

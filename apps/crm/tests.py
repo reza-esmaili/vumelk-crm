@@ -2634,7 +2634,7 @@ class LiveClientTests(TestCase):
 @override_settings(VUMELK={**__import__("django.conf").conf.settings.VUMELK, **LIVE, "WEBHOOK_SECRET": "s3cret",
                            "SSO_AUTHORIZE_URL": "https://vumelk.test/sso/authorize"})
 class SharedSignInTests(TestCase):
-    """Signed in on one side means signed in on the other (docs/vumelk-sso.md)."""
+    """Signed in on one side means signed in on the other."""
     PROFILE = {"userId": 4410, "mobile": "09123334455", "name": "سینا مرادی", "agencyId": "demo-parseh",
                "role": "consultant", "sid": "sid-1", "sessionExpiresAt": "2099-01-01T00:00:00+00:00"}
 

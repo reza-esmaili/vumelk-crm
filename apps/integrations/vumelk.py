@@ -1,7 +1,6 @@
 """Client for the Vumelk mother platform (Laravel, vumelk.ir).
 
-The contract with the Laravel side is docs/vumelk-integration.md; field names
-here follow the platform's own (camelCase, lookup ids).
+Field names here follow the platform's own (camelCase, lookup ids).
 
 The CRM never sends private data to the platform: owner mobile, exact address,
 floor price and internal notes stay in the CRM. Only the public view of a
@@ -370,7 +369,7 @@ class LiveClient:
     def sso_introspect(self, sid):
         """{"active": bool, "userId": ..., "expiresAt": ...} for a shared session.
 
-        Read only: Vumelk does not extend the session for it (docs/vumelk-sso.md 4-5),
+        Read only: Vumelk does not extend the session for it,
         otherwise an open CRM tab would keep the shared session alive for ever."""
         return _data(self._req("POST", "sso_introspect", json={"sid": sid}))
 
