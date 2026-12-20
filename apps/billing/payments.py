@@ -94,6 +94,8 @@ def _fail_order(order):
 
 def pay_with_wallet(order, member, sid):
     """Debits the manager's Vumelk wallet. Returns (ok, message)."""
+    if not settings.VUMELK_LINKED:
+        return False, "اتصال به ویوملک هنوز فعال نشده است."
     if not member.user or not member.user.vumelk_user_id:
         return False, "حساب ویوملک شما شناخته نشد."
     pay = Payment.objects.create(order=order, provider=Payment.WALLET, ref=services.new_ref(), amount=order.total)

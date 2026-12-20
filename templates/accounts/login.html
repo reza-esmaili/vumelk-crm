@@ -20,6 +20,23 @@
       {% if failed %}<div class="card" role="alert" style="padding:12px 14px;font-size:13px"><b>ورود انجام نشد</b><span class="muted" style="display:block;margin-top:4px">ویوملک ورود را تأیید نکرد یا در دسترس نبود. چند لحظه بعد دوباره تلاش کنید؛ اگر تکرار شد با پشتیبانی ویوملک تماس بگیرید.</span></div>{% endif %}
       <a class="btn btn-primary btn-lg" href="/accounts/sso/start/">{% if failed %}تلاش دوباره با حساب ویوملک{% else %}ورود با حساب ویوملک{% endif %}</a>
       <div class="muted" style="font-size:12px;text-align:center">حساب ویوملک ندارید؟ <a href="{{ conf.SIGNUP_URL }}" rel="noopener">ثبت‌نام در vumelk.ir</a></div>
+    {% elif step == "password" %}
+      <div><h1>ورود به CRM ویوملک</h1><p class="muted">با شماره موبایل و رمز عبوری که مدیر آژانس به شما داده وارد شوید.</p></div>
+      <form method="post" class="col gap12">{% csrf_token %}
+        <div class="field"><label for="mob">شماره موبایل</label><input id="mob" name="mobile" class="input ltr" inputmode="numeric" autocomplete="username" maxlength="13" placeholder="09121234567" value="{{ mobile }}" required{% if not mobile %} autofocus{% endif %}></div>
+        <div class="field{% if err %} has-err{% endif %}"><label for="pw">رمز عبور</label><input id="pw" name="password" type="password" class="input ltr" autocomplete="current-password" required{% if mobile %} autofocus{% endif %}>{% if err %}<span class="err" role="alert">{{ err }}</span>{% endif %}</div>
+        <button class="btn btn-primary btn-lg">ورود</button>
+      </form>
+      <div class="muted" style="font-size:12px;text-align:center">رمز را فراموش کرده‌اید؟ از مدیر آژانس بخواهید رمز موقت تازه‌ای برایتان بسازد.</div>
+    {% elif step == "new_password" %}
+      <div><h1>{% if forced %}انتخاب رمز عبور{% else %}تغییر رمز عبور{% endif %}</h1><p class="muted">{% if forced %}رمز فعلی موقت است. پیش از ادامه، رمز دلخواه خود را انتخاب کنید.{% else %}رمز فعلی و رمز جدید را وارد کنید. بقیه‌ی دستگاه‌ها از حساب خارج می‌شوند.{% endif %}</p></div>
+      <form method="post" class="col gap12">{% csrf_token %}
+        {% if not forced %}<div class="field"><label for="cur">رمز فعلی</label><input id="cur" name="current" type="password" class="input ltr" autocomplete="current-password" required autofocus></div>{% endif %}
+        <div class="field"><label for="new">رمز جدید (دست‌کم ۸ نویسه)</label><input id="new" name="new" type="password" class="input ltr" autocomplete="new-password" minlength="8" required{% if forced %} autofocus{% endif %}></div>
+        <div class="field{% if err %} has-err{% endif %}"><label for="again">تکرار رمز جدید</label><input id="again" name="again" type="password" class="input ltr" autocomplete="new-password" minlength="8" required>{% if err %}<span class="err" role="alert">{{ err }}</span>{% endif %}</div>
+        <button class="btn btn-primary btn-lg">ذخیره رمز</button>
+      </form>
+      {% if not forced %}<a class="btn btn-ghost" href="/">انصراف</a>{% endif %}
     {% elif step == "mock" %}
       <a class="btn btn-ghost" href="/accounts/login/" style="align-self:flex-start;padding-inline:0">‹ بازگشت</a>
       <div><h1>حساب ویوملک</h1><p class="muted">ورود ویوملک در این نصب شبیه‌سازی می‌شود. شماره موبایل حساب را وارد کنید.</p></div>

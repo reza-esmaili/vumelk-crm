@@ -18,7 +18,7 @@
     {% if q.total == 0 %}<input type="hidden" name="method" value="gateway"><p class="small">این خرید مبلغی ندارد.</p>
     {% else %}
     {% if cfg.gateway_enabled %}<label class="row gap8"><input type="radio" name="method" value="gateway" checked> درگاه بانکی (همه کارت‌های شتاب)</label>{% endif %}
-    {% if cfg.wallet_enabled %}<label class="row gap8"><input type="radio" name="method" value="wallet"{% if not cfg.gateway_enabled %} checked{% endif %}{% if balance is not None and balance < q.total %} disabled{% endif %}> کیف پول ویوملک{% if balance is not None %} <span class="small muted">(موجودی {{ balance|fanum }} تومان{% if balance < q.total %}، کافی نیست{% endif %})</span>{% endif %}</label>{% endif %}
+    {% if wallet_ok %}<label class="row gap8"><input type="radio" name="method" value="wallet"{% if not cfg.gateway_enabled %} checked{% endif %}{% if balance is not None and balance < q.total %} disabled{% endif %}> کیف پول ویوملک{% if balance is not None %} <span class="small muted">(موجودی {{ balance|fanum }} تومان{% if balance < q.total %}، کافی نیست{% endif %})</span>{% endif %}</label>{% endif %}
     {% endif %}
     <div class="row gap8"><button class="btn btn-primary" {% if err %}disabled{% endif %}>ادامه</button><a class="btn btn-ghost" href="/billing/">انصراف</a></div>
   </form>

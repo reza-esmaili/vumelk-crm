@@ -7,7 +7,7 @@ from apps.accounts.models import Agency, DeviceSession, Member, User
 @admin.register(User)
 class CRMUserAdmin(UserAdmin):
     list_display = ("username", "display_name", "mobile", "vumelk_user_id", "is_staff")
-    fieldsets = UserAdmin.fieldsets + (("ویوملک", {"fields": ("mobile", "vumelk_user_id", "display_name")}),)
+    fieldsets = UserAdmin.fieldsets + (("ویوملک", {"fields": ("mobile", "vumelk_user_id", "display_name", "must_change_password")}),)
 
 
 class MemberInline(admin.TabularInline):

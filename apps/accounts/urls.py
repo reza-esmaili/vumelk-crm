@@ -9,6 +9,7 @@ urlpatterns = [
     path("sso/mock/", views.sso_mock, name="sso_mock"),
     path("sso/callback/", views.sso_callback, name="sso_callback"),
     path("otp/", views.otp_view, name="otp"),
+    path("password/", views.password_view, name="password"),
     path("logout/", views.logout_view, name="logout"),
     path("devices/", views.devices, name="devices"),
     path("expired/", views.state_view, {"kind": "expired"}, name="expired"),

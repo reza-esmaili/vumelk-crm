@@ -116,6 +116,8 @@ def shell(request):
         "live_n": my_notifications(member).order_by("-id").values_list("id", flat=True).first() or 0,
         "sync_err": sync_err,
         "mock": settings.VUMELK["MODE"] == "mock",
+        "local_sign_in": settings.LOCAL_SIGN_IN,
+        "vumelk_linked": settings.VUMELK_LINKED,
         "panel_url": settings.VUMELK["PANEL_URL"],
     }
     if settings.DEMO_TOOLS:

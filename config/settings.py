@@ -105,7 +105,10 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "crm:home"
 
 AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
 LANGUAGE_CODE = "fa"
@@ -231,6 +234,25 @@ VUMELK = {
     # mock = no network: SSO asks for a mobile number, ads are approved locally.
     "MODE": env("VUMELK_MODE", "mock" if DEBUG else "live"),
 }
+
+# How people sign in with VUMELK_MODE=live:
+#   sso   - with their Vumelk account (the normal setup);
+#   local - mobile and password kept in the CRM, for running the CRM before the
+#           shared sign-in exists on vumelk.ir. Nothing is sent to Vumelk in this
+#           mode: publishing ads, the panel and wallet show that the link is not
+#           active yet, and the sync jobs do nothing. Switching to sso later keeps
+#           every user and their data (matched by mobile on first sign-in).
+CRM_AUTH_MODE = env("CRM_AUTH_MODE", "sso")
+if CRM_AUTH_MODE not in ("sso", "local"):
+    raise RuntimeError("CRM_AUTH_MODE must be sso or local")
+LOCAL_SIGN_IN = VUMELK["MODE"] != "mock" and CRM_AUTH_MODE == "local"
+VUMELK_LINKED = VUMELK["MODE"] == "mock" or CRM_AUTH_MODE == "sso"
+# With local sign-in, also ask for a code by SMS after the password (needs SMS_BACKEND set up).
+LOCAL_SIGN_IN_OTP = env("CRM_LOCAL_OTP", "0") == "1"
+# Failed password attempts before a pause, per mobile and per address, and the pause in seconds.
+LOCAL_SIGN_IN_TRIES = int(env("CRM_LOCAL_TRIES", "5"))
+LOCAL_SIGN_IN_IP_TRIES = int(env("CRM_LOCAL_IP_TRIES", "30"))
+LOCAL_SIGN_IN_LOCK = int(env("CRM_LOCAL_LOCK", "900"))
 
 # ── CRM subscription (apps/billing) ──────────────────────────────────────
 # Prices, trial, grace and the rest are edited in the admin (تنظیمات اشتراک / طرح‌ها).

@@ -23,7 +23,7 @@ from django.utils import timezone
 from apps.accounts.models import Member
 from apps.crm.models import Ad, Neighborhood, Notification, Property, VisitRequest
 from apps.integrations import outbox
-from apps.integrations.vumelk import (Conflict, NotReady, VumelkError, _num, ad_status, ad_to_fields, client,
+from apps.integrations.vumelk import (Conflict, NotReady, Offline, VumelkError, _num, ad_status, ad_to_fields, client,
                                       floor_number)
 
 log = logging.getLogger("apps.ads")
@@ -99,7 +99,7 @@ def publish(prop, member, return_url):
             _take(prop, res)
         else:
             return "", None
-    except NotReady as e:
+    except (NotReady, Offline) as e:
         prop.log.create(by=member, text=f"ارسال آگهی ممکن نشد: {e}")
         return "", str(e)
     except Conflict as e:

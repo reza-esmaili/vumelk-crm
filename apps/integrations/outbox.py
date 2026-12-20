@@ -10,6 +10,7 @@ refusal that needs a person (NotReady) is not retried: the file keeps its
 import datetime as dt
 import logging
 
+from django.conf import settings
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
@@ -107,7 +108,10 @@ def run_one(job):
 
 
 def run_due(limit=50):
-    """Sends what is due. Safe to run from several processes at once."""
+    """Sends what is due. Safe to run from several processes at once.
+    Until the CRM is linked to Vumelk the queue just waits."""
+    if not settings.VUMELK_LINKED:
+        return 0
     sent = 0
     for _ in range(limit):
         with transaction.atomic():

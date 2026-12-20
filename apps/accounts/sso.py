@@ -129,6 +129,14 @@ def link_profile(profile):
             Member.objects.filter(mobile=mobile, user__isnull=True, agency__vumelk_agency_id=agency_ref).first()
     else:
         member = Member.objects.filter(user=user).first() or Member.objects.filter(mobile=mobile, user__isnull=True).first()
+    if not member and agency_ref:
+        # an agency that started on the CRM's own sign-in (CRM_AUTH_MODE=local) joins its Vumelk agency
+        member = Member.objects.filter(user=user, agency__vumelk_agency_id__isnull=True).select_related("agency").first()
+        if member and not Agency.objects.filter(vumelk_agency_id=agency_ref).exists():
+            member.agency.vumelk_agency_id = agency_ref
+            member.agency.save(update_fields=["vumelk_agency_id"])
+        else:
+            member = None
     if member and agency_ref:
         role = Member.MANAGER if profile.get("is_agency_owner") else profile.get("role")
         if role and member.role != role:

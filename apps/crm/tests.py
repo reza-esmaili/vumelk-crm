@@ -3481,3 +3481,172 @@ class SignInPageTests(CRMTestCase):
                 self.assertEqual(int(c.session["member_id"]), self.member(AGENT).pk)
             c.post("/accounts/demo/switch/", {"member": manager.pk})
             self.assertEqual(int(c.session["member_id"]), manager.pk)
+
+
+LOCAL = dict(VUMELK={**__import__("django.conf").conf.settings.VUMELK, "MODE": "live", "WEBHOOK_SECRET": "s3cret"},
+             LOCAL_SIGN_IN=True, VUMELK_LINKED=False, LOCAL_SIGN_IN_OTP=False, DEMO_TOOLS=False, DEMO_OTP="")
+
+
+@override_settings(**LOCAL)
+class LocalSignInTests(CRMTestCase):
+    """CRM_AUTH_MODE=local: mobile and password kept in the CRM until the
+    shared Vumelk sign-in exists; nothing is sent to Vumelk meanwhile."""
+
+    def setUp(self):
+        cache.clear()
+
+    def with_password(self, mobile, pw="Kh0b-ramz-1405", must_change=False):
+        u = self.member(mobile).user
+        u.set_password(pw)
+        u.must_change_password = must_change
+        u.save()
+        return pw
+
+    def sign_in(self, mobile, pw):
+        c = Client()
+        return c, c.post("/accounts/login/", {"mobile": mobile, "password": pw})
+
+    def test_login_page_asks_for_mobile_and_password_and_never_goes_to_vumelk(self):
+        r = Client().get("/accounts/login/")
+        self.assertEqual(r.status_code, 200)
+        page = r.content.decode()
+        self.assertIn('name="password"', page)
+        for leak in ("sso/authorize", "/accounts/sso/mock/", "اعضای نمونه", self.member(AGENT).name):
+            self.assertNotIn(leak, page)
+        self.assertEqual(Client().get("/accounts/sso/start/")["Location"], "/accounts/login/")
+
+    def test_right_password_signs_in(self):
+        pw = self.with_password(AGENT)
+        c, r = self.sign_in(AGENT, pw)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(c.get("/").status_code, 200)
+        # persian digits and +98 are accepted too
+        c2, r2 = self.sign_in("+98" + F.fa(AGENT[1:]), pw)
+        self.assertEqual(r2.status_code, 302)
+
+    def test_wrong_password_and_unknown_mobile_get_the_same_answer(self):
+        self.with_password(AGENT)
+        _, wrong = self.sign_in(AGENT, "not-it")
+        _, unknown = self.sign_in("09120000099", "not-it")
+        self.assertEqual(wrong.status_code, 200)
+        self.assertIn("شماره موبایل یا رمز عبور درست نیست", wrong.content.decode())
+        self.assertIn("شماره موبایل یا رمز عبور درست نیست", unknown.content.decode())
+
+    def test_inactive_member_cannot_sign_in(self):
+        pw = self.with_password(AGENT2)
+        Member.objects.filter(pk=self.member(AGENT2).pk).update(active=False)
+        _, r = self.sign_in(AGENT2, pw)
+        self.assertEqual(r.status_code, 200)
+
+    def test_too_many_failures_pause_the_form_even_for_the_right_password(self):
+        pw = self.with_password(AGENT)
+        for _ in range(5):
+            self.sign_in(AGENT, "wrong")
+        _, r = self.sign_in(AGENT, pw)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("تلاش‌های ناموفق زیاد بود", r.content.decode())
+
+    def test_temporary_password_must_be_changed_first(self):
+        temp = self.with_password(AGENT, "Temp-pass-77", must_change=True)
+        c, _ = self.sign_in(AGENT, temp)
+        self.assertEqual(c.get("/files/")["Location"], "/accounts/password/")
+        r = c.post("/accounts/password/", {"new": "short", "again": "short"})
+        self.assertEqual(r.status_code, 200)
+        r = c.post("/accounts/password/", {"new": "Taze-ramz-9182", "again": "Taze-ramz-9182"})
+        self.assertEqual(r["Location"], "/files/")
+        self.assertEqual(c.get("/files/").status_code, 200)
+        u = self.member(AGENT).user
+        u.refresh_from_db()
+        self.assertFalse(u.must_change_password)
+        self.assertEqual(self.sign_in(AGENT, "Taze-ramz-9182")[1].status_code, 302)
+
+    def test_voluntary_change_needs_the_current_password_and_closes_other_devices(self):
+        pw = self.with_password(AGENT)
+        other, _ = self.sign_in(AGENT, pw)
+        c, _ = self.sign_in(AGENT, pw)
+        r = c.post("/accounts/password/", {"current": "wrong", "new": "Taze-ramz-9182", "again": "Taze-ramz-9182"})
+        self.assertIn("رمز فعلی درست نیست", r.content.decode())
+        c.post("/accounts/password/", {"current": pw, "new": "Taze-ramz-9182", "again": "Taze-ramz-9182"})
+        self.assertEqual(c.get("/").status_code, 200)
+        self.assertEqual(other.get("/").status_code, 302)
+
+    def test_manager_gives_a_member_a_temporary_password(self):
+        mpw = self.with_password(MANAGER)
+        c, _ = self.sign_in(MANAGER, mpw)
+        page = c.get("/settings/members/").content.decode()
+        self.assertIn("رمز موقت", page)
+        r = c.post("/settings/members/", {"action": "password", "id": self.member(SECRETARY).pk}, follow=True)
+        temp = re.search(r"رمز موقت [^:]+: ([a-z0-9]{10})", r.content.decode()).group(1)
+        s, _ = self.sign_in(SECRETARY, temp)
+        self.assertEqual(s.get("/")["Location"], "/accounts/password/")
+        # an agent cannot do it
+        apw = self.with_password(AGENT)
+        a, _ = self.sign_in(AGENT, apw)
+        a.post("/settings/members/", {"action": "password", "id": self.member(SECRETARY).pk})
+        self.assertEqual(self.sign_in(SECRETARY, temp)[1].status_code, 302)
+
+    def test_members_are_managed_here(self):
+        mpw = self.with_password(MANAGER)
+        c, _ = self.sign_in(MANAGER, mpw)
+        c.post("/settings/members/", {"action": "invite", "name": "سارا نیک", "mobile": "09127776655", "role": "agent"})
+        m = Member.objects.get(agency=self.agency, mobile="09127776655")
+        r = c.post("/settings/members/", {"action": "password", "id": m.pk}, follow=True)
+        temp = re.search(r"رمز موقت [^:]+: ([a-z0-9]{10})", r.content.decode()).group(1)
+        self.assertEqual(self.sign_in("09127776655", temp)[1].status_code, 302)
+
+    def test_command_creates_an_agency_and_its_manager(self):
+        out = io.StringIO()
+        call_command("crm_agency", name="املاک آزمون", manager="مدیر آزمون", mobile="09124443322", stdout=out)
+        temp = re.search(r"temporary password: (\S+)", out.getvalue()).group(1)
+        m = Member.objects.get(mobile="09124443322")
+        self.assertEqual((m.role, m.agency.name, m.agency.vumelk_agency_id), (Member.MANAGER, "املاک آزمون", None))
+        c, r = self.sign_in("09124443322", temp)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(c.get("/")["Location"], "/accounts/password/")
+        out = io.StringIO()
+        call_command("crm_agency", reset="09124443322", stdout=out)
+        self.assertNotIn(temp, out.getvalue())
+        self.assertEqual(self.sign_in("09124443322", temp)[1].status_code, 200)
+
+    def test_vumelk_features_say_the_link_is_not_active(self):
+        mpw = self.with_password(MANAGER)
+        c, _ = self.sign_in(MANAGER, mpw)
+        p = Property.objects.filter(agency=self.agency, ad_status="none").first()
+        r = c.post(f"/files/{p.pk}/publish/", follow=True)
+        self.assertIn("اتصال به ویوملک هنوز فعال نشده است", r.content.decode())
+        p.refresh_from_db()
+        self.assertEqual(p.ad_status, "none")
+        self.assertIn("اتصال به ویوملک هنوز فعال نشده است", c.get("/wizard/").content.decode())
+
+    def test_queue_and_sync_wait_quietly(self):
+        from apps.integrations import outbox
+        from apps.integrations.models import OutboundJob
+        p = Property.objects.filter(agency=self.agency).first()
+        outbox.enqueue("push_ad", p)
+        self.assertEqual(outbox.run_due(), 0)
+        self.assertTrue(OutboundJob.objects.filter(property=p, done=False).exists())
+        out, err = io.StringIO(), io.StringIO()
+        call_command("sync_vumelk", stdout=out, stderr=err)
+        self.assertEqual((out.getvalue(), err.getvalue()), ("", ""))
+
+    def test_sign_out(self):
+        pw = self.with_password(AGENT)
+        c, _ = self.sign_in(AGENT, pw)
+        r = c.post("/accounts/logout/")
+        self.assertEqual(r["Location"], "/accounts/signed-out/")
+        page = c.get("/accounts/signed-out/").content.decode()
+        self.assertIn("از CRM خارج شدید", page)
+        self.assertNotIn("ویوملک خارج", page)
+
+
+class LocalAgencyJoinsVumelkTests(CRMTestCase):
+    def test_agency_started_locally_takes_its_vumelk_id_on_first_shared_sign_in(self):
+        from apps.accounts import sso
+        call_command("crm_agency", name="املاک محلی", manager="مدیر محلی", mobile="09124443322", stdout=io.StringIO())
+        local_member = Member.objects.get(mobile="09124443322")
+        user, member = sso.link_profile({"id": "vm-77", "mobile": "09124443322", "name": "مدیر محلی",
+                                         "agency_id": "ag-77", "agency_name": "املاک محلی", "is_agency_owner": True})
+        self.assertEqual(member.pk, local_member.pk)
+        member.agency.refresh_from_db()
+        self.assertEqual(member.agency.vumelk_agency_id, "ag-77")
+        self.assertEqual(user.vumelk_user_id, "vm-77")

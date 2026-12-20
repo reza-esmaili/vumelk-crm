@@ -77,6 +77,11 @@ class MembershipMiddleware:
                 request.session["member_id"] = member.id
         if member is None or not member.active:
             return redirect("/accounts/detached/")
+        if settings.LOCAL_SIGN_IN and user.must_change_password:
+            if request.headers.get("x-requested-with") == "XMLHttpRequest":
+                return JsonResponse({"ok": False, "error": "اول رمز عبور خود را عوض کنید."}, status=403)
+            request.session["next"] = path
+            return redirect("/accounts/password/")
         if member.agency.suspended:
             return redirect("/accounts/suspended/")
         request.member = member

@@ -4,6 +4,7 @@
   <div class="sep"></div>
   <a href="/devices/">{% icon 'monitor' %} دستگاه‌ها و نشست‌های فعال</a>
   <a href="/settings/">{% icon 'gear' %} تنظیمات</a>
+  {% if local_sign_in %}<a href="/accounts/password/">{% icon 'lock' %} تغییر رمز عبور</a>{% endif %}
   {% if me.is_manager %}<a href="/wizard/">{% icon 'spark' %} ویزارد شروع</a>{% endif %}
   <a href="/panel/" target="_blank" rel="noopener">{% icon 'home' %} پنل مشاور ویوملک</a>
   {% if mock and demo_members %}

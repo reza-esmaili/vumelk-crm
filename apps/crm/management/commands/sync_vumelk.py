@@ -16,6 +16,7 @@ Per agency it:
 - replays stored webhook events that were not applied yet;
 - sends queued CRM changes that are due, in case vumelk_worker is down.
 """
+from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from apps.accounts.models import Agency
@@ -34,6 +35,8 @@ class Command(BaseCommand):
         parser.add_argument("--full", action="store_true", help="ignore the last sync time and read everything")
 
     def handle(self, *args, max_pages=50, full=False, **kw):
+        if not settings.VUMELK_LINKED:
+            return   # own sign-in, not linked to Vumelk yet: nothing to catch up with
         self.api, self.max_pages, self.full = client(), max_pages, full
         for ag in Agency.objects.filter(vumelk_connected=True).exclude(vumelk_agency_id=None):
             try:

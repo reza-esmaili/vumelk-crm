@@ -3,7 +3,9 @@ import time
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.contrib.sessions.models import Session
 from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect, render
@@ -12,7 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from apps.accounts import sso
+from apps.accounts import local_auth, sso
 from apps.accounts.models import DeviceSession, Member, OTPCode, User
 from apps.accounts.netinfo import client_ip
 from apps.crm.fa import mask, to_en
@@ -45,13 +47,63 @@ def login_view(request):
     if request.user.is_authenticated and request.session.get("otp_ok"):
         return redirect("/")
     request.session["next"] = _safe_next(request, request.GET.get("next"))
+    if settings.LOCAL_SIGN_IN:
+        return _local_login(request)
     if not MOCK() and not request.GET.get("failed"):
         return redirect(sso.login_url(request, force=bool(request.COOKIES.get(REAUTH_COOKIE))))
     return render(request, "accounts/login.html", {"step": "login", "mock": MOCK(), "conf": settings.VUMELK,
                                                    "failed": bool(request.GET.get("failed"))})
 
 
+def _local_login(request):
+    """Mobile and password (CRM_AUTH_MODE=local), then the SMS code if CRM_LOCAL_OTP is on."""
+    mobile, err = "", ""
+    if request.method == "POST":
+        mobile = request.POST.get("mobile", "")
+        user, err = local_auth.check(mobile, request.POST.get("password", ""), client_ip(request))
+        if user:
+            if settings.LOCAL_SIGN_IN_OTP:
+                return _start_otp(request, user)
+            return _finish_login(request, user)
+    return render(request, "accounts/login.html", {"step": "password", "mobile": local_auth.normalize(mobile), "err": err})
+
+
+def password_view(request):
+    """Change one's password (local sign-in). Required after a temporary password."""
+    if not settings.LOCAL_SIGN_IN or not request.user.is_authenticated or not request.session.get("otp_ok"):
+        return redirect("accounts:login")
+    user, err = request.user, ""
+    forced = user.must_change_password
+    if request.method == "POST":
+        P = request.POST
+        new, again = P.get("new", ""), P.get("again", "")
+        if not forced and not user.check_password(P.get("current", "")):
+            err = "رمز فعلی درست نیست."
+        elif new != again:
+            err = "تکرار رمز با رمز جدید یکی نیست."
+        elif user.check_password(new):
+            err = "رمز جدید باید با رمز فعلی فرق داشته باشد."
+        else:
+            try:
+                validate_password(new, user)
+            except ValidationError as e:
+                err = " ".join(e.messages)
+        if not err:
+            user.set_password(new)
+            user.must_change_password = False
+            user.save(update_fields=["password", "must_change_password"])
+            old_key = request.session.session_key
+            update_session_auth_hash(request, user)
+            DeviceSession.objects.filter(session_key=old_key).update(session_key=request.session.session_key)
+            local_auth.sign_out_everywhere(user, keep=request.session.session_key)
+            messages.success(request, "رمز عبور عوض شد؛ نشست‌های دستگاه‌های دیگر بسته شد.")
+            return redirect(_safe_next(request, request.session.pop("next", "/")))
+    return render(request, "accounts/login.html", {"step": "new_password", "forced": forced, "err": err})
+
+
 def sso_start(request):
+    if settings.LOCAL_SIGN_IN:
+        return redirect("accounts:login")
     if MOCK():
         members = Member.objects.select_related("agency").filter(active=True).order_by("agency_id", "id")[:20] \
             if settings.DEMO_TOOLS else []
@@ -188,6 +240,8 @@ def logout_view(request):
     logout(request)
     if MOCK():
         return redirect("accounts:login")
+    if settings.LOCAL_SIGN_IN:
+        return redirect("/accounts/signed-out/")
     resp = redirect("/accounts/signed-out/")
     if sid and not sso.revoke(sid):
         resp.set_cookie(REAUTH_COOKIE, "1", max_age=settings.CRM_SESSION_ABSOLUTE, secure=not settings.DEBUG,
@@ -216,14 +270,15 @@ def state_view(request, kind):
         "expired": ("نشست منقضی شد", "برای ادامه دوباره با حساب ویوملک وارد شوید."),
         "detached": ("حساب شما از این آژانس جدا شده است",
                      "دسترسی شما به CRM این آژانس قطع شده است. اگر فکر می‌کنید اشتباه است، با مدیر آژانس تماس بگیرید."),
-        "signed_out": ("از حساب خود خارج شدید", "از CRM و ویوملک خارج شدید. برای ادامه دوباره وارد شوید."),
+        "signed_out": ("از حساب خود خارج شدید", "از CRM خارج شدید. برای ادامه دوباره وارد شوید." if settings.LOCAL_SIGN_IN
+                       else "از CRM و ویوملک خارج شدید. برای ادامه دوباره وارد شوید."),
         "suspended": ("آژانس در ویوملک معلق است",
                       "تا رفع تعلیق آژانس در ویوملک، CRM در دسترس نیست. اطلاعات آژانس محفوظ است."),
     }
     title, msg = texts[kind]
     if kind in ("detached", "suspended") and request.user.is_authenticated:
         logout(request)
-    return render(request, "accounts/state.html", {"title": title, "msg": msg, "kind": kind})
+    return render(request, "accounts/state.html", {"title": title, "msg": msg, "kind": kind, "local": settings.LOCAL_SIGN_IN})
 
 
 @require_POST

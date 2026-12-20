@@ -113,6 +113,12 @@ SECTIONS = [("members", "اعضا و نقش‌ها", "users"), ("access", "جد�
             ("numbering", "کدگذاری اسناد", "file")]
 
 
+def _members_on_vumelk():
+    """With the live Vumelk link, the panel decides who is in the agency; otherwise (demo, or
+    the CRM's own sign-in) the manager does it here."""
+    return djsettings.VUMELK["MODE"] != "mock" and djsettings.VUMELK_LINKED
+
+
 def settings_view(request, section="members"):
     me = request.member
     ag = me.agency
@@ -127,7 +133,8 @@ def settings_view(request, section="members"):
         ctx["roles"] = Member.ROLES
         # Vumelk is the source of truth for who is in the agency and in what role;
         # only the mock (demo) mode manages members here.
-        ctx["members_here"] = djsettings.VUMELK["MODE"] == "mock"
+        ctx["members_here"] = not _members_on_vumelk()
+        ctx["local_sign_in"] = djsettings.LOCAL_SIGN_IN
         ctx["team_url"] = "/settings/members/vumelk/"
     elif section == "access":
         levels = {r: access.role_levels(ag, r) for r in access.EDITABLE_ROLES}
@@ -280,7 +287,7 @@ def _settings_post(request, section):
             else:
                 toast(request, "تغییری در دسترسی‌ها نبود")
         return redirect(url)
-    if section == "members" and act in ("invite", "role", "toggle") and djsettings.VUMELK["MODE"] != "mock":
+    if section == "members" and act in ("invite", "role", "toggle", "password") and _members_on_vumelk():
         toast(request, "اعضا و نقش‌ها در پنل ویوملک مدیریت می‌شوند.", "err")
         return redirect(url)
     if section == "members":
@@ -295,6 +302,15 @@ def _settings_post(request, section):
                 from apps.integrations.sms import gateway
                 gateway().send(mob, f"{name} عزیز، به CRM آژانس {ag.name} در ویوملک دعوت شدید: crm.vumelk.ir")
                 toast(request, f"دعوت‌نامه برای {name} پیامک شد")
+        elif act == "password" and djsettings.LOCAL_SIGN_IN:
+            m = get_object_or_404(Member, agency=ag, pk=P.get("id"))
+            if m.pk == me.pk:
+                toast(request, "رمز خودتان را از منوی حساب عوض کنید", "err")
+            else:
+                from apps.accounts import local_auth
+                temp = local_auth.issue_temporary(m)
+                AccessLog.objects.create(agency=ag, member=me, action="settings", target=f"رمز موقت برای {m.name}")
+                toast(request, f"رمز موقت {m.name}: {temp} · فقط همین یک بار نشان داده می‌شود؛ با اولین ورود باید عوضش کند.")
         elif act in ("role", "toggle"):
             m = get_object_or_404(Member, agency=ag, pk=P.get("id"))
             if m.pk == me.pk:
@@ -456,6 +472,9 @@ def wizard(request):
         result = import_csv(ag, me, f.read().decode("utf-8-sig", errors="replace"))
         request.session["wz_import"] = result
         toast(request, "وارد شد: " + result, act_url="/files/", act_label="فایل‌ها")
+        return redirect("/wizard/")
+    if request.method == "POST" and request.POST.get("action") == "connect" and not djsettings.VUMELK_LINKED:
+        toast(request, "اتصال به ویوملک هنوز فعال نشده است", "err")
         return redirect("/wizard/")
     if request.method == "POST" and request.POST.get("action") == "connect":
         ag.vumelk_connected = True

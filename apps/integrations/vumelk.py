@@ -47,6 +47,13 @@ class VumelkError(Exception):
     pass
 
 
+class Offline(VumelkError):
+    """The CRM runs with its own sign-in (CRM_AUTH_MODE=local) and is not linked to Vumelk yet."""
+
+    def __init__(self, msg="اتصال به ویوملک هنوز فعال نشده است"):
+        super().__init__(msg)
+
+
 class NotReady(VumelkError):
     """The file cannot be sent yet; the message is shown to the user as is."""
 
@@ -440,5 +447,16 @@ class MockClient:
         pass
 
 
+class OfflineClient:
+    """Stands in for the platform until the CRM is linked to it: every call says so."""
+
+    def __getattr__(self, name):
+        def offline(*args, **kwargs):
+            raise Offline()
+        return offline
+
+
 def client():
-    return MockClient() if settings.VUMELK["MODE"] == "mock" else LiveClient()
+    if settings.VUMELK["MODE"] == "mock":
+        return MockClient()
+    return LiveClient() if settings.VUMELK_LINKED else OfflineClient()

@@ -43,7 +43,7 @@ def checkout(request, code):
     if request.method == "POST" and request.POST.get("method") and not err:
         method = request.POST["method"]
         if method not in (Order.GATEWAY, Order.WALLET) or (method == Order.GATEWAY and not cfg.gateway_enabled) \
-                or (method == Order.WALLET and not cfg.wallet_enabled):
+                or (method == Order.WALLET and not (cfg.wallet_enabled and settings.VUMELK_LINKED)):
             err = "روش پرداخت در دسترس نیست."
         else:
             order = services.create_order(me, plan, method, coupon)
@@ -55,7 +55,8 @@ def checkout(request, code):
         except WalletError:
             balance = None
     return render(request, "billing/checkout.html", {"plan": plan, "q": q, "err": err, "coupon": coupon, "cfg": cfg,
-                                                     "balance": balance})
+                                                     "balance": balance,
+                                                     "wallet_ok": cfg.wallet_enabled and settings.VUMELK_LINKED})
 
 
 def pay(request, pk):

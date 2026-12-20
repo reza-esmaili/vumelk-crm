@@ -14,6 +14,8 @@ class User(AbstractUser):
     mobile = models.CharField("موبایل", max_length=11, unique=True, null=True, blank=True)
     vumelk_user_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
     display_name = models.CharField("نام نمایشی", max_length=120, blank=True)
+    # Local sign-in (CRM_AUTH_MODE=local): set with a temporary password, cleared once the user picks their own.
+    must_change_password = models.BooleanField("باید رمز را عوض کند", default=False)
 
     @property
     def name(self):

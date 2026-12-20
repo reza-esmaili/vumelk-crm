@@ -17,7 +17,7 @@
   <section class="card card-b col gap12">
     <div class="row gap8"><span class="stepno">۳</span><h2 class="grow" style="font-size:16px">اتصال پروفایل ویوملک</h2>{% if agency.vumelk_connected %}<span class="badge plain t-green">{% icon 'check' 13 %} متصل</span>{% endif %}</div>
     <p class="small muted">آگهی‌هایی که مستقیم در vumelk.ir ثبت شده‌اند به‌صورت فایل «نیازمند تکمیل» وارد CRM می‌شوند و سرنخ‌های آگهی‌ها خودکار به بخش سرنخ‌ها می‌آیند.</p>
-    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="connect"><button class="btn btn-primary">{% if agency.vumelk_connected %}همگام‌سازی دوباره آگهی‌ها{% else %}اتصال به ویوملک{% endif %}</button></form>
+    {% if vumelk_linked %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="connect"><button class="btn btn-primary">{% if agency.vumelk_connected %}همگام‌سازی دوباره آگهی‌ها{% else %}اتصال به ویوملک{% endif %}</button></form>{% else %}<p class="small"><b>اتصال به ویوملک هنوز فعال نشده است.</b> تا آن موقع فایل‌ها، مخاطبان و پرونده‌ها را در CRM ثبت کنید؛ پس از فعال شدن، با همین دکمه آگهی‌ها وصل می‌شوند.</p>{% endif %}
   </section>
 </div>
 {% endblock %}
